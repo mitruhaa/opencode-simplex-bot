@@ -1,9 +1,9 @@
+import type { ChatBot } from "../../../src/chat/api.js";
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import type { FilePartInput } from "@opencode-ai/sdk/v2";
 import {
   admitPromptToInbox,
-  getPromptResponseMode,
   processUserPrompt as processIncomingPrompt,
   type ProcessPromptDeps,
 } from "../../../src/bot/handlers/prompt.js";
@@ -35,7 +35,6 @@ const mocked = vi.hoisted(() => ({
   setSessionSummaryMock: vi.fn(),
   setBotAndChatIdMock: vi.fn(),
   attachToSessionMock: vi.fn(),
-  getTtsModeMock: vi.fn(),
 }));
 
 vi.mock("../../../src/opencode/client.js", () => ({
@@ -63,7 +62,6 @@ vi.mock("../../../src/app/services/session-cache-service.js", () => ({
 vi.mock("../../../src/app/stores/settings-store.js", () => ({
   getCurrentProject: vi.fn(() => mocked.currentProject),
   getCurrentSession: vi.fn(() => mocked.currentSession),
-  getTtsMode: mocked.getTtsModeMock,
 }));
 
 vi.mock("../../../src/app/services/agent-selection-service.js", () => ({
@@ -105,12 +103,12 @@ vi.mock("../../../src/app/services/prompt-attachment-service.js", () => ({
   resolvePendingAttachment: mocked.resolvePendingAttachmentMock,
 }));
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 777 },
     reply: vi.fn().mockResolvedValue({ message_id: 100 }),
     api: { editMessageReplyMarkup: mocked.editMessageReplyMarkupMock },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps(): ProcessPromptDeps {
@@ -146,19 +144,18 @@ function createDeps(): ProcessPromptDeps {
     externalUserInputSuppressionManager: {
       register: mocked.suppressionRegisterMock,
     } as unknown as AppContainer["externalUserInputSuppressionManager"],
-    bot: { api: { sendMessage: vi.fn().mockResolvedValue(undefined) } } as unknown as Bot<Context>,
+    bot: { api: { sendMessage: vi.fn().mockResolvedValue(undefined) } } as unknown as ChatBot,
     ensureEventSubscription: vi.fn().mockResolvedValue(undefined),
   };
 }
 
 function processUserPrompt(
-  ctx: Context,
+  ctx: ChatContext,
   text: string,
   deps: ProcessPromptDeps,
   fileParts: FilePartInput[] = [],
-  options: { responseMode?: "text_only" | "text_and_tts" } = {},
 ): Promise<boolean> {
-  return processIncomingPrompt(ctx, createIncomingPrompt(text, { fileParts }), deps, options);
+  return processIncomingPrompt(ctx, createIncomingPrompt(text, { fileParts }), deps);
 }
 
 function getScheduledBackgroundTask(): {
@@ -203,8 +200,6 @@ describe("bot/handlers/prompt", () => {
     mocked.setSessionSummaryMock.mockReset();
     mocked.setBotAndChatIdMock.mockReset();
     mocked.attachToSessionMock.mockReset();
-    mocked.getTtsModeMock.mockReset();
-    mocked.getTtsModeMock.mockReturnValue("off");
     mocked.attachToSessionMock.mockResolvedValue({
       busy: false,
       alreadyAttached: false,
@@ -490,15 +485,6 @@ describe("bot/handlers/prompt", () => {
 
     expect(handled).toBe(true);
     expect(mocked.suppressionRegisterMock).not.toHaveBeenCalled();
-  });
-
-  it("keeps text prompts text-only when TTS mode is auto", async () => {
-    mocked.getTtsModeMock.mockReturnValue("auto");
-
-    const handled = await processUserPrompt(createContext(), "Review README", createDeps());
-
-    expect(handled).toBe(true);
-    expect(getPromptResponseMode("session-1")).toBe("text_only");
   });
 
   it("uses plural placeholder text for multiple file-only prompts", async () => {

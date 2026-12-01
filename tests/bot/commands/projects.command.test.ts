@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { projectsCommand } from "../../../src/bot/commands/projects-command.js";
 import { t } from "../../../src/i18n/index.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
@@ -62,11 +62,11 @@ vi.mock("../../../src/bot/menus/inline-menu.js", () => ({
   replyWithInlineMenu: mocked.replyWithInlineMenuMock,
 }));
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 321 },
     reply: vi.fn().mockResolvedValue({ message_id: 1 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 let container: AppContainer;

@@ -94,6 +94,15 @@ function getStatusCode(error: unknown): number | null {
   return null;
 }
 
+/** Whether the error is a rejection the transport API answered, not a network failure. */
+export function isTelegramApiError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    typeof Reflect.get(error, "error_code") === "number"
+  );
+}
+
 function isTelegramRateLimitError(error: unknown): boolean {
   const status = getStatusCode(error);
   if (status !== null) {

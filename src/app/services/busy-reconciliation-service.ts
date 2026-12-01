@@ -24,18 +24,11 @@ const inFlightDirectories = new Set<string>();
 const lastReconcileAtByDirectory = new Map<string, number>();
 
 let responseStreamerInstance: ResponseStreamerForReconciliation | null = null;
-let clearPromptResponseModeForReconciliation: ((sessionId: string) => void) | null = null;
 
 export function setResponseStreamerForReconciliation(
   streamer: ResponseStreamerForReconciliation,
 ): void {
   responseStreamerInstance = streamer;
-}
-
-export function setPromptResponseModeClearerForReconciliation(
-  clearer: (sessionId: string) => void,
-): void {
-  clearPromptResponseModeForReconciliation = clearer;
 }
 
 function getReconciliationTargets(
@@ -78,7 +71,6 @@ async function clearForegroundBusySession(
   deps: BusyReconciliationDeps,
 ): Promise<void> {
   deps.foregroundSessionState.markIdle(sessionId);
-  clearPromptResponseModeForReconciliation?.(sessionId);
 }
 
 export async function reconcileBusyStateNow(
@@ -214,5 +206,4 @@ export function __resetBusyReconciliationForTests(): void {
   inFlightDirectories.clear();
   lastReconcileAtByDirectory.clear();
   responseStreamerInstance = null;
-  clearPromptResponseModeForReconciliation = null;
 }

@@ -1,4 +1,4 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   getCurrentFolderWorktreeContext,
@@ -29,7 +29,7 @@ export type WorktreeCommandDeps = Pick<
 >;
 
 export async function worktreeCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: WorktreeCommandDeps,
 ) {
   try {

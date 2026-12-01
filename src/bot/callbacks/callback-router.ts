@@ -1,4 +1,4 @@
-import type { Bot, Context } from "grammy";
+import type { ChatContext, ChatRouter } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type { InteractionErrorScope } from "../../app/managers/interaction-manager.js";
 import { t } from "../../i18n/index.js";
@@ -39,7 +39,7 @@ import { handleWorktreeCallback } from "./worktree-callback-handler.js";
 import { clearLsPathIndex, clearOpenPathIndex } from "../menus/file-browser-menu.js";
 import { handleDashboardClose } from "../dashboard/dashboard-card.js";
 
-type CallbackHandler = (ctx: Context) => Promise<boolean>;
+type CallbackHandler = (ctx: ChatContext) => Promise<boolean>;
 
 interface CallbackRoute {
   name: string;
@@ -60,7 +60,7 @@ function parseCallbackPrefix(data: string): string | null {
   return data.slice(0, separatorIndex);
 }
 
-export function registerCallbackRouter(bot: Bot<Context>, deps: CallbackRouterDeps): void {
+export function registerCallbackRouter(bot: ChatRouter, deps: CallbackRouterDeps): void {
   const { container } = deps;
   const botDeps = { ...container, bot };
   const routes = new Map<string, CallbackRoute>([

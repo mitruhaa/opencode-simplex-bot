@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import type { PermissionRequest } from "../../../src/app/types/permission.js";
 import {
   applyPermissionPromptChanges,
@@ -21,7 +21,7 @@ const PERMISSION: PermissionRequest = {
 };
 
 function createApi(onSend: () => void): {
-  api: Context["api"];
+  api: ChatContext["api"];
   sendMessage: ReturnType<typeof vi.fn>;
   deleteMessage: ReturnType<typeof vi.fn>;
 } {
@@ -31,7 +31,7 @@ function createApi(onSend: () => void): {
   });
   const deleteMessage = vi.fn().mockResolvedValue(true);
   return {
-    api: { sendMessage, deleteMessage, editMessageText: vi.fn() } as unknown as Context["api"],
+    api: { sendMessage, deleteMessage, editMessageText: vi.fn() } as unknown as ChatContext["api"],
     sendMessage,
     deleteMessage,
   };
@@ -42,9 +42,9 @@ beforeEach(() => {
 });
 
 describe("bot/menus/permission-menu", () => {
-  function editApi(): { api: Context["api"]; editMessageText: ReturnType<typeof vi.fn> } {
+  function editApi(): { api: ChatContext["api"]; editMessageText: ReturnType<typeof vi.fn> } {
     const editMessageText = vi.fn().mockResolvedValue(true);
-    return { api: { editMessageText } as unknown as Context["api"], editMessageText };
+    return { api: { editMessageText } as unknown as ChatContext["api"], editMessageText };
   }
 
   it("ends a prompt with its outcome line and no buttons", async () => {

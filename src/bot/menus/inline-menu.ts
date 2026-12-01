@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import type { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type { InteractionMetadata, InteractionState } from "../../app/types/interaction.js";
 import { logger } from "../../utils/logger.js";
@@ -43,7 +44,7 @@ export function isInlineMenuKind(value: string): value is InlineMenuKind {
   return INLINE_MENU_KINDS.includes(value as InlineMenuKind);
 }
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -103,7 +104,7 @@ export function appendInlineMenuCancelButton(
 }
 
 export async function replyWithInlineMenu(
-  ctx: Context,
+  ctx: ChatContext,
   options: InlineMenuReplyOptions,
   deps: InlineMenuDeps,
 ): Promise<number> {
@@ -143,7 +144,7 @@ export async function replyWithInlineMenu(
 }
 
 export async function ensureActiveInlineMenu(
-  ctx: Context,
+  ctx: ChatContext,
   menuKind: InlineMenuKind,
   deps: InlineMenuDeps,
 ): Promise<boolean> {

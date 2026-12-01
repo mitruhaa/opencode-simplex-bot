@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 import {
   handleProjectSearchCallback,
@@ -26,13 +26,13 @@ vi.mock("../../../src/bot/menus/inline-menu.js", () => ({
   replyWithInlineMenu: vi.fn(),
 }));
 
-function createCallbackContext(data: string): Context {
+function createCallbackContext(data: string): ChatContext {
   return {
-    callbackQuery: { data } as Context["callbackQuery"],
+    callbackQuery: { data } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -133,7 +133,7 @@ describe("bot/commands/projects handleProjectSelect", () => {
     const ctx = {
       message: { text: "  " },
       reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-    } as unknown as Context;
+    } as unknown as ChatContext;
     expect(await handleProjectSearchTextInput(ctx, createDeps())).toBe(true);
     expect(mocked.getProjectsMock).not.toHaveBeenCalled();
     Object.assign(ctx.message!, { text: " APP " });
@@ -191,7 +191,7 @@ describe("bot/commands/projects handleProjectSelect", () => {
       });
       return [{ id: "1", worktree: "/repo/app" }];
     });
-    const ctx = { message: { text: "app" }, reply: vi.fn() } as unknown as Context;
+    const ctx = { message: { text: "app" }, reply: vi.fn() } as unknown as ChatContext;
     await handleProjectSearchTextInput(ctx, createDeps());
     expect(container.interactionManager.getSnapshot()?.metadata.flow).toBe("replacement");
     expect(ctx.reply).not.toHaveBeenCalled();

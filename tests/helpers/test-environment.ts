@@ -8,7 +8,7 @@ const state = globalThis as typeof globalThis & {
 };
 // Module resets must not forget ownership or adopt a restored user environment.
 const homes = (state.__opencodeTestHomes ??= {
-  defaultHome: fs.mkdtempSync(path.join(os.tmpdir(), "opencode-telegram-tests-")),
+  defaultHome: fs.mkdtempSync(path.join(os.tmpdir(), "opencode-simplex-tests-")),
   homes: new Set<string>(),
 });
 homes.homes.add(homes.defaultHome);
@@ -32,22 +32,22 @@ export function isolateRuntimePaths(paths: RuntimePaths): RuntimePaths {
     logsDirPath: path.join(appHome, "logs"),
     runDirPath: path.join(appHome, "run"),
     localCommandsDirPath: path.join(appHome, "local-commands"),
+    simplexDirPath: path.join(appHome, "simplex"),
+    torDirPath: path.join(appHome, "tor"),
   };
 }
 
 const TEST_ENV_DEFAULTS: Record<string, string> = {
-  TELEGRAM_BOT_TOKEN: "test-telegram-token",
-  TELEGRAM_ALLOWED_USER_ID: "123456789",
   OPENCODE_API_URL: "http://localhost:4096",
   OPENCODE_MODEL_PROVIDER: "test-provider",
   OPENCODE_MODEL_ID: "test-model",
   LOG_LEVEL: "error",
   LOG_RETENTION: "10",
-  OPENCODE_TELEGRAM_HOME: homes.defaultHome,
+  OPENCODE_SIMPLEX_HOME: homes.defaultHome,
 };
 
 export function ensureTestEnvironment(): void {
-  process.env.OPENCODE_TELEGRAM_HOME = homes.defaultHome;
+  process.env.OPENCODE_SIMPLEX_HOME = homes.defaultHome;
   for (const [key, value] of Object.entries(TEST_ENV_DEFAULTS)) {
     if (!process.env[key]) {
       process.env[key] = value;

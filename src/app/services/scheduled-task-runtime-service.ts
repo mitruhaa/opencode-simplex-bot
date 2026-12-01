@@ -1,5 +1,5 @@
-import type { Bot, Context } from "grammy";
-import { config } from "../../config.js";
+import type { ChatBot, ChatApi } from "../../chat/api.js";
+import { OWNER_CHAT_ID } from "../../chat/owner.js";
 import { t } from "../../i18n/index.js";
 import { logger } from "../../utils/logger.js";
 import { safeBackgroundTask } from "../../utils/safe-background-task.js";
@@ -96,7 +96,7 @@ function buildErrorDelivery(
 }
 
 export class ScheduledTaskRuntime {
-  private botApi: Bot<Context>["api"] | null = null;
+  private botApi: ChatApi | null = null;
   private chatId: number | null = null;
   private deliverySender: ScheduledTaskDeliverySender | null = null;
   private initialized = false;
@@ -107,9 +107,9 @@ export class ScheduledTaskRuntime {
 
   constructor(private readonly foregroundSessionState: ForegroundSessionState) {}
 
-  async initialize(bot: Bot<Context>, deliverySender?: ScheduledTaskDeliverySender): Promise<void> {
+  async initialize(bot: ChatBot, deliverySender?: ScheduledTaskDeliverySender): Promise<void> {
     this.botApi = bot.api;
-    this.chatId = config.telegram.allowedUserId;
+    this.chatId = OWNER_CHAT_ID;
     this.deliverySender = deliverySender ?? null;
 
     if (this.initialized) {

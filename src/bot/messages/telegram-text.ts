@@ -1,5 +1,4 @@
-import type { Api, RawApi } from "grammy";
-import type { MessageEntity } from "grammy/types";
+import type { ChatApi, MessageEntity } from "../../chat/api.js";
 import { logger } from "../../utils/logger.js";
 import {
   editMessageWithMarkdownFallback,
@@ -12,10 +11,9 @@ import { getTelegramRenderedPartSignature } from "../render/part-signature.js";
 import type { TelegramRenderedPart } from "../render/types.js";
 import { deliverAssistantImagePart, hasDeferredImages } from "./assistant-image-delivery.js";
 
-type SendMessageApi = Pick<Api<RawApi>, "sendMessage" | "sendRichMessage"> &
-  Partial<Pick<Api<RawApi>, "editMessageText">>;
-type EditMessageApi = Pick<Api<RawApi>, "editMessageText">;
-type SendDraftApi = Pick<Api<RawApi>, "sendMessageDraft" | "sendRichMessageDraft">;
+type SendMessageApi = Pick<ChatApi, "sendMessage" | "sendRichMessage"> &
+  Partial<Pick<ChatApi, "editMessageText">>;
+type EditMessageApi = Pick<ChatApi, "editMessageText">;
 
 type TelegramSendMessageOptions = Parameters<SendMessageApi["sendMessage"]>[2];
 type TelegramEditMessageOptions = Parameters<EditMessageApi["editMessageText"]>[3];
@@ -29,7 +27,7 @@ export const AGENT_TEXT_LINK_PREVIEW_OPTIONS = {
 } as const;
 
 interface SendBotTextParams {
-  api: Pick<Api<RawApi>, "sendMessage">;
+  api: Pick<ChatApi, "sendMessage">;
   chatId: Parameters<SendMessageApi["sendMessage"]>[0];
   text: string;
   rawFallbackText?: string | undefined;
@@ -320,80 +318,6 @@ export async function editRenderedBotPart({
       degradedToPlain: true,
     };
   }
-}
-
-interface SendDraftBotPartParams {
-  api: SendDraftApi;
-  chatId: Parameters<SendDraftApi["sendMessageDraft"]>[0];
-  draftId: number;
-  part: TelegramRenderedPart;
-}
-
-interface CompleteDraftPartParams {
-  api: SendMessageApi;
-  chatId: Parameters<SendMessageApi["sendMessage"]>[0];
-  part: TelegramRenderedPart;
-  options?: TelegramSendMessageOptions;
-}
-
-export async function sendDraftBotPart({
-  api,
-  chatId,
-  draftId,
-  part,
-}: SendDraftBotPartParams): Promise<RenderedPartDeliveryResult> {
-  logger.debug("[Bot] Sending draft part", {
-    draftId,
-    source: part.source,
-    blockCount: part.blocks.length,
-  });
-
-  if (isPlainPart(part)) {
-    await api.sendMessageDraft(chatId, draftId, part.fallbackText);
-    return {
-      deliveredSignature: plainSignature(part.fallbackText),
-    };
-  }
-
-  await api.sendRichMessageDraft(chatId, draftId, { blocks: part.blocks });
-  return {
-    deliveredSignature: getTelegramRenderedPartSignature(part),
-  };
-}
-
-export async function completeDraftPart({
-  api,
-  chatId,
-  part,
-  options,
-}: CompleteDraftPartParams): Promise<RenderedPartSendResult> {
-  if (hasDeferredImages(part)) {
-    return sendRenderedBotPart({ api, chatId, part, options, allowPlainFallback: false });
-  }
-  const rawOptions = stripRichFormattingOptions(options);
-
-  logger.debug("[Bot] Completing draft with real message", {
-    source: part.source,
-    blockCount: part.blocks.length,
-  });
-
-  if (isPlainPart(part)) {
-    const sentMessage = await api.sendMessage(chatId, part.fallbackText, rawOptions);
-    return {
-      messageId: sentMessage.message_id,
-      deliveredSignature: plainSignature(part.fallbackText),
-    };
-  }
-
-  const sentMessage = await api.sendRichMessage(
-    chatId,
-    { blocks: part.blocks },
-    stripLinkPreviewOptions(rawOptions) as TelegramSendRichOptions,
-  );
-  return {
-    messageId: sentMessage.message_id,
-    deliveredSignature: getTelegramRenderedPartSignature(part),
-  };
 }
 
 export async function editBotText({

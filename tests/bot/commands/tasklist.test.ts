@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { taskListCommand } from "../../../src/bot/commands/tasklist-command.js";
 import { handleTaskListCallback } from "../../../src/bot/callbacks/scheduled-task-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
@@ -50,14 +50,14 @@ function createTask(id: string, overrides: Partial<Record<string, unknown>> = {}
   };
 }
 
-function createCommandContext(messageId: number = 100): Context {
+function createCommandContext(messageId: number = 100): ChatContext {
   return {
     chat: { id: 777 },
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     callbackQuery: {
@@ -65,12 +65,12 @@ function createCallbackContext(data: string, messageId: number): Context {
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

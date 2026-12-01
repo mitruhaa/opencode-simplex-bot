@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { renameCommand } from "../../../src/bot/commands/rename-command.js";
 import {
   handleRenameCancel,
@@ -34,34 +34,34 @@ vi.mock("../../../src/app/services/session-service.js", () => ({
   fetchSessionTitle: mocked.fetchSessionTitleMock,
 }));
 
-function createRenameCommandContext(messageId: number): Context {
+function createRenameCommandContext(messageId: number): ChatContext {
   return {
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createRenameTextContext(text: string): Context {
+function createRenameTextContext(text: string): ChatContext {
   return {
     chat: { id: 101 },
-    message: { text } as Context["message"],
+    message: { text } as ChatContext["message"],
     api: {
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createRenameCallbackContext(messageId: number): Context {
+function createRenameCallbackContext(messageId: number): ChatContext {
   return {
     callbackQuery: {
       data: "rename:cancel",
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

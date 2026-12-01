@@ -1,7 +1,7 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { rm } from "node:fs/promises";
 import { createTestHome } from "../../helpers/test-environment.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import { setRuntimeMode } from "../../../src/runtime/mode.js";
 import { resetSingletonState } from "../../helpers/reset-singleton-state.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
@@ -59,8 +59,8 @@ describe("bot/services/event-subscription-service inbox after reconnect", () => 
     vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", await createTestHome("inbox-reconnect-"));
-    tempHome = process.env.OPENCODE_TELEGRAM_HOME!;
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", await createTestHome("inbox-reconnect-"));
+    tempHome = process.env.OPENCODE_SIMPLEX_HOME!;
     setRuntimeMode("installed");
 
     mocked.subscribeToEvents.mockReset().mockResolvedValue(undefined);
@@ -80,7 +80,7 @@ describe("bot/services/event-subscription-service inbox after reconnect", () => 
     const api = { sendMessage: vi.fn().mockResolvedValue({ message_id: 100 }) };
     service = createEventSubscriptionService(createTestAppContainer());
     service.clearRuntimeState("test_setup");
-    service.setTelegramContext({ api } as unknown as Bot<Context>, 42);
+    service.setTelegramContext({ api } as unknown as ChatBot, 42);
     await service.ensureEventSubscription("D:/repo");
   });
 

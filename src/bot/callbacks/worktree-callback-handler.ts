@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getProjectByWorktree } from "../../app/services/project-service.js";
 import {
@@ -52,7 +52,7 @@ async function loadCurrentWorktreeContext() {
 }
 
 export async function handleWorktreeCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: WorktreeCallbackDeps,
 ): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;

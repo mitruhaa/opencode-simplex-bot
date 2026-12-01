@@ -1,4 +1,5 @@
-import type { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import type { InteractionState } from "../../app/types/interaction.js";
@@ -53,7 +54,7 @@ export type MessagesCallbackDeps = Pick<
   | "resetInteractions"
   | "summaryAggregator"
 > & {
-  bot: Bot<Context>;
+  bot: ChatBot;
 };
 
 interface MessagesListMetadata {
@@ -79,7 +80,7 @@ interface MessagesDetailMetadata {
 
 type MessagesMetadata = MessagesListMetadata | MessagesDetailMetadata;
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -185,7 +186,7 @@ function clearMessagesInteraction(deps: MessagesCallbackDeps, reason: string): v
 }
 
 async function sendLatestAssistantResponse(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   sessionId: string,
   directory: string,
@@ -218,7 +219,7 @@ async function sendLatestAssistantResponse(
 }
 
 export async function handleMessagesCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: MessagesCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

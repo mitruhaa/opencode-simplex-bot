@@ -1,6 +1,6 @@
-import type { Bot, Context, NextFunction } from "grammy";
+import type { ChatContext, ChatNext, ChatRouter } from "../../chat/context.js";
+import { OWNER_CHAT_ID } from "../../chat/owner.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
-import { config } from "../../config.js";
 import { settingsCommand } from "../commands/settings-command.js";
 import { opencodeStartCommand } from "../commands/opencode-start-command.js";
 import { opencodeStopCommand } from "../commands/opencode-stop-command.js";
@@ -43,11 +43,11 @@ interface CommandRouterDeps {
 
 let commandsInitialized = false;
 export async function ensureCommandsInitialized(
-  ctx: Context,
-  next: NextFunction,
+  ctx: ChatContext,
+  next: ChatNext,
   localCommandRegistry = LocalCommandRegistry.empty(),
 ): Promise<void> {
-  if (commandsInitialized || !ctx.from || ctx.from.id !== config.telegram.allowedUserId) {
+  if (commandsInitialized || !ctx.from || ctx.from.id !== OWNER_CHAT_ID) {
     await next();
     return;
   }
@@ -75,7 +75,7 @@ export async function ensureCommandsInitialized(
   await next();
 }
 
-export function registerCommandRouter(bot: Bot<Context>, deps: CommandRouterDeps): void {
+export function registerCommandRouter(bot: ChatRouter, deps: CommandRouterDeps): void {
   const registry = deps.localCommandRegistry ?? LocalCommandRegistry.empty();
   const { container } = deps;
   const botDeps = { ...container, bot };

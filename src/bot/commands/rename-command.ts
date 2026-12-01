@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { fetchSessionTitle, getCurrentSession } from "../../app/services/session-service.js";
 import { formatSessionTitle } from "../../app/formatters/session-title-formatter.js";
@@ -9,7 +9,7 @@ import { buildRenameCancelKeyboard } from "../menus/rename-menu.js";
 export type RenameCommandDeps = Pick<AppContainer, "interactionManager" | "renameManager">;
 
 export async function renameCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: RenameCommandDeps,
 ): Promise<void> {
   try {

@@ -1,4 +1,4 @@
-import type { Context, NextFunction } from "grammy";
+import type { ChatContext, ChatNext } from "../../chat/context.js";
 import type { FilePartInput, Model } from "@opencode-ai/sdk/v2";
 import { config } from "../../config.js";
 import { t } from "../../i18n/index.js";
@@ -10,10 +10,10 @@ import {
 import { getStoredModel } from "../../app/services/model-selection-service.js";
 import { logger } from "../../utils/logger.js";
 import {
-  downloadTelegramFile,
+  downloadChatFile,
   isFileSizeAllowed,
   isTextMimeType,
-  MAX_FILE_SIZE_BYTES,
+  getMaxFileSizeBytes,
   toDataUri,
 } from "../../app/services/file-download-service.js";
 import {
@@ -34,11 +34,11 @@ import {
 
 const DEFAULT_MEDIA_GROUP_DEBOUNCE_MS = 1_000;
 
-type TelegramDocument = NonNullable<NonNullable<Context["message"]>["document"]>;
-type TelegramPhoto = NonNullable<NonNullable<Context["message"]>["photo"]>;
+type TelegramDocument = NonNullable<NonNullable<ChatContext["message"]>["document"]>;
+type TelegramPhoto = NonNullable<NonNullable<ChatContext["message"]>["photo"]>;
 
 type PendingMediaGroupItem = {
-  ctx: Context;
+  ctx: ChatContext;
   messageId: number;
   caption: string;
 } & (
@@ -58,7 +58,7 @@ type PendingMediaGroupItem = {
 type ValidMediaGroupItem =
   | {
       kind: "file";
-      ctx: Context;
+      ctx: ChatContext;
       messageId: number;
       fileId: string;
       mime: string;
@@ -67,7 +67,7 @@ type ValidMediaGroupItem =
     }
   | {
       kind: "text";
-      ctx: Context;
+      ctx: ChatContext;
       fileId: string;
       filename: string;
       fileSize?: number | undefined;
@@ -75,7 +75,7 @@ type ValidMediaGroupItem =
   | {
       /** A document the model cannot ingest: saved locally and passed by path. */
       kind: "stored";
-      ctx: Context;
+      ctx: ChatContext;
       fileId: string;
       filename: string;
       fileSize?: number | undefined;
@@ -106,7 +106,7 @@ class MediaGroupSaveError extends Error {
 
 export interface MediaGroupHandlerDeps extends ProcessPromptDeps {
   downloadFile?: (
-    api: Context["api"],
+    api: ChatContext["api"],
     fileId: string,
   ) => Promise<{ buffer: Buffer; filePath: string }>;
   saveFile?: (buffer: Buffer, filename: string) => Promise<StoredFile>;
@@ -116,7 +116,7 @@ export interface MediaGroupHandlerDeps extends ProcessPromptDeps {
   ) => Promise<Model["capabilities"] | null>;
   getStoredModel?: () => { providerID: string; modelID: string };
   processPrompt?: (
-    ctx: Context,
+    ctx: ChatContext,
     input: IncomingPrompt,
     deps: ProcessPromptDeps,
   ) => Promise<boolean>;
@@ -138,7 +138,7 @@ export class MediaGroupAttachmentHandler {
   }
 
   /** Rejects the entire unfinished album, including fragments arriving after the lock lifts. */
-  rejectDuringCompaction(ctx: Context): boolean {
+  rejectDuringCompaction(ctx: ChatContext): boolean {
     const chatId = ctx.chat?.id;
     const groupId = ctx.message?.media_group_id;
     if (chatId === undefined || !groupId) return true;
@@ -161,7 +161,7 @@ export class MediaGroupAttachmentHandler {
     return this.refusedBatches.has(key);
   }
 
-  async handle(ctx: Context, next: NextFunction): Promise<void> {
+  async handle(ctx: ChatContext, next: ChatNext): Promise<void> {
     const item = this.createPendingItem(ctx);
 
     if (!item) {
@@ -200,7 +200,7 @@ export class MediaGroupAttachmentHandler {
     await Promise.all(keys.map((key) => this.flushBatch(key)));
   }
 
-  private createPendingItem(ctx: Context): PendingMediaGroupItem | null {
+  private createPendingItem(ctx: ChatContext): PendingMediaGroupItem | null {
     const message = ctx.message;
     const mediaGroupId = message?.media_group_id;
 
@@ -428,7 +428,7 @@ export class MediaGroupAttachmentHandler {
         continue;
       }
 
-      if (document.file_size && document.file_size > MAX_FILE_SIZE_BYTES) {
+      if (document.file_size && document.file_size > getMaxFileSizeBytes()) {
         return { reason: `document_too_large:${mimeType || "unknown"}` };
       }
 
@@ -455,7 +455,7 @@ export class MediaGroupAttachmentHandler {
         const converted: ValidMediaGroupItem[] = [];
         for (const item of validItems) {
           if (item.kind === "file" && item.mime === "application/pdf") {
-            if (item.fileSize && item.fileSize > MAX_FILE_SIZE_BYTES) {
+            if (item.fileSize && item.fileSize > getMaxFileSizeBytes()) {
               return { reason: "document_too_large:application/pdf" };
             }
             converted.push({
@@ -480,7 +480,7 @@ export class MediaGroupAttachmentHandler {
     validItems: ValidMediaGroupItem[],
     originalItems: PendingMediaGroupItem[],
   ): Promise<{ promptText: string; fileParts: FilePartInput[] }> {
-    const downloadFile = this.deps.downloadFile ?? downloadTelegramFile;
+    const downloadFile = this.deps.downloadFile ?? downloadChatFile;
     const saveFile = this.deps.saveFile ?? saveTelegramFile;
     const textSections: string[] = [];
     const fileParts: FilePartInput[] = [];
@@ -533,7 +533,7 @@ export class MediaGroupAttachmentHandler {
 export function createMediaGroupAttachmentMiddleware(
   deps: MediaGroupHandlerDeps,
   options: MediaGroupHandlerOptions = {},
-): (ctx: Context, next: NextFunction) => Promise<void> {
+): (ctx: ChatContext, next: ChatNext) => Promise<void> {
   const handler = new MediaGroupAttachmentHandler(deps, options);
   return (ctx, next) => handler.handle(ctx, next);
 }

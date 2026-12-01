@@ -79,7 +79,7 @@ describe("cli/args", () => {
     expect(parsed.command).toBe("status");
     expect(parsed.daemon).toBe(false);
     expect(parsed.showHelp).toBe(true);
-    expect(parsed.error).toContain("supported only for the start command");
+    expect(parsed.error).toContain("supported only for the start and pair commands");
   });
 
   it("rejects --daemon for non-start commands", () => {
@@ -100,5 +100,27 @@ describe("cli/args", () => {
       mode: undefined,
       showHelp: true,
     });
+  });
+
+  it("parses pair with reset and an explicit mode", () => {
+    expect(parseCliArgs(["pair"])).toEqual({
+      command: "pair",
+      daemon: false,
+      mode: undefined,
+      showHelp: false,
+    });
+    expect(parseCliArgs(["pair", "--reset", "--mode", "sources"])).toMatchObject({
+      command: "pair",
+      reset: true,
+      mode: "sources",
+      showHelp: false,
+    });
+  });
+
+  it("rejects --reset outside pair", () => {
+    const parsed = parseCliArgs(["status", "--reset"]);
+
+    expect(parsed.showHelp).toBe(true);
+    expect(parsed.error).toContain("--reset");
   });
 });

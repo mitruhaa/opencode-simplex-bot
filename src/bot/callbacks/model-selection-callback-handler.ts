@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getStoredAgent, resolveProjectAgent } from "../../app/services/agent-selection-service.js";
 import {
@@ -284,7 +285,7 @@ function updateModelMenuMetadata(
 }
 
 async function renderModelMenuScreen(
-  ctx: Context,
+  ctx: ChatContext,
   view: { text: string; keyboard: InlineKeyboard },
 ): Promise<void> {
   await ctx.answerCallbackQuery().catch(() => {});
@@ -294,7 +295,7 @@ async function renderModelMenuScreen(
 }
 
 async function showProvidersScreen(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
   page: number,
 ): Promise<void> {
@@ -305,7 +306,7 @@ async function showProvidersScreen(
   updateModelMenuMetadata(deps, { providers, providersPage: view.page });
 }
 
-async function showModelRootScreen(ctx: Context, deps: ModelSelectionDeps): Promise<void> {
+async function showModelRootScreen(ctx: ChatContext, deps: ModelSelectionDeps): Promise<void> {
   const modelLists = await getModelSelectionLists();
   const view = await buildModelRootMenuView(fetchCurrentModel(), modelLists);
 
@@ -314,7 +315,7 @@ async function showModelRootScreen(ctx: Context, deps: ModelSelectionDeps): Prom
 }
 
 async function showProviderModelsScreen(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
   meta: ProviderBrowserMetadata,
   provider: ProviderInfo,
@@ -391,7 +392,7 @@ function transitionToModelSearchResults(
 }
 
 async function showModelSearchResultsAgain(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
   meta: ModelSearchMetadata,
 ): Promise<void> {
@@ -414,7 +415,7 @@ async function isModelStillOffered(modelInfo: ModelInfo): Promise<boolean> {
  * Redraw the screen a tap on a model OpenCode no longer offers came from, without a
  * message: the model is gone from the current list.
  */
-async function redrawAfterStaleModelTap(ctx: Context, redraw: () => Promise<void>): Promise<void> {
+async function redrawAfterStaleModelTap(ctx: ChatContext, redraw: () => Promise<void>): Promise<void> {
   try {
     await redraw();
   } catch (err) {
@@ -428,7 +429,7 @@ async function redrawAfterStaleModelTap(ctx: Context, redraw: () => Promise<void
  * Used by both the regular inline menu flow and the search results flow.
  */
 async function applyModelSelectionAndNotify(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
   modelInfo: ModelInfo,
 ): Promise<void> {
@@ -471,7 +472,7 @@ async function applyModelSelectionAndNotify(
  * Skips search-related callbacks (handled separately).
  * @returns true if handled, false otherwise
  */
-export async function handleModelSelect(ctx: Context, deps: ModelSelectionDeps): Promise<boolean> {
+export async function handleModelSelect(ctx: ChatContext, deps: ModelSelectionDeps): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;
 
   if (!callbackQuery?.data || !callbackQuery.data.startsWith("model:")) {
@@ -538,7 +539,7 @@ export async function handleModelSelect(ctx: Context, deps: ModelSelectionDeps):
  * @returns true if handled, false otherwise
  */
 export async function handleModelProvidersCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -636,7 +637,7 @@ export async function handleModelProvidersCallback(
  * Transitions the interaction to text-input mode and prompts the user.
  */
 export async function handleModelSearchCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -678,7 +679,7 @@ export async function handleModelSearchCallback(
  * Searches the full provider catalog and shows results (or "not found").
  */
 export async function handleModelSearchTextInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
 ): Promise<boolean> {
   const meta = parseModelSearchMetadata(deps);
@@ -722,7 +723,7 @@ export async function handleModelSearchTextInput(
  * - model:provider:model — selects the model from search results
  */
 export async function handleModelSearchResults(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ModelSelectionDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

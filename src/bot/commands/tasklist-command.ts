@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { t } from "../../i18n/index.js";
 import { listScheduledTasks } from "../../app/stores/scheduled-task-store.js";
@@ -22,7 +22,7 @@ function sortTasks(tasks: ScheduledTask[]): ScheduledTask[] {
 export type TaskListCommandDeps = Pick<AppContainer, "interactionManager">;
 
 export async function taskListCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: TaskListCommandDeps,
 ): Promise<void> {
   try {

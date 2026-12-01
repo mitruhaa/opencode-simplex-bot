@@ -1,7 +1,7 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { rm } from "node:fs/promises";
 import { createTestHome } from "../../helpers/test-environment.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import type { Event } from "@opencode-ai/sdk/v2";
 import { setRuntimeMode } from "../../../src/runtime/mode.js";
 import { resetSingletonState } from "../../helpers/reset-singleton-state.js";
@@ -41,7 +41,7 @@ type FakeBotApi = {
   sendDocument: ReturnType<typeof vi.fn>;
 };
 
-function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
+function createFakeBot(): { bot: ChatBot; api: FakeBotApi } {
   const richUnavailable = Object.assign(new Error("Bad Request: rich message unavailable"), {
     error_code: 400,
   });
@@ -55,7 +55,7 @@ function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
     sendDocument: vi.fn().mockResolvedValue({ message_id: 101 }),
   };
 
-  return { bot: { api } as unknown as Bot<Context>, api };
+  return { bot: { api } as unknown as ChatBot, api };
 }
 
 function collectSentTexts(api: FakeBotApi): string[] {
@@ -181,8 +181,8 @@ describe("bot/services/event-subscription-service lost run", () => {
     vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", await createTestHome("lost-run-"));
-    tempHome = process.env.OPENCODE_TELEGRAM_HOME!;
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", await createTestHome("lost-run-"));
+    tempHome = process.env.OPENCODE_SIMPLEX_HOME!;
     setRuntimeMode("installed");
 
     mocked.subscribeToEvents.mockReset().mockResolvedValue(undefined);

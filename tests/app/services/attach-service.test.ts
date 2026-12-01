@@ -1,5 +1,5 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import {
   attachToSession,
   configureAttachPresentation,
@@ -116,12 +116,12 @@ function createDeps(): AppContainer {
   };
 }
 
-function createBot(): Bot<Context> {
+function createBot(): ChatBot {
   return {
     api: {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 1001 }),
     },
-  } as unknown as Bot<Context>;
+  } as unknown as ChatBot;
 }
 
 let container: AppContainer;

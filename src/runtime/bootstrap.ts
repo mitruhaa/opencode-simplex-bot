@@ -4,6 +4,7 @@ import readline from "node:readline";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import { isOnionOnlyServer } from "../simplex/network.js";
 import { getRuntimePaths, type RuntimePaths } from "./paths.js";
 import {
   getLocale,
@@ -36,8 +37,10 @@ interface EnvValidationResult {
 
 interface WizardCollectedValues {
   locale: Locale;
-  token: string;
-  allowedUserId: string;
+  onionMode: boolean;
+  torSocksProxy?: string | undefined;
+  smpServers?: string | undefined;
+  xftpServers?: string | undefined;
   serverVersion: OpencodeServerVersion;
   apiUrl?: string | undefined;
   serverUsername: string;
@@ -46,8 +49,10 @@ interface WizardCollectedValues {
 
 export interface WizardEnvValues {
   BOT_LOCALE: Locale;
-  TELEGRAM_BOT_TOKEN: string;
-  TELEGRAM_ALLOWED_USER_ID: string;
+  ONION_MODE?: string | undefined;
+  TOR_SOCKS_PROXY?: string | undefined;
+  SIMPLEX_SMP_SERVERS?: string | undefined;
+  SIMPLEX_XFTP_SERVERS?: string | undefined;
   OPENCODE_SERVER_VERSION: OpencodeServerVersion;
   OPENCODE_API_URL?: string | undefined;
   OPENCODE_SERVER_USERNAME: string;
@@ -65,8 +70,10 @@ interface ParsedEnvAssignmentLine {
 
 const WIZARD_ENV_KEYS: ReadonlyArray<keyof WizardEnvValues> = [
   "BOT_LOCALE",
-  "TELEGRAM_BOT_TOKEN",
-  "TELEGRAM_ALLOWED_USER_ID",
+  "ONION_MODE",
+  "TOR_SOCKS_PROXY",
+  "SIMPLEX_SMP_SERVERS",
+  "SIMPLEX_XFTP_SERVERS",
   "OPENCODE_SERVER_VERSION",
   "OPENCODE_API_URL",
   "OPENCODE_SERVER_USERNAME",
@@ -74,10 +81,6 @@ const WIZARD_ENV_KEYS: ReadonlyArray<keyof WizardEnvValues> = [
   "OPENCODE_MODEL_PROVIDER",
   "OPENCODE_MODEL_ID",
 ];
-
-function isPositiveInteger(value: string): boolean {
-  return /^[1-9]\d*$/.test(value);
-}
 
 function isValidHttpUrl(value: string): boolean {
   try {
@@ -89,14 +92,6 @@ function isValidHttpUrl(value: string): boolean {
 }
 
 export function validateRuntimeEnvValues(values: Record<string, string>): EnvValidationResult {
-  if (!values.TELEGRAM_BOT_TOKEN || values.TELEGRAM_BOT_TOKEN.trim().length === 0) {
-    return { isValid: false, reason: "Missing TELEGRAM_BOT_TOKEN" };
-  }
-
-  if (!isPositiveInteger(values.TELEGRAM_ALLOWED_USER_ID || "")) {
-    return { isValid: false, reason: "Invalid TELEGRAM_ALLOWED_USER_ID" };
-  }
-
   if (!values.OPENCODE_MODEL_PROVIDER || values.OPENCODE_MODEL_PROVIDER.trim().length === 0) {
     return { isValid: false, reason: "Missing OPENCODE_MODEL_PROVIDER" };
   }
@@ -218,8 +213,10 @@ function buildFlatEnvFileContent(existingContent: string, values: WizardEnvValue
 
   const orderedUpdates: Array<[keyof WizardEnvValues, string | undefined]> = [
     ["BOT_LOCALE", values.BOT_LOCALE],
-    ["TELEGRAM_BOT_TOKEN", values.TELEGRAM_BOT_TOKEN],
-    ["TELEGRAM_ALLOWED_USER_ID", values.TELEGRAM_ALLOWED_USER_ID],
+    ["ONION_MODE", values.ONION_MODE],
+    ["TOR_SOCKS_PROXY", values.TOR_SOCKS_PROXY],
+    ["SIMPLEX_SMP_SERVERS", values.SIMPLEX_SMP_SERVERS],
+    ["SIMPLEX_XFTP_SERVERS", values.SIMPLEX_XFTP_SERVERS],
     ["OPENCODE_SERVER_VERSION", values.OPENCODE_SERVER_VERSION],
     ["OPENCODE_API_URL", values.OPENCODE_API_URL],
     ["OPENCODE_SERVER_USERNAME", values.OPENCODE_SERVER_USERNAME],
@@ -412,24 +409,6 @@ async function askHidden(question: string): Promise<string> {
   });
 }
 
-async function askToken(): Promise<string> {
-  for (;;) {
-    const token = await askHidden(t("runtime.wizard.ask_token"));
-
-    if (!token) {
-      process.stdout.write(t("runtime.wizard.token_required"));
-      continue;
-    }
-
-    if (!token.includes(":")) {
-      process.stdout.write(t("runtime.wizard.token_invalid"));
-      continue;
-    }
-
-    return token;
-  }
-}
-
 async function askLocale(): Promise<Locale> {
   const localeOptions = getLocaleOptions();
   const defaultLocale = getLocale();
@@ -470,19 +449,6 @@ async function askLocale(): Promise<Locale> {
     }
 
     process.stdout.write(t("runtime.wizard.language_invalid"));
-  }
-}
-
-async function askAllowedUserId(): Promise<string> {
-  for (;;) {
-    const allowedUserId = await askVisible(t("runtime.wizard.ask_user_id"));
-
-    if (!isPositiveInteger(allowedUserId)) {
-      process.stdout.write(t("runtime.wizard.user_id_invalid"));
-      continue;
-    }
-
-    return allowedUserId;
   }
 }
 
@@ -593,6 +559,59 @@ async function askServerPassword(
   }
 }
 
+const DEFAULT_TOR_SOCKS_PROXY = "127.0.0.1:9050";
+
+function parseYesNo(answer: string): boolean | null {
+  const normalized = answer.trim().toLowerCase();
+  if (["y", "yes", "1", "true", "on"].includes(normalized)) return true;
+  if (["n", "no", "0", "false", "off"].includes(normalized)) return false;
+  return null;
+}
+
+async function askOnionMode(defaultValue: boolean): Promise<boolean> {
+  const prompt = t("runtime.wizard.ask_onion_mode", { defaultValue: defaultValue ? "y" : "n" });
+  for (;;) {
+    const answer = await askVisible(prompt);
+    if (!answer) return defaultValue;
+    const parsed = parseYesNo(answer);
+    if (parsed !== null) return parsed;
+    process.stdout.write(t("runtime.wizard.onion_mode_invalid"));
+  }
+}
+
+async function askTorProxy(defaultValue: string): Promise<string> {
+  const prompt = t("runtime.wizard.ask_tor_proxy", { defaultValue });
+  for (;;) {
+    const answer = await askVisible(prompt);
+    if (!answer) return defaultValue;
+    if (/^[^\s:]+:\d{1,5}$/.test(answer)) return answer;
+    process.stdout.write(t("runtime.wizard.tor_proxy_invalid"));
+  }
+}
+
+async function askOnionRelays(
+  kind: "smp" | "xftp",
+  savedValue: string | undefined,
+): Promise<string> {
+  const prompt = t(kind === "smp" ? "runtime.wizard.ask_smp_servers" : "runtime.wizard.ask_xftp_servers", {
+    defaultValue: savedValue ?? "",
+  });
+  for (;;) {
+    const answer = (await askVisible(prompt)) || savedValue || "";
+    const servers = answer
+      .split(/[\s,]+/)
+      .map((server) => server.trim())
+      .filter(Boolean);
+    if (
+      servers.length > 0 &&
+      servers.every((server) => server.startsWith(`${kind}://`) && isOnionOnlyServer(server))
+    ) {
+      return servers.join(",");
+    }
+    process.stdout.write(t("runtime.wizard.relays_invalid"));
+  }
+}
+
 async function collectWizardValues(
   existingEnvContent: string | null,
 ): Promise<WizardCollectedValues> {
@@ -614,8 +633,6 @@ async function collectWizardValues(
   process.stdout.write(t("runtime.wizard.start"));
   process.stdout.write("\n");
 
-  const token = await askToken();
-  const allowedUserId = await askAllowedUserId();
   const serverVersion = await askServerVersion(getWizardServerVersionDefault(existingEnvContent));
   const apiUrl = await askApiUrl(serverVersion);
   const serverUsername = await askServerUsername();
@@ -624,12 +641,25 @@ async function collectWizardValues(
     : undefined;
   const serverPassword = await askServerPassword(serverVersion, savedPassword);
 
+  const saved = existingEnvContent ? dotenv.parse(existingEnvContent) : {};
+  const onionMode = await askOnionMode(parseYesNo(saved.ONION_MODE ?? "") ?? false);
+  let torSocksProxy: string | undefined;
+  let smpServers: string | undefined;
+  let xftpServers: string | undefined;
+  if (onionMode) {
+    torSocksProxy = await askTorProxy(saved.TOR_SOCKS_PROXY?.trim() || DEFAULT_TOR_SOCKS_PROXY);
+    smpServers = await askOnionRelays("smp", saved.SIMPLEX_SMP_SERVERS?.trim() || undefined);
+    xftpServers = await askOnionRelays("xftp", saved.SIMPLEX_XFTP_SERVERS?.trim() || undefined);
+  }
+
   process.stdout.write("\n");
 
   return {
     locale,
-    token,
-    allowedUserId,
+    onionMode,
+    torSocksProxy,
+    smpServers,
+    xftpServers,
     serverVersion,
     apiUrl,
     serverUsername,
@@ -673,8 +703,10 @@ async function runWizardAndPersist(runtimePaths: RuntimePaths): Promise<void> {
 
   const envValues: WizardEnvValues = {
     BOT_LOCALE: wizardValues.locale,
-    TELEGRAM_BOT_TOKEN: wizardValues.token,
-    TELEGRAM_ALLOWED_USER_ID: wizardValues.allowedUserId,
+    ONION_MODE: wizardValues.onionMode ? "true" : "false",
+    TOR_SOCKS_PROXY: wizardValues.torSocksProxy,
+    SIMPLEX_SMP_SERVERS: wizardValues.smpServers,
+    SIMPLEX_XFTP_SERVERS: wizardValues.xftpServers,
     OPENCODE_SERVER_VERSION: wizardValues.serverVersion,
     OPENCODE_API_URL: wizardValues.apiUrl,
     OPENCODE_SERVER_USERNAME: wizardValues.serverUsername,
@@ -691,6 +723,7 @@ async function runWizardAndPersist(runtimePaths: RuntimePaths): Promise<void> {
       envPath: runtimePaths.envFilePath,
     }),
   );
+  process.stdout.write(t("runtime.wizard.pairing_hint"));
 }
 
 export async function ensureRuntimeConfigForStart(): Promise<void> {

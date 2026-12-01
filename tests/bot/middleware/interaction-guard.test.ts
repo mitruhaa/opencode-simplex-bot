@@ -1,5 +1,6 @@
+import type { ChatBot } from "../../../src/chat/api.js";
+import type { ChatContext, ChatNext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context, NextFunction } from "grammy";
 import { interactionGuardMiddleware } from "../../../src/bot/middleware/interaction-guard.js";
 import { t } from "../../../src/i18n/index.js";
 import {
@@ -8,10 +9,9 @@ import {
   promptQueue,
 } from "../../../src/app/managers/prompt-queue-manager.js";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
-import { setIncomingPrompt } from "../../../src/bot/handlers/rich-message-handler.js";
+import { setIncomingPrompt } from "../../../src/bot/handlers/incoming-prompt.js";
 import * as settingsStore from "../../../src/app/stores/settings-store.js";
 import { startInteractionForTest } from "../../helpers/interaction.js";
-import type { Bot } from "grammy";
 import { initializePromptQueueDispatch } from "../../../src/bot/handlers/prompt-queue-dispatch.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
@@ -39,30 +39,30 @@ vi.mock("../../../src/app/stores/settings-store.js", async (importOriginal) => {
   };
 });
 
-function createTextContext(text: string): Context {
+function createTextContext(text: string): ChatContext {
   return {
     chat: { id: 1 },
-    message: { text } as Context["message"],
+    message: { text } as ChatContext["message"],
     reply: vi.fn().mockResolvedValue(undefined),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string): Context {
+function createCallbackContext(data: string): ChatContext {
   return {
-    callbackQuery: { data } as Context["callbackQuery"],
+    callbackQuery: { data } as ChatContext["callbackQuery"],
     reply: vi.fn().mockResolvedValue(undefined),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createVoiceContext(): Context {
+function createVoiceContext(): ChatContext {
   return {
     chat: { id: 1 },
-    message: { voice: { file_id: "voice-file-id" } } as Context["message"],
+    message: { voice: { file_id: "voice-file-id" } } as unknown as ChatContext["message"],
     reply: vi.fn().mockResolvedValue(undefined),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 beforeEach(() => {
@@ -77,12 +77,12 @@ describe("interactionGuardMiddleware", () => {
     mocked.reconcileForegroundBusyStateMock.mockResolvedValue(undefined);
     mocked.getPromptQueueMode.mockReset().mockReturnValue("off");
     promptQueue.__resetForTests();
-    initializePromptQueueDispatch({ ...deps, bot: {} as Bot<Context> });
+    initializePromptQueueDispatch({ ...deps, bot: {} as ChatBot });
   });
 
   it("passes through when there is no active interaction", async () => {
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -246,7 +246,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -261,7 +261,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createCallbackContext("project:123");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -293,7 +293,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/status");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -309,7 +309,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/start");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -325,7 +325,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/help");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -340,7 +340,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -356,7 +356,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/new");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -372,7 +372,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/new");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -387,7 +387,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createVoiceContext();
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -402,7 +402,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -418,7 +418,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/new");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -433,7 +433,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createCallbackContext("task:cancel");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -449,7 +449,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("/new");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -461,7 +461,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
     const ctx = createTextContext("/new");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -473,7 +473,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -490,8 +490,8 @@ describe("interactionGuardMiddleware", () => {
       chat: { id: 1 },
       message: { photo: [{ file_id: "photo-file-id" }] },
       reply: vi.fn().mockResolvedValue(undefined),
-    } as unknown as Context;
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    } as unknown as ChatContext;
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -504,7 +504,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
     startInteractionForTest(deps.interactionManager, { kind: "permission", expectedInput: "callback" });
     const ctx = createVoiceContext();
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -516,7 +516,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
     const ctx = createTextContext("🧠 openrouter\nopenai/gpt-4o");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -531,7 +531,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -545,7 +545,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
     const ctx = createTextContext("hello");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -558,7 +558,7 @@ describe("interactionGuardMiddleware", () => {
     deps.foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
     const ctx = createCallbackContext("project:123");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -573,7 +573,7 @@ describe("interactionGuardMiddleware", () => {
 
     for (const command of ["/abort", "/detach", "/status", "/help", "/opencode_stop"]) {
       const ctx = createTextContext(command);
-      const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+      const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
       await interactionGuardMiddleware(ctx, next, deps);
 
@@ -590,7 +590,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createCallbackContext("question:select:0:1");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -606,7 +606,7 @@ describe("interactionGuardMiddleware", () => {
     });
 
     const ctx = createCallbackContext("permission:allow:1");
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -624,7 +624,7 @@ describe("interactionGuardMiddleware", () => {
         photos: [{ fileId: "photo-1", filename: "rich.jpg", source: "rich", fileSize: 512 }],
       }),
     );
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -652,7 +652,7 @@ describe("interactionGuardMiddleware", () => {
         photos: [{ fileId: "photo-1", filename: "rich.jpg", source: "rich" }],
       }),
     );
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -682,7 +682,7 @@ describe("interactionGuardMiddleware", () => {
         ],
       }),
     );
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 
@@ -702,7 +702,7 @@ describe("interactionGuardMiddleware", () => {
     }
     const ctx = createTextContext("overflow");
     setIncomingPrompt(ctx, createIncomingPrompt("overflow"));
-    const next: NextFunction = vi.fn().mockResolvedValue(undefined);
+    const next: ChatNext = vi.fn().mockResolvedValue(undefined);
 
     await interactionGuardMiddleware(ctx, next, deps);
 

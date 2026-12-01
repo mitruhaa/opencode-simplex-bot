@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { settingsCommand } from "../../../src/bot/commands/settings-command.js";
 import { handleSettingsCallback } from "../../../src/bot/callbacks/settings-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
@@ -26,8 +26,7 @@ import {
   SETTINGS_PROMPT_QUEUE_CALLBACK,
   SETTINGS_RESPONSE_STREAMING_CALLBACK,
   SETTINGS_THINKING_CONTENT_CALLBACK,
-  SETTINGS_TTS_CALLBACK,
-} from "../../../src/bot/menus/settings-menu.js";
+  } from "../../../src/bot/menus/settings-menu.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
 
@@ -46,11 +45,8 @@ const mocked = vi.hoisted(() => ({
   setShowAssistantRunFooterMock: vi.fn(),
   getShowBackgroundSessionNotificationsMock: vi.fn(),
   setShowBackgroundSessionNotificationsMock: vi.fn(),
-  getTtsModeMock: vi.fn(),
-  setTtsModeMock: vi.fn(),
   getPromptQueueModeMock: vi.fn(),
   setPromptQueueModeMock: vi.fn(),
-  isTtsConfiguredMock: vi.fn(),
   serverVersion: "v1" as "v1" | "v2",
 }));
 
@@ -79,14 +75,8 @@ vi.mock("../../../src/app/stores/settings-store.js", () => ({
   setShowAssistantRunFooter: mocked.setShowAssistantRunFooterMock,
   getShowBackgroundSessionNotifications: mocked.getShowBackgroundSessionNotificationsMock,
   setShowBackgroundSessionNotifications: mocked.setShowBackgroundSessionNotificationsMock,
-  getTtsMode: mocked.getTtsModeMock,
-  setTtsMode: mocked.setTtsModeMock,
   getPromptQueueMode: mocked.getPromptQueueModeMock,
   setPromptQueueMode: mocked.setPromptQueueModeMock,
-}));
-
-vi.mock("../../../src/app/services/tts-service.js", () => ({
-  isTtsConfigured: mocked.isTtsConfiguredMock,
 }));
 
 function createDeps() {
@@ -115,11 +105,8 @@ describe("bot/commands/settings-command", () => {
     mocked.setShowAssistantRunFooterMock.mockReset();
     mocked.getShowBackgroundSessionNotificationsMock.mockReset();
     mocked.setShowBackgroundSessionNotificationsMock.mockReset();
-    mocked.getTtsModeMock.mockReset();
-    mocked.setTtsModeMock.mockReset();
     mocked.getPromptQueueModeMock.mockReset();
     mocked.setPromptQueueModeMock.mockReset();
-    mocked.isTtsConfiguredMock.mockReset();
     mocked.getResponseStreamingModeMock.mockReturnValue("edit");
     mocked.getSendDiffFileAttachmentsMock.mockReturnValue(true);
     mocked.getShowAssistantRunFooterMock.mockReturnValue(true);
@@ -128,17 +115,16 @@ describe("bot/commands/settings-command", () => {
     container.interactionManager.clear("settings_test_reset");
   });
 
-  it("shows settings menu with current compact output and TTS modes", async () => {
+  it("shows settings menu with current compact output mode", async () => {
     mocked.getOutputModeMock.mockReturnValue("compact");
     mocked.getDeleteCompactProgressOnFinishMock.mockReturnValue(true);
     mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValue("auto");
     const replyMock = vi.fn().mockResolvedValue({ message_id: 10 });
     const ctx = {
       chat: { id: 42, type: "private" },
       message: { text: "/settings" },
       reply: replyMock,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await settingsCommand(ctx as never, createDeps());
 
@@ -162,12 +148,9 @@ describe("bot/commands/settings-command", () => {
       `${t("settings.background_notifications.label")}: ${t("settings.value.on")}`,
     );
     expect(opts.reply_markup.inline_keyboard[5][0].text).toBe(
-      `${t("settings.tts.label")}: ${t("status.tts.auto")}`,
-    );
-    expect(opts.reply_markup.inline_keyboard[6][0].text).toBe(
       `${t("settings.prompt_queue.label")}: ${t("settings.value.off")}`,
     );
-    expect(opts.reply_markup.inline_keyboard[7][0].text).toBe(t("inline.button.close"));
+    expect(opts.reply_markup.inline_keyboard[6][0].text).toBe(t("inline.button.close"));
     expect(JSON.stringify(opts.reply_markup)).not.toContain("pin_session_dashboard");
   });
 
@@ -175,13 +158,12 @@ describe("bot/commands/settings-command", () => {
     mocked.getOutputModeMock.mockReturnValue("full");
     mocked.getDeleteCompactProgressOnFinishMock.mockReturnValue(false);
     mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValue("off");
     const replyMock = vi.fn().mockResolvedValue({ message_id: 10 });
     const ctx = {
       chat: { id: 42, type: "private" },
       message: { text: "/settings" },
       reply: replyMock,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await settingsCommand(ctx as never, createDeps());
 
@@ -203,34 +185,10 @@ describe("bot/commands/settings-command", () => {
       `${t("settings.background_notifications.label")}: ${t("settings.value.on")}`,
     );
     expect(opts.reply_markup.inline_keyboard[6][0].text).toBe(
-      `${t("settings.tts.label")}: ${t("status.tts.off")}`,
-    );
-    expect(opts.reply_markup.inline_keyboard[7][0].text).toBe(
       `${t("settings.prompt_queue.label")}: ${t("settings.value.off")}`,
     );
   });
 
-  it("marks draft response streaming mode as experimental", async () => {
-    mocked.getOutputModeMock.mockReturnValue("full");
-    mocked.getDeleteCompactProgressOnFinishMock.mockReturnValue(false);
-    mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getResponseStreamingModeMock.mockReturnValue("draft");
-    mocked.getTtsModeMock.mockReturnValue("off");
-    const replyMock = vi.fn().mockResolvedValue({ message_id: 10 });
-    const ctx = {
-      chat: { id: 42, type: "private" },
-      message: { text: "/settings" },
-      reply: replyMock,
-    } as unknown as Context;
-
-    await settingsCommand(ctx as never, createDeps());
-
-    const call = defined(replyMock.mock.calls[0]);
-    const [, opts] = call;
-    expect(opts.reply_markup.inline_keyboard[3][0].text).toBe(
-      `${t("settings.response_streaming.label")}: ${t("settings.response_streaming.draft")}`,
-    );
-  });
 });
 
 describe("bot/callbacks/settings-callback-handler", () => {
@@ -249,11 +207,8 @@ describe("bot/callbacks/settings-callback-handler", () => {
     mocked.setShowAssistantRunFooterMock.mockReset();
     mocked.getShowBackgroundSessionNotificationsMock.mockReset();
     mocked.setShowBackgroundSessionNotificationsMock.mockReset();
-    mocked.getTtsModeMock.mockReset();
-    mocked.setTtsModeMock.mockReset();
     mocked.getPromptQueueModeMock.mockReset();
     mocked.setPromptQueueModeMock.mockReset();
-    mocked.isTtsConfiguredMock.mockReset();
     mocked.getResponseStreamingModeMock.mockReturnValue("edit");
     mocked.getSendDiffFileAttachmentsMock.mockReturnValue(true);
     mocked.getShowAssistantRunFooterMock.mockReturnValue(true);
@@ -273,19 +228,18 @@ describe("bot/callbacks/settings-callback-handler", () => {
     });
   }
 
-  function createCallbackContext(data: string): Context {
+  function createCallbackContext(data: string): ChatContext {
     return {
       callbackQuery: { data, message: { message_id: 10 } },
       answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
       editMessageText: vi.fn().mockResolvedValue(undefined),
-    } as unknown as Context;
+    } as unknown as ChatContext;
   }
 
   it("cycles full to compact and redraws the same menu", async () => {
     mocked.getOutputModeMock.mockReturnValueOnce("full").mockReturnValueOnce("compact");
     mocked.getDeleteCompactProgressOnFinishMock.mockReturnValue(false);
     mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_COMPACT_OUTPUT_CALLBACK);
 
@@ -311,9 +265,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
     );
     expect(defined(opts?.reply_markup?.inline_keyboard[4]?.[0]).text).toBe(
       `${t("settings.background_notifications.label")}: ${t("settings.value.on")}`,
-    );
-    expect(defined(opts?.reply_markup?.inline_keyboard[5]?.[0]).text).toBe(
-      `${t("settings.tts.label")}: ${t("status.tts.off")}`,
     );
   });
 
@@ -346,7 +297,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
     mocked.getDeleteCompactProgressOnFinishMock
       .mockReturnValueOnce(false)
       .mockReturnValueOnce(true);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_DELETE_PROGRESS_ON_FINISH_CALLBACK);
 
@@ -366,7 +316,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
   it("toggles thinking content and returns to settings menu", async () => {
     mocked.getOutputModeMock.mockReturnValue("full");
     mocked.getShowThinkingContentMock.mockReturnValueOnce(true).mockReturnValueOnce(false);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_THINKING_CONTENT_CALLBACK);
 
@@ -387,7 +336,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
     mocked.getOutputModeMock.mockReturnValue("full");
     mocked.getShowThinkingContentMock.mockReturnValue(true);
     mocked.getSendDiffFileAttachmentsMock.mockReturnValueOnce(true).mockReturnValueOnce(false);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_DIFF_FILES_CALLBACK);
 
@@ -405,16 +353,14 @@ describe("bot/callbacks/settings-callback-handler", () => {
   });
 
   it.each([
-    ["edit", "draft", "full", 3],
-    ["draft", "off", "full", 3],
-    ["draft", "off", "compact", 2],
+    ["edit", "off", "full", 3],
+    ["edit", "off", "compact", 2],
     ["off", "edit", "compact", 2],
     ["off", "edit", "minimal", 1],
   ] as const)("cycles %s to %s and redraws the settings row in %s", async (mode, next, output, row) => {
     mocked.getOutputModeMock.mockReturnValue(output);
     mocked.getShowThinkingContentMock.mockReturnValue(true);
     mocked.getResponseStreamingModeMock.mockReturnValueOnce(mode).mockReturnValueOnce(next);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_RESPONSE_STREAMING_CALLBACK);
 
@@ -436,7 +382,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
     mocked.getOutputModeMock.mockReturnValue("full");
     mocked.getShowThinkingContentMock.mockReturnValue(true);
     mocked.getShowAssistantRunFooterMock.mockReturnValueOnce(true).mockReturnValueOnce(false);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_ASSISTANT_FOOTER_CALLBACK);
 
@@ -459,7 +404,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
     mocked.getShowBackgroundSessionNotificationsMock
       .mockReturnValueOnce(true)
       .mockReturnValueOnce(false);
-    mocked.getTtsModeMock.mockReturnValue("off");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_BACKGROUND_NOTIFICATIONS_CALLBACK);
 
@@ -479,7 +423,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
   it("toggles the prompt queue setting and returns to settings menu", async () => {
     mocked.getOutputModeMock.mockReturnValue("full");
     mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValue("off");
     mocked.getPromptQueueModeMock.mockReturnValueOnce("off").mockReturnValueOnce("queue");
     activateSettingsMenu();
     const ctx = createCallbackContext(SETTINGS_PROMPT_QUEUE_CALLBACK);
@@ -492,7 +435,7 @@ describe("bot/callbacks/settings-callback-handler", () => {
     const call = defined(vi.mocked(ctx.editMessageText).mock.calls[0]);
     const [text, opts] = call;
     expect(text).toBe(t("settings.menu.title"));
-    expect(defined(opts?.reply_markup?.inline_keyboard[7]?.[0]).text).toBe(
+    expect(defined(opts?.reply_markup?.inline_keyboard[6]?.[0]).text).toBe(
       `${t("settings.prompt_queue.label")}: ${t("settings.value.on")}`,
     );
   });
@@ -520,7 +463,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
       async ({ current, next, label }) => {
         mocked.serverVersion = "v2";
         mocked.getOutputModeMock.mockReturnValue("full");
-        mocked.getTtsModeMock.mockReturnValue("off");
         mocked.getPromptQueueModeMock.mockReturnValueOnce(current).mockReturnValueOnce(next);
         activateSettingsMenu();
         const ctx = createCallbackContext(SETTINGS_PROMPT_QUEUE_CALLBACK);
@@ -534,7 +476,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
 
     it("toggles the bot queue off on a V1 server", async () => {
       mocked.getOutputModeMock.mockReturnValue("full");
-      mocked.getTtsModeMock.mockReturnValue("off");
       mocked.getPromptQueueModeMock.mockReturnValueOnce("queue").mockReturnValueOnce("off");
       activateSettingsMenu();
       const ctx = createCallbackContext(SETTINGS_PROMPT_QUEUE_CALLBACK);
@@ -546,60 +487,6 @@ describe("bot/callbacks/settings-callback-handler", () => {
         `${t("settings.prompt_queue.label")}: ${t("settings.value.off")}`,
       );
     });
-  });
-
-  it("cycles TTS mode and returns to settings menu", async () => {
-    mocked.isTtsConfiguredMock.mockReturnValue(true);
-      mocked.getOutputModeMock.mockReturnValue("full");
-    mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValueOnce("off").mockReturnValueOnce("all");
-    activateSettingsMenu();
-    const ctx = createCallbackContext(SETTINGS_TTS_CALLBACK);
-
-    const result = await handleSettingsCallback(ctx, createDeps());
-
-    expect(result).toBe(true);
-    expect(mocked.setTtsModeMock).toHaveBeenCalledWith("all");
-    expect(ctx.answerCallbackQuery).toHaveBeenCalledWith({ text: t("tts.all") });
-    const call = defined(vi.mocked(ctx.editMessageText).mock.calls[0]);
-    const [text, opts] = call;
-    expect(text).toBe(t("settings.menu.title"));
-    expect(defined(opts?.reply_markup?.inline_keyboard[6]?.[0]).text).toBe(
-      `${t("settings.tts.label")}: ${t("status.tts.all")}`,
-    );
-  });
-
-  it("shows alert when TTS is not configured", async () => {
-    mocked.isTtsConfiguredMock.mockReturnValue(false);
-    mocked.getTtsModeMock.mockReturnValue("off");
-    activateSettingsMenu();
-    const ctx = createCallbackContext(SETTINGS_TTS_CALLBACK);
-
-    const result = await handleSettingsCallback(ctx, createDeps());
-
-    expect(result).toBe(true);
-    expect(mocked.setTtsModeMock).not.toHaveBeenCalled();
-    expect(ctx.answerCallbackQuery).toHaveBeenCalledWith({
-      text: t("tts.not_configured"),
-      show_alert: true,
-    });
-    expect(ctx.editMessageText).not.toHaveBeenCalled();
-  });
-
-  it("allows cycling TTS to off when TTS is not configured", async () => {
-    mocked.isTtsConfiguredMock.mockReturnValue(false);
-    mocked.getOutputModeMock.mockReturnValue("full");
-    mocked.getShowThinkingContentMock.mockReturnValue(true);
-    mocked.getTtsModeMock.mockReturnValueOnce("auto").mockReturnValueOnce("off");
-    activateSettingsMenu();
-    const ctx = createCallbackContext(SETTINGS_TTS_CALLBACK);
-
-    const result = await handleSettingsCallback(ctx, createDeps());
-
-    expect(result).toBe(true);
-    expect(mocked.setTtsModeMock).toHaveBeenCalledWith("off");
-    expect(ctx.answerCallbackQuery).toHaveBeenCalledWith({ text: t("tts.off") });
-    expect(ctx.editMessageText).toHaveBeenCalledTimes(1);
   });
 
   it("does not act on a retired dashboard pin callback", async () => {

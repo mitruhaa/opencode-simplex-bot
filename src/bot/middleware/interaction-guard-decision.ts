@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type {
   BlockReason,
@@ -17,7 +17,7 @@ import {
 import type { LocalCommandRegistry } from "../../app/services/local-command-registry.js";
 import { isKnownCommand } from "../routers/command-utils.js";
 import { getCurrentSession } from "../../app/services/session-service.js";
-import { getIncomingPrompt } from "../handlers/rich-message-handler.js";
+import { getIncomingPrompt } from "../handlers/incoming-prompt.js";
 
 export type InteractionGuardDecisionDeps = Pick<
   AppContainer,
@@ -48,12 +48,12 @@ function allowsBusyInteraction(kind: InteractionKind | undefined): boolean {
 
 // Removing a queued prompt only makes sense while the session is busy, so the
 // button press has to pass the busy gate the same way /abort does.
-function isQueuedPromptButtonPress(ctx: Context): boolean {
+function isQueuedPromptButtonPress(ctx: ChatContext): boolean {
   const text = ctx.message?.text;
   return typeof text === "string" && QUEUED_PROMPT_BUTTON_TEXT_PATTERN.test(text);
 }
 
-export function isDashboardOpen(ctx: Context): boolean {
+export function isDashboardOpen(ctx: ChatContext): boolean {
   return typeof ctx.message?.text === "string" &&
     DASHBOARD_BUTTON_TEXT_PATTERN.test(ctx.message.text) &&
     !getIncomingPrompt(ctx)?.photos.length;
@@ -78,7 +78,7 @@ function normalizeIncomingCommand(text: string): string | null {
   return withoutMention;
 }
 
-function classifyIncomingInput(ctx: Context): {
+function classifyIncomingInput(ctx: ChatContext): {
   inputType: IncomingInputType;
   command?: string;
 } {
@@ -100,7 +100,7 @@ function classifyIncomingInput(ctx: Context): {
 }
 
 export function resolveCompactionInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: InteractionGuardDecisionDeps,
 ): "allow" | "block" | null {
   if (isDashboardOpen(ctx) || ctx.callbackQuery?.data === DASHBOARD_CLOSE_CALLBACK) return null;
@@ -171,7 +171,7 @@ function createBusyBlockDecision(
   };
 }
 
-function isAllowedRenameCancelCallback(ctx: Context, state: InteractionState): boolean {
+function isAllowedRenameCancelCallback(ctx: ChatContext, state: InteractionState): boolean {
   return (
     state.kind === "rename" &&
     state.expectedInput === "text" &&
@@ -179,7 +179,7 @@ function isAllowedRenameCancelCallback(ctx: Context, state: InteractionState): b
   );
 }
 
-function isAllowedTaskCallback(ctx: Context, state: InteractionState): boolean {
+function isAllowedTaskCallback(ctx: ChatContext, state: InteractionState): boolean {
   return (
     state.kind === "task" &&
     (ctx.callbackQuery?.data === "task:cancel" || ctx.callbackQuery?.data === "task:retry-schedule")
@@ -187,7 +187,7 @@ function isAllowedTaskCallback(ctx: Context, state: InteractionState): boolean {
 }
 
 export function resolveInteractionGuardDecision(
-  ctx: Context,
+  ctx: ChatContext,
   deps: InteractionGuardDecisionDeps,
   localCommandRegistry?: LocalCommandRegistry,
 ): GuardDecision {

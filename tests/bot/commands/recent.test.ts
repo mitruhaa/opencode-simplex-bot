@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import { recentCommand } from "../../../src/bot/commands/recent-command.js";
 import { handleRecentSelect } from "../../../src/bot/callbacks/recent-callback-handler.js";
@@ -15,14 +15,14 @@ vi.mock("../../../src/app/services/project-switch-service.js", () => ({ switchTo
 vi.mock("../../../src/app/stores/settings-store.js", () => ({ getCurrentProject: () => mocked.currentProject }));
 vi.mock("../../../src/bot/callbacks/session-callback-handler.js", () => ({ selectSessionById: mocked.select }));
 
-function context(data?: string): Context {
+function context(data?: string): ChatContext {
   return {
     chat: { id: 1 },
     callbackQuery: data ? { data, message: { message_id: 20 } } : undefined,
     reply: vi.fn().mockResolvedValue({ message_id: 20 }),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("/recent and picker", () => {

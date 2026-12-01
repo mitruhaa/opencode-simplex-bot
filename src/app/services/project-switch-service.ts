@@ -1,10 +1,5 @@
-import type { Context } from "grammy";
-import type {
-  ForceReply,
-  InlineKeyboardMarkup,
-  ReplyKeyboardMarkup,
-  ReplyKeyboardRemove,
-} from "grammy/types";
+import type { ChatContext } from "../../chat/context.js";
+import type { ReplyMarkup } from "../../chat/keyboards.js";
 import type { ProjectInfo } from "../types/project.js";
 import type { ModelInfo } from "../types/model.js";
 import { setCurrentProject } from "../stores/settings-store.js";
@@ -22,14 +17,10 @@ interface ProjectSwitchContextInfo {
   tokensLimit: number;
 }
 
-type ProjectSwitchReplyMarkup =
-  | InlineKeyboardMarkup
-  | ReplyKeyboardMarkup
-  | ReplyKeyboardRemove
-  | ForceReply;
+type ProjectSwitchReplyMarkup = ReplyMarkup;
 
 export interface ProjectSwitchPresentation {
-  initializeKeyboard(ctx: Context): void;
+  initializeKeyboard(ctx: ChatContext): void;
   refreshContextLimit(): Promise<number>;
   updateKeyboardContext(contextInfo: ProjectSwitchContextInfo): void;
   updateKeyboardAgent(agent: string): void;
@@ -50,7 +41,7 @@ interface SwitchToProjectOptions extends ProjectSwitchDeps {
 }
 
 export async function switchToProject(
-  ctx: Context,
+  ctx: ChatContext,
   project: ProjectInfo,
   reason: string,
   options: SwitchToProjectOptions,

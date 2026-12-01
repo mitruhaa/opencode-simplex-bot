@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import { t } from "../../../src/i18n/index.js";
 
@@ -25,7 +25,7 @@ function publishCompaction() {
   ] });
 }
 
-function callback(data: string, messageId = 7): Context {
+function callback(data: string, messageId = 7): ChatContext {
   return {
     callbackQuery: { data, message: { message_id: messageId } },
     chat: { id: 100 },
@@ -34,7 +34,7 @@ function callback(data: string, messageId = 7): Context {
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue({ message_id: 8 }),
     api: { sendChatAction: vi.fn().mockResolvedValue(undefined), editMessageText: vi.fn().mockResolvedValue(undefined) },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("context compaction flow", () => {

@@ -1,29 +1,28 @@
 # Concept
 
-This document defines the current product concept and boundaries for OpenCode Telegram Bot.
+This document defines the current product concept and boundaries for OpenCode SimpleX Bot.
 
 ## Vision
 
-OpenCode Telegram Bot is designed as a **single OpenCode CLI window in Telegram**.
+OpenCode SimpleX Bot is designed as a **single OpenCode CLI window in a private SimpleX chat**.
 
-The goal is to provide a simple, reliable, mobile-friendly way to run and monitor OpenCode workflows from Telegram while keeping behavior predictable.
+The goal is to provide a simple, reliable, mobile-friendly way to run and monitor OpenCode workflows from your phone while keeping behavior predictable and the connection private: no account, no phone number, no bot platform, end-to-end encryption, and optionally Tor all the way.
 
 ## Core Concept
 
-- Primary mode is private chat (DM) with the bot.
+- The bot talks to exactly one owner, paired once through a one-time SimpleX invitation.
 - The bot favors a single active interaction context for reliable flows.
-- Telegram UI is used intentionally, including the bottom reply keyboard as a core UX feature.
+- Choices are tappable commands in the message text; the persistent status controls live in the bot's command menu.
+- Privacy is a default, not an option: an encrypted database, a short bot-side history, no third-party speech services, and an onion mode that fails closed.
 
 ## Non-Goals (for now)
 
 The following are intentionally out of scope at this stage:
 
 - Group-first usage model
-- Parallel multi-session operation across multiple forum topics/threads
+- Parallel multi-session operation across multiple chats
 - Multi-user access model
-- Full forum-thread orchestration as a primary interaction design
-
-You can try fork of this project which supports topics and parallel execution: https://github.com/shanekunz/opencode-telegram-group-topics-bot
+- A public bot address
 
 ## Why This Direction
 
@@ -31,29 +30,19 @@ This direction is intentional and practical:
 
 - It keeps behavior predictable and easier to stabilize.
 - It reduces race conditions in interactive flows (questions, permissions, confirmations).
-- It preserves the main UX pattern (reply keyboard plus a compact command surface).
-- It avoids over-expanding slash commands and fragmented inline-only navigation.
-
-Telegram limits are also a practical constraint for thread-heavy parallel usage:
-
-- About 1 message per second per chat
-- About 20 messages per minute in groups
-- About 30 messages per second for bulk broadcasts (without paid broadcast)
-
-Source: https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this
+- It preserves the main UX pattern of the Telegram version it was forked from (status controls plus a compact command surface).
+- It keeps the attack surface small: one paired contact, no inbound ports, no account to take over.
 
 ## Current Priorities
 
-The project priorities are intentionally long-term and concept-aligned:
-
 - Keep the bot stable and behavior predictable in daily use
+- Keep onion mode leak-free
 - Expand functionality within the current concept boundaries
 - Improve test coverage and maintainability for safe iteration
-- Evolve the architecture without changing the core interaction model
 
 ## Change Policy
 
-If a proposal changes this concept (for example, making group threads a primary mode), open an issue/discussion first and wait for maintainer alignment before implementation.
+If a proposal changes this concept (for example, multiple users or a public address), discuss it first and wait for maintainer alignment before implementation.
 
 ## Revisit Conditions
 

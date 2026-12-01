@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   applyAgentConfiguredSettings,
@@ -23,7 +23,7 @@ export type AgentSelectDeps = Pick<
   "interactionManager" | "keyboardManager" | "sessionMetricsManager"
 >;
 
-export async function handleAgentSelect(ctx: Context, deps: AgentSelectDeps): Promise<boolean> {
+export async function handleAgentSelect(ctx: ChatContext, deps: AgentSelectDeps): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;
 
   if (!callbackQuery?.data || !callbackQuery.data.startsWith("agent:")) {

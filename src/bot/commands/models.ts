@@ -1,9 +1,9 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { logger } from "../../utils/logger.js";
 import { t } from "../../i18n/index.js";
 
-export async function modelsCommand(ctx: CommandContext<Context>) {
+export async function modelsCommand(ctx: CommandChatContext) {
   try {
     const { data: providersData, error } = await opencodeClient.config.providers();
 

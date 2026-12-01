@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getActiveOpencodeServer } from "../../opencode/server-target.js";
 import {
@@ -14,7 +14,6 @@ import { editBotText } from "../messages/telegram-text.js";
 import { promptQueue } from "../../app/managers/prompt-queue-manager.js";
 import { withdrawPromptQueue } from "../../app/services/prompt-inbox-service.js";
 import { markAttachedSessionIdle } from "../../app/services/attach-service.js";
-import { clearPromptResponseMode } from "../handlers/prompt.js";
 import { withdrawAllHandedOverPrompts } from "../handlers/prompt-handover.js";
 
 export type OpencodeStopCommandDeps = Pick<
@@ -30,16 +29,7 @@ export type OpencodeStopCommandDeps = Pick<
 const STOP_REASON = "opencode_stop";
 
 async function releaseLocalStateAfterServerStop(deps: OpencodeStopCommandDeps): Promise<void> {
-  const sessionIds = new Set<string>();
-
-  for (const session of deps.foregroundSessionState.getBusySessions()) {
-    sessionIds.add(session.sessionId);
-  }
-
   const attached = deps.attachManager.getSnapshot();
-  if (attached) {
-    sessionIds.add(attached.sessionId);
-  }
 
   // The stopped server never ends its run: the chat ends it as after /abort (V2 only).
   await deps.endRunLostWithServer(STOP_REASON);
@@ -48,10 +38,6 @@ async function releaseLocalStateAfterServerStop(deps: OpencodeStopCommandDeps): 
 
   if (attached) {
     await markAttachedSessionIdle(attached.sessionId, deps);
-  }
-
-  for (const sessionId of sessionIds) {
-    clearPromptResponseMode(sessionId);
   }
 
   promptQueue.clear(STOP_REASON);
@@ -65,7 +51,7 @@ async function releaseLocalStateAfterServerStop(deps: OpencodeStopCommandDeps): 
  * Stops the OpenCode server process
  */
 export async function opencodeStopCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: OpencodeStopCommandDeps,
 ) {
   try {

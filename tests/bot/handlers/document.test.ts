@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 
 const flushPendingPromptMock = vi.hoisted(() => vi.fn());
 
@@ -12,7 +12,7 @@ import {
   handleDocumentMessage,
   type DocumentHandlerDeps,
 } from "../../../src/bot/handlers/document-handler.js";
-import { MAX_FILE_SIZE_BYTES } from "../../../src/app/services/file-download-service.js";
+import { getMaxFileSizeBytes } from "../../../src/app/services/file-download-service.js";
 
 vi.mock("../../../src/app/services/document-extractor-service.js", () => ({
   isDocExtractorConfigured: vi.fn(),
@@ -26,8 +26,8 @@ import { initializePromptQueueDispatch } from "../../../src/bot/handlers/prompt-
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
 
-function createDocumentContext(overrides: Partial<Context["message"]> = {}): {
-  ctx: Context;
+function createDocumentContext(overrides: Partial<ChatContext["message"]> = {}): {
+  ctx: ChatContext;
   replyMock: ReturnType<typeof vi.fn>;
 } {
   const replyMock = vi.fn().mockResolvedValue({ message_id: 101 });
@@ -52,7 +52,7 @@ function createDocumentContext(overrides: Partial<Context["message"]> = {}): {
         file_size: 1024,
       }),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 
   return { ctx, replyMock };
 }
@@ -800,7 +800,7 @@ describe("bot/handlers/document", () => {
           file_unique_id: "zip-unique-id",
           file_name: "huge.zip",
           mime_type: "application/zip",
-          file_size: MAX_FILE_SIZE_BYTES + 1,
+          file_size: getMaxFileSizeBytes() + 1,
         },
       });
       const { deps, processPromptMock, downloadMock, saveFileMock } = createDocumentDeps();
@@ -891,7 +891,7 @@ describe("bot/handlers/document", () => {
 
   describe("missing document", () => {
     it("returns early when no document in message", async () => {
-      const ctx = { chat: { id: 777 }, message: {} } as unknown as Context;
+      const ctx = { chat: { id: 777 }, message: {} } as unknown as ChatContext;
       const { deps, processPromptMock } = createDocumentDeps();
 
       await handleDocumentMessage(ctx, deps);

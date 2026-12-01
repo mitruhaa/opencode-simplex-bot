@@ -1,11 +1,10 @@
+import { OutgoingFile } from "../../../src/chat/api.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { InputFile } from "grammy";
 const { readImage } = vi.hoisted(() => ({ readImage: vi.fn() }));
 vi.mock("../../../src/app/services/assistant-image-service.js", () => ({
   readAssistantImage: readImage,
 }));
 import {
-  completeDraftPart,
   editRenderedBotPart,
   sendRenderedBotPart,
 } from "../../../src/bot/messages/telegram-text.js";
@@ -108,7 +107,7 @@ describe("assistant image delivery", () => {
       .mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), filename: "a.png" });
   });
 
-  it.each(["send", "edit", "draft completion"])(
+  it.each(["send", "edit"])(
     "uploads only inside the final rich part (%s)",
     async (mode) => {
       const part = imagePart();
@@ -119,8 +118,7 @@ describe("assistant image delivery", () => {
         editMessageText: vi.fn().mockResolvedValue(true),
       };
       if (mode === "edit") await editRenderedBotPart({ api, chatId: 1, messageId: 2, part });
-      else if (mode === "send") await sendRenderedBotPart({ api, chatId: 1, part });
-      else await completeDraftPart({ api, chatId: 1, part });
+      else await sendRenderedBotPart({ api, chatId: 1, part });
       const payload =
         mode === "edit"
           ? api.editMessageText.mock.calls[0]?.[2]
@@ -130,7 +128,7 @@ describe("assistant image delivery", () => {
         "photo",
         "paragraph",
       ]);
-      expect(payload.blocks[1].photo.media).toBeInstanceOf(InputFile);
+      expect(payload.blocks[1].photo.media).toBeInstanceOf(OutgoingFile);
       expect(payload.blocks[1].caption).toBeUndefined();
       expect(readImage).toHaveBeenCalledWith("/remote/project", "a.png");
       expect(api.sendMessage).not.toHaveBeenCalled();

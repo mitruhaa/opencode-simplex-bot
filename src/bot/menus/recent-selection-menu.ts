@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { getProjectFolderName } from "./project-selection-menu.js";
 import { resolveProjectName } from "./project-name.js";
 import type { RecentSession, RecentStatus } from "../../app/services/recent-sessions-service.js";

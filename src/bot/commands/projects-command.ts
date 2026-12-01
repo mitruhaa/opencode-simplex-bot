@@ -1,4 +1,4 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getListedProjects } from "../../app/services/project-service.js";
 import { isForegroundBusy } from "../../app/services/run-control-service.js";
@@ -15,7 +15,7 @@ export type ProjectsCommandDeps = Pick<
 >;
 
 export async function projectsCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: ProjectsCommandDeps,
 ) {
   try {

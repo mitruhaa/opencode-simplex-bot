@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { promptAttachment } from "../../../src/app/managers/prompt-attachment-manager.js";
 import {
   ATTACHMENT_CANCEL_CALLBACK,
@@ -12,12 +12,12 @@ vi.mock("../../../src/utils/logger.js", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-function createContext(data: string): Context {
+function createContext(data: string): ChatContext {
   return {
     callbackQuery: { data },
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

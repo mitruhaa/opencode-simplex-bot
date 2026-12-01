@@ -3,18 +3,29 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: opencode-telegram-bot
+    container_name: opencode-simplex-bot
     restart: unless-stopped
+    # Host networking lets the bot reach an OpenCode server on the host's loopback.
     network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
     environment:
       - NODE_ENV=production
       - OPENCODE_API_URL=${OPENCODE_API_URL:-http://127.0.0.1:4096}
-      - OPENCODE_TELEGRAM_HOME=/app/data
-      - OPENCODE_TELEGRAM_CONTAINER=1
+      - OPENCODE_SIMPLEX_HOME=/app/data
+      - OPENCODE_SIMPLEX_CONTAINER=1
     env_file:
       - .env
     volumes:
       - opencode-bot-data:/app/data
+      # Relay list written by relay-init (profile "onion"); empty otherwise.
+      - relays:/app/relays:ro
       # Documents the model cannot ingest are saved under /app/data/inbox,
       # inside the container. Bind-mount a directory the OpenCode server can read
       # and set FILE_INBOX_DIR to the path OpenCode sees:
@@ -25,5 +36,95 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  # ---- Onion mode: `docker compose --profile onion up -d` ----
+  # Set in .env: ONION_MODE=true, TOR_SOCKS_PROXY=127.0.0.1:9052,
+  # SIMPLEX_RELAYS_FILE=/app/relays/relays.json, SMP_PASSWORD and XFTP_PASSWORD.
+
+  tor:
+    profiles: ["onion"]
+    build:
+      context: docker/tor
+    container_name: opencode-simplex-tor
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - relays
+    # The bot's SOCKS proxy, on the host's loopback only.
+    ports:
+      - "127.0.0.1:${TOR_HOST_PORT:-9052}:9050"
+    volumes:
+      - tor-data:/var/lib/tor
+
+  smp-server:
+    profiles: ["onion"]
+    image: docker.io/simplexchat/smp-server:v7.1.0
+    container_name: opencode-simplex-smp
+    restart: unless-stopped
+    environment:
+      # Reached only through its onion address; the name here is a placeholder, as
+      # clients identify the relay by its fingerprint.
+      - ADDR=smp.relay.invalid
+      - PASS=${SMP_PASSWORD:?Set SMP_PASSWORD in .env}
+      - WEB_MANUAL=1
+    networks:
+      relays:
+        ipv4_address: 172.30.53.10
+    volumes:
+      - smp-config:/etc/opt/simplex
+      - smp-state:/var/opt/simplex
+
+  xftp-server:
+    profiles: ["onion"]
+    image: docker.io/simplexchat/xftp-server:v7.1.0
+    container_name: opencode-simplex-xftp
+    restart: unless-stopped
+    environment:
+      - ADDR=xftp.relay.invalid
+      - QUOTA=${XFTP_QUOTA:-5gb}
+      - PASS=${XFTP_PASSWORD:?Set XFTP_PASSWORD in .env}
+    networks:
+      relays:
+        ipv4_address: 172.30.53.11
+    volumes:
+      - xftp-config:/etc/opt/simplex-xftp
+      - xftp-state:/var/opt/simplex-xftp
+      - xftp-files:/srv/xftp
+
+  relay-init:
+    profiles: ["onion"]
+    image: docker.io/library/busybox:1.36
+    container_name: opencode-simplex-relay-init
+    restart: "no"
+    network_mode: none
+    entrypoint: ["sh", "/relay-init.sh"]
+    environment:
+      - SMP_PASSWORD=${SMP_PASSWORD:?Set SMP_PASSWORD in .env}
+      - XFTP_PASSWORD=${XFTP_PASSWORD:?Set XFTP_PASSWORD in .env}
+    volumes:
+      - ./docker/relay-init/relay-init.sh:/relay-init.sh:ro
+      - tor-data:/tor:ro
+      - smp-config:/smp:ro
+      - xftp-config:/xftp:ro
+      - relays:/out
+
+networks:
+  relays:
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24
+
 volumes:
   opencode-bot-data:
+  relays:
+  tor-data:
+  smp-config:
+  smp-state:
+  xftp-config:
+  xftp-state:
+  xftp-files:

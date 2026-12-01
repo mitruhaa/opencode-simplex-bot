@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import {
   fetchCurrentModel,
   getModelSelectionLists,
@@ -322,7 +323,7 @@ export function buildProviderModelsMenuView(
 /**
  * Show model selection menu
  */
-export async function showModelSelectionMenu(ctx: Context, deps: InlineMenuDeps): Promise<void> {
+export async function showModelSelectionMenu(ctx: ChatContext, deps: InlineMenuDeps): Promise<void> {
   try {
     const currentModel = fetchCurrentModel();
     const modelLists = await getModelSelectionLists();

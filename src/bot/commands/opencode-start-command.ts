@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import { opencodeClient, opencodeServerVersion } from "../../opencode/client.js";
@@ -81,7 +81,7 @@ async function waitForServerReady(maxWaitMs: number = 10000): Promise<boolean> {
 export type OpencodeStartCommandDeps = Pick<AppContainer, "opencodeReadyLifecycle">;
 
 export async function opencodeStartCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: OpencodeStartCommandDeps,
 ) {
   try {

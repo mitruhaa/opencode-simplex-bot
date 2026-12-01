@@ -1,6 +1,6 @@
-import type { Bot } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
-import { CommandContext, Context } from "grammy";
 import { opencodeClient } from "../../opencode/client.js";
 import { setCurrentSession } from "../../app/services/session-service.js";
 import type { SessionInfo } from "../../app/types/session.js";
@@ -30,10 +30,10 @@ export type NewCommandDeps = Pick<
   | "resetInteractions"
   | "summaryAggregator"
 > & {
-  bot: Bot<Context>;
+  bot: ChatBot;
 };
 
-export async function newCommand(ctx: CommandContext<Context>, deps: NewCommandDeps) {
+export async function newCommand(ctx: CommandChatContext, deps: NewCommandDeps) {
   try {
     if (isForegroundBusy(deps)) {
       await replyBusyBlocked(ctx);

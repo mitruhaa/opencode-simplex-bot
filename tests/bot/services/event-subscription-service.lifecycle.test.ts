@@ -1,7 +1,7 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { rm } from "node:fs/promises";
 import { createTestHome } from "../../helpers/test-environment.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import type { Event } from "@opencode-ai/sdk/v2";
 import { setRuntimeMode } from "../../../src/runtime/mode.js";
 import { resetSingletonState } from "../../helpers/reset-singleton-state.js";
@@ -51,7 +51,6 @@ vi.mock("../../../src/app/services/busy-reconciliation-service.js", () => ({
   }) => {
     mocked.reconciliationStreamer.current = streamer;
   },
-  setPromptResponseModeClearerForReconciliation: () => {},
 }));
 
 type FakeBotApi = {
@@ -65,7 +64,7 @@ type FakeBotApi = {
 
 type Aggregator = { setSession(sessionId: string): void; processEvent(event: Event): void };
 
-function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
+function createFakeBot(): { bot: ChatBot; api: FakeBotApi } {
   const api: FakeBotApi = {
     sendMessage: vi.fn().mockResolvedValue({ message_id: 100 }),
     sendRichMessage: vi
@@ -77,7 +76,7 @@ function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
     sendDocument: vi.fn().mockResolvedValue({ message_id: 101 }),
   };
 
-  return { bot: { api } as unknown as Bot<Context>, api };
+  return { bot: { api } as unknown as ChatBot, api };
 }
 
 function emitAssistantMessage(aggregator: Aggregator, messageId = "message-1"): void {
@@ -266,8 +265,8 @@ describe("bot/services/event-subscription-service lifecycle", () => {
     vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", await createTestHome("event-service-lifecycle-"));
-    tempHome = process.env.OPENCODE_TELEGRAM_HOME!;
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", await createTestHome("event-service-lifecycle-"));
+    tempHome = process.env.OPENCODE_SIMPLEX_HOME!;
     setRuntimeMode("installed");
 
     mocked.subscribeToEvents.mockReset();
@@ -314,7 +313,7 @@ describe("bot/services/event-subscription-service lifecycle", () => {
     api: FakeBotApi;
     summaryAggregator: Aggregator;
     service: {
-      setTelegramContext(bot: Bot<Context> | null, chatId: number | null): void;
+      setTelegramContext(bot: ChatBot | null, chatId: number | null): void;
       clearRuntimeState(reason: string): void;
       cleanup(reason: string): void;
     };
@@ -827,59 +826,6 @@ describe("bot/services/event-subscription-service lifecycle", () => {
       }, { timeout: STREAM_WAIT_TIMEOUT_MS });
     });
 
-    it("finishes an answer with the streamer it was started with after a switch to draft", async () => {
-      const { api, summaryAggregator } = await setupService({ responseStreamingMode: "edit" });
-      const settingsStore = await import("../../../src/app/stores/settings-store.js");
-
-      emitAssistantTextPart(summaryAggregator, "Partial answer");
-      await vi.waitFor(
-        () => {
-          expect(api.sendMessage).toHaveBeenCalledTimes(1);
-        },
-        { timeout: STREAM_WAIT_TIMEOUT_MS },
-      );
-
-      settingsStore.setResponseStreamingMode("draft");
-      emitAssistantTextPart(summaryAggregator, "Partial answer, now complete");
-      emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(
-        () => {
-          expect(collectSentTexts(api).at(-1)).toBe("Partial answer, now complete");
-        },
-        { timeout: STREAM_WAIT_TIMEOUT_MS },
-      );
-
-      expect(api.sendMessageDraft).not.toHaveBeenCalled();
-      expect(api.sendMessage).toHaveBeenCalledTimes(1);
-    }, 30_000);
-
-    it("finishes a draft answer through the draft streamer after a switch to edit", async () => {
-      const { api, summaryAggregator } = await setupService({ responseStreamingMode: "draft" });
-      const settingsStore = await import("../../../src/app/stores/settings-store.js");
-
-      emitAssistantTextPart(summaryAggregator, "Partial answer");
-      await vi.waitFor(
-        () => {
-          expect(api.sendMessageDraft).toHaveBeenCalled();
-        },
-        { timeout: STREAM_WAIT_TIMEOUT_MS },
-      );
-      expect(api.sendMessage).not.toHaveBeenCalled();
-
-      settingsStore.setResponseStreamingMode("edit");
-      emitAssistantTextPart(summaryAggregator, "Partial answer, now complete");
-      emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(
-        () => {
-          expect(api.sendMessage).toHaveBeenCalledTimes(1);
-        },
-        { timeout: STREAM_WAIT_TIMEOUT_MS },
-      );
-
-      // The draft is persisted with a real message, never edited in place.
-      expect(api.editMessageText).not.toHaveBeenCalled();
-      expect(defined(api.sendMessage.mock.calls[0]?.[1])).toBe("Partial answer, now complete");
-    }, 30_000);
   });
 
   describe("Off reply lifecycle", () => {
@@ -919,7 +865,7 @@ describe("bot/services/event-subscription-service lifecycle", () => {
       const settingsStore = await import("../../../src/app/stores/settings-store.js");
       emitAssistantTextPart(summaryAggregator, "Unfinished reply");
       emitSessionIdle(summaryAggregator, { interrupted: true, reason: "user" });
-      settingsStore.setResponseStreamingMode("draft");
+      settingsStore.setResponseStreamingMode("edit");
 
       emitAssistantTextPart(summaryAggregator, "Late unfinished snapshot");
       emitAssistantCompleted(summaryAggregator);

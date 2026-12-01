@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type { McpCatalogServerItem } from "../../app/services/mcp-catalog-service.js";
 import {
@@ -41,7 +41,7 @@ interface McpsDetailMetadata {
 
 type McpsMetadata = McpsListMetadata | McpsDetailMetadata;
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -108,7 +108,7 @@ function clearMcpsInteraction(deps: McpsCallbackDeps, reason: string): void {
   }
 }
 
-export async function handleMcpsCallback(ctx: Context, deps: McpsCallbackDeps): Promise<boolean> {
+export async function handleMcpsCallback(ctx: ChatContext, deps: McpsCallbackDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (!data || !data.startsWith(MCPS_CALLBACK_PREFIX)) {
     return false;

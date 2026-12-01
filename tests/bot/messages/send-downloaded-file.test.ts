@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 
 const mocked = vi.hoisted(() => ({ stat: vi.fn(), readFile: vi.fn() }));
 vi.mock("node:fs", async (original) => {
@@ -28,7 +28,7 @@ describe("explicit download document limit", () => {
     const reply = vi.fn().mockResolvedValue({});
     const replyWithDocument = vi.fn().mockResolvedValue({});
     expect(
-      await sendDownloadedFile({ reply, replyWithDocument } as unknown as Context, "a.txt", {
+      await sendDownloadedFile({ reply, replyWithDocument } as unknown as ChatContext, "a.txt", {
         announce: false,
       }),
     ).toBe(allowed);

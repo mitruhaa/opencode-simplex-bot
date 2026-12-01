@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getStoredAgent, resolveProjectAgent } from "../../app/services/agent-selection-service.js";
 import { getStoredModel } from "../../app/services/model-selection-service.js";
@@ -23,7 +23,7 @@ export type VariantSelectDeps = Pick<
   "interactionManager" | "keyboardManager" | "sessionMetricsManager"
 >;
 
-export async function handleVariantSelect(ctx: Context, deps: VariantSelectDeps): Promise<boolean> {
+export async function handleVariantSelect(ctx: ChatContext, deps: VariantSelectDeps): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;
 
   if (!callbackQuery?.data || !callbackQuery.data.startsWith("variant:")) {

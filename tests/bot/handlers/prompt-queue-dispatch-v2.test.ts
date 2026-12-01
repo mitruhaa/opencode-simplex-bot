@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
 import { t } from "../../../src/i18n/index.js";
 
@@ -72,8 +72,8 @@ const DEPS = {
 
 let replyMock: ReturnType<typeof vi.fn>;
 
-function makeContext(): Context {
-  return { chat: { id: 42 }, api: {}, reply: replyMock } as unknown as Context;
+function makeContext(): ChatContext {
+  return { chat: { id: 42 }, api: {}, reply: replyMock } as unknown as ChatContext;
 }
 
 describe("bot/handlers/prompt-queue-dispatch on OpenCode V2", () => {
@@ -225,7 +225,7 @@ describe("bot/handlers/prompt-queue-dispatch on OpenCode V2", () => {
     await tryEnqueuePrompt(makeContext(), createIncomingPrompt("Picked up at once"));
 
     expect(promptQueue.size()).toBe(0);
-    expect(mocked.startInboxPromptRun).toHaveBeenCalledWith(SESSION, DEPS, undefined);
+    expect(mocked.startInboxPromptRun).toHaveBeenCalledWith(SESSION, DEPS);
     expect(replyMock).toHaveBeenCalledTimes(1);
   });
 
@@ -250,7 +250,7 @@ describe("bot/handlers/prompt-queue-dispatch on OpenCode V2", () => {
 
     await tryEnqueuePrompt(makeContext(), createIncomingPrompt("Mid-turn"));
 
-    expect(mocked.startInboxPromptRun).toHaveBeenCalledWith(SESSION, DEPS, undefined);
+    expect(mocked.startInboxPromptRun).toHaveBeenCalledWith(SESSION, DEPS);
   });
 
   it("does not apply the queued media cap to prompts that wait in OpenCode", async () => {

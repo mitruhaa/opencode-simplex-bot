@@ -1,8 +1,8 @@
+import type { ChatApi } from "../../chat/api.js";
 import { logger } from "../../utils/logger.js";
-import type { Api, RawApi } from "grammy";
 
-type SendMessageApi = Pick<Api<RawApi>, "sendMessage">;
-type EditMessageApi = Pick<Api<RawApi>, "editMessageText">;
+type SendMessageApi = Pick<ChatApi, "sendMessage">;
+type EditMessageApi = Pick<ChatApi, "editMessageText">;
 type TelegramSendMessageOptions = Parameters<SendMessageApi["sendMessage"]>[2];
 type TelegramEditMessageOptions = Parameters<EditMessageApi["editMessageText"]>[3];
 

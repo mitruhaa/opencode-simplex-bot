@@ -1,7 +1,7 @@
 import type { I18nDictionary } from "./en.js";
 
 /**
- * Japanese localization for OpenCode Telegram Bot.
+ * Japanese localization for OpenCode SimpleX Bot.
  *
  * Keep upstream emoji and technical terms where they help recognition.
  * Prefer natural Japanese wording over literal translation.
@@ -10,7 +10,7 @@ import type { I18nDictionary } from "./en.js";
 export const ja: I18nDictionary = {
   "assistant.image.unavailable": "画像を利用できません：{name}",
   "assistant.image.unsupported": "未対応の画像形式です：{name}",
-  "assistant.image.too_large": "画像がTelegramの写真の制限を超えています：{name}",
+  "assistant.image.too_large": "画像が大きすぎて送信できません: {name}",
   "cmd.description.recent": "すべてのプロジェクトの最近のセッション",
   "recent.heading": "すべてのプロジェクトの最近のセッション（/recent で更新）：",
   "recent.empty": "📭 どのプロジェクトにもセッションがありません。",
@@ -50,8 +50,7 @@ export const ja: I18nDictionary = {
   "error.generic": "🔴 問題が発生しました。",
 
   "interaction.blocked.expired": "⚠️ この操作は期限切れです。もう一度やり直してください。",
-  "interaction.blocked.expected_callback":
-    "⚠️ このステップではインラインボタンを使うか、キャンセルをタップしてください。",
+  "interaction.blocked.expected_callback": "⚠️ この手順では、上の選択肢のいずれか、またはキャンセルをタップしてください。",
   "interaction.blocked.expected_text": "⚠️ このステップではテキストメッセージを送信してください。",
   "interaction.blocked.expected_command": "⚠️ このステップではコマンドを送信してください。",
   "interaction.blocked.command_not_allowed":
@@ -59,8 +58,7 @@ export const ja: I18nDictionary = {
   "interaction.blocked.finish_current":
     "⚠️ 先に現在の操作を完了（回答またはキャンセル）してから、別のメニューを開いてください。",
 
-  "inline.blocked.expected_choice":
-    "⚠️ インラインボタンで選択するか、キャンセルをタップしてください。",
+  "inline.blocked.expected_choice": "⚠️ 上の選択肢のいずれか、またはキャンセルをタップしてください。",
   "inline.blocked.command_not_allowed":
     "⚠️ このコマンドはインラインメニューの表示中は使えません。",
 
@@ -78,9 +76,8 @@ export const ja: I18nDictionary = {
   "common.unknown_error": "不明なエラー",
 
   "start.welcome":
-    "👋 OpenCode Telegram Botへようこそ！\n\n使えるコマンド：\n/projects — プロジェクトを選択\n/sessions — セッション一覧\n/new — 新しいセッション\n/commands — カスタムコマンド\n/skills — スキル一覧\n/task — 定期タスク\n/tasklist — 定期タスク一覧\n/status — 状態\n/help — ヘルプ\n\n画面下部のボタンで、エージェント、モデル、バリアントを選択できます。",
-  "help.keyboard_hint":
-    "💡 エージェント、モデル、バリアント、コンテキストの操作には画面下部のキーボードボタンを使います。",
+    "👋 OpenCode SimpleX Botへようこそ！\n\n使えるコマンド：\n/projects — プロジェクトを選択\n/sessions — セッション一覧\n/new — 新しいセッション\n/commands — カスタムコマンド\n/skills — スキル一覧\n/task — 定期タスク\n/tasklist — 定期タスク一覧\n/status — 状態\n/help — ヘルプ\n\nボットメニュー（/ ボタン）を開いて、エージェント、モデル、バリアントを選択してください。",
+  "help.keyboard_hint": "💡 エージェント、モデル、バリアント、コンテキストの操作はボットメニュー（/ ボタン）を開いてください。",
   "help.text":
     "📖 **ヘルプ**\n\n/status - サーバーの状態を確認\n/sessions - セッション一覧\n/new - 新しいセッションを作成\n/help - ヘルプ",
 
@@ -116,8 +113,7 @@ export const ja: I18nDictionary = {
   "bot.session_error": "🔴 OpenCodeでエラーが発生しました：{message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 直前のアシスタントの返信を届けられませんでした。必要な場合はメッセージをもう一度送信してください。",
-  "bot.stale_messages_skipped":
-    "⚠️ Telegramに接続できなかった間に届いた一部のメッセージをスキップしました。もう一度送信してください。",
+  "bot.stale_messages_skipped": "⚠️ ボットがオフラインの間に届いたメッセージはスキップされました。もう一度送信してください。",
   "bot.session_retry":
     "🔁 {message}\n\n再試行を繰り返してもプロバイダーが同じエラーを返し続けています。/abort で中断してください。",
   "bot.external_user_input": "外部からのユーザー入力",
@@ -158,10 +154,6 @@ export const ja: I18nDictionary = {
   "status.line.uptime_sec": "稼働時間：{seconds}秒",
   "status.line.mode": "エージェント：{mode}",
   "status.line.model": "モデル：{model}",
-  "status.line.tts": "音声での返信：{tts}",
-  "status.tts.off": "オフ",
-  "status.tts.all": "すべて",
-  "status.tts.auto": "自動",
   "status.agent_not_set": "未設定",
   "status.project_selected": "プロジェクト：{project}",
   "status.worktree_selected": "ワークツリー：{worktree}",
@@ -173,12 +165,6 @@ export const ja: I18nDictionary = {
   "status.header_unavailable": "🔴 OpenCodeサーバーを利用できません",
   "status.unavailable_hint": "/opencode_start でサーバーを起動してください。",
 
-  "tts.off": "🔇 音声での返信を無効にしました。",
-  "tts.all": "🔊 すべてのメッセージで音声での返信を有効にしました。",
-  "tts.auto": "🎤 音声メッセージ・オーディオメッセージへの返信のみ音声にします。",
-  "tts.not_configured":
-    "⚠️ 音声での返信は利用できません。先に `TTS_API_URL` と `TTS_API_KEY` を設定してください。",
-  "tts.failed": "⚠️ 音声での返信を生成できませんでした。",
 
   "settings.menu.title": "⚙️ ボットの設定\n設定をタップすると値を切り替えられます：",
   "settings.output_mode": "出力モード",
@@ -189,13 +175,11 @@ export const ja: I18nDictionary = {
   "settings.thinking_content.label": "思考内容",
   "settings.response_streaming.label": "応答のストリーミング",
   "settings.response_streaming.edit": "編集",
-  "settings.response_streaming.draft": "下書き（試験的）",
   "settings.response_streaming.off": "オフ",
   "settings.diff_files.label": "差分ファイル",
   "settings.assistant_footer.label": "アシスタントのフッター",
   "assistant.footer.interrupted": "中断",
   "settings.background_notifications.label": "他のセッションからの通知",
-  "settings.tts.label": "音声での返信",
   "settings.prompt_queue.label": "メッセージキュー",
   "settings.value.on": "オン",
   "settings.value.off": "オフ",
@@ -449,8 +433,8 @@ export const ja: I18nDictionary = {
   "permission.outcome.once": "✅ 1回のみ許可しました",
   "permission.outcome.always": "🔓 常に許可しました",
   "permission.outcome.reject": "❌ 拒否しました",
-  "permission.outcome.outside_suffix": " · Telegram外で回答済み",
-  "permission.outcome.settled_outside": "☑️ Telegram外で回答済み",
+  "permission.outcome.outside_suffix": " · 別のアプリで回答済み",
+  "permission.outcome.settled_outside": "☑️ 別のアプリで回答済み",
   "permission.outcome.not_answered": "⏹ 未回答",
   "permission.delivery_failed": "⚠️ 回答がOpenCodeに届きませんでした — もう一度タップしてください",
   "permission.name.bash": "Bash",
@@ -471,8 +455,8 @@ export const ja: I18nDictionary = {
   "question.select_one_required_callback": "1つ以上の選択肢を選んでください",
   "question.enter_custom_callback": "自由入力の回答をメッセージで送信してください",
   "question.cancelled": "❌ 質問をキャンセルしました",
-  "question.settled_outside.answered": "☑️ Telegram外で回答済み",
-  "question.settled_outside.cancelled": "❌ Telegram外でキャンセル済み",
+  "question.settled_outside.answered": "☑️ 別のアプリで回答済み",
+  "question.settled_outside.cancelled": "❌ 別のアプリでキャンセル済み",
   "question.not_answered": "⏹ 未回答",
   "question.answer_already_received": "回答は受信済みです。しばらくお待ちください...",
   "question.completed_no_answers": "✅ 質問が完了しました（回答なし）",
@@ -597,18 +581,11 @@ export const ja: I18nDictionary = {
   "tool.file_header.edit":
     "ファイル/パスを編集：{path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "Telegramのボットトークンを入力してください（@BotFatherで取得できます）。\n> ",
   "runtime.wizard.ask_language":
     "表示言語を選択してください。\n一覧の番号またはロケールコードを入力してください。\nEnterキーを押すとデフォルトの言語を使います：{defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid":
     "一覧の番号、または対応しているロケールコードを入力してください。\n",
   "runtime.wizard.language_selected": "選択した言語：{language}\n",
-  "runtime.wizard.token_required": "トークンは必須です。もう一度お試しください。\n",
-  "runtime.wizard.token_invalid":
-    "トークンの形式が正しくないようです（<id>:<secret> の形式が必要です）。もう一度お試しください。\n",
-  "runtime.wizard.ask_user_id":
-    "TelegramのユーザーIDを入力してください（@userinfobotで取得できます）。\n> ",
-  "runtime.wizard.user_id_invalid": "正の整数（> 0）を入力してください。\n",
   "runtime.wizard.ask_api_url":
     "OpenCode APIのURLを入力してください（省略可）。\nEnterキーを押すとデフォルトを使います：{defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -625,12 +602,12 @@ export const ja: I18nDictionary = {
   "runtime.wizard.ask_server_password_keep":
     "OpenCodeサーバーのパスワードを入力してください。\nEnterキーを押すと保存済みのパスワードを維持します。\n> ",
   "runtime.wizard.api_url_invalid": "有効なURL（http/https）を入力するか、Enterキーを押してデフォルトを使ってください。\n",
-  "runtime.wizard.start": "OpenCode Telegram Botのセットアップ\n",
+  "runtime.wizard.start": "OpenCode SimpleX Bot のセットアップ。\n",
   "runtime.wizard.saved": "設定を保存しました：\n- {envPath}\n",
   "runtime.wizard.not_configured_starting":
     "アプリケーションはまだ設定されていません。ウィザードを開始します...\n",
   "runtime.wizard.tty_required":
-    "対話型ウィザードにはTTYターミナルが必要です。対話型シェルで `opencode-telegram config` を実行してください。",
+    "対話型ウィザードにはTTYターミナルが必要です。対話型シェルで `opencode-simplex config` を実行してください。",
   "runtime.container.command_unavailable":
     "⚠️ このコマンドはDockerイメージでは使えません。",
 
@@ -792,12 +769,6 @@ export const ja: I18nDictionary = {
   "legacy.models.env_hint": "💡 .envでモデルを使うには：\n",
   "legacy.models.error": "🔴 モデル一覧の読み込み中にエラーが発生しました。",
 
-  "stt.recognizing": "🎤 音声を認識しています...",
-  "stt.recognized": "🎤 認識結果：",
-  "stt.not_configured":
-    "🎤 音声認識が設定されていません。\n\n有効にするには、.envにSTT_API_URLとSTT_API_KEYを設定してください。",
-  "stt.error": "🔴 音声を認識できませんでした：{error}",
-  "stt.empty_result": "🎤 音声メッセージから発話を検出できませんでした。",
 
   "cmd.description.open": "ディレクトリを参照してプロジェクトを追加",
   "worktree.branch_detached": "detached HEAD",
@@ -844,4 +815,20 @@ export const ja: I18nDictionary = {
   "local_command.empty_output": "コマンドの出力はありませんでした。",
   "local_command.failed": "コマンドが終了コード{exitCode}で失敗しました：{stderr}",
   "local_command.timeout": "コマンドがタイムアウトしました。",
+  "simplex.menu.commands": "コマンド",
+  "simplex.pairing.welcome": "🔐 {name} とペアリングしました。このチャットだけがボットを操作できます。\n\n進捗メッセージを整理しやすくするため、この連絡先で「全員から削除」を許可してください。連絡先情報のセキュリティコードで接続を確認できます。",
+  "simplex.pairing.terminal_scan": "SimpleX Chat でこの QR コードを読み取るか、ワンタイムリンクをアプリに貼り付けて、ボットとペアリングしてください:",
+  "simplex.pairing.terminal_file": "リンクは {path} にも保存されています。`opencode-simplex pair` で再表示できます。",
+  "simplex.pairing.terminal_headless": "ペアリングを待っています。`opencode-simplex pair` でワンタイムリンクを表示するか、{path} を参照してください。",
+  "simplex.pairing.terminal_paired": "{name} とペアリングしました。",
+  "simplex.pair.none": "待機中のペアリングリンクはありません。ボットはすでにペアリング済みか、まだ起動していません。",
+  "simplex.pair.reset_done": "ペアリングをリセットしました。新しいワンタイムリンクを得るにはボットを再起動してください。",
+  "runtime.wizard.ask_onion_mode": "onion モードを有効にしますか？ SimpleX の通信はすべて Tor を経由し、ボットは自分の onion リレーを使います。スマートフォンにも Tor が必要です。\ny - はい、n - いいえ\nEnter で既定値を使用: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "y か n を入力するか、Enter で既定値を使用してください。\n",
+  "runtime.wizard.ask_tor_proxy": "Tor SOCKS プロキシ（host:port）。応答がなければ、ボットは PATH の `tor` を起動します。\nEnter で既定値を使用: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "host:port を入力するか、Enter で既定値を使用してください。\n",
+  "runtime.wizard.ask_smp_servers": "自分の onion SMP リレーのアドレス（カンマ区切り、smp://fingerprint:password@<address>.onion）。\nEnter で維持: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "自分の onion XFTP リレーのアドレス（カンマ区切り、xftp://fingerprint:password@<address>.onion）。\nEnter で維持: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "リレーを少なくとも 1 つ入力してください。すべてのアドレスは onion のみで、正しいプロトコルである必要があります。\n",
+  "runtime.wizard.pairing_hint": "次に、ボットを起動し、ペアリング用 QR コードを SimpleX Chat で読み取ってください。\n",
 };

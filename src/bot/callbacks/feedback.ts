@@ -1,4 +1,5 @@
-import type { Context, Keyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import type { Keyboard } from "../../chat/keyboards.js";
 import type { I18nKey } from "../../i18n/en.js";
 import { t } from "../../i18n/index.js";
 import { logger } from "../../utils/logger.js";
@@ -37,17 +38,17 @@ function resolveAnswerText(key: I18nKey, params?: FeedbackParams): string {
 }
 
 /** Toast at the top of the screen: success, short operational errors, empty page. */
-export async function notify(ctx: Context, key: I18nKey, params?: FeedbackParams): Promise<void> {
+export async function notify(ctx: ChatContext, key: I18nKey, params?: FeedbackParams): Promise<void> {
   await ctx.answerCallbackQuery({ text: resolveAnswerText(key, params) });
 }
 
 /** Modal the user has to dismiss: inactive menu, access denied, "do X first". */
-export async function alert(ctx: Context, key: I18nKey, params?: FeedbackParams): Promise<void> {
+export async function alert(ctx: ChatContext, key: I18nKey, params?: FeedbackParams): Promise<void> {
   await ctx.answerCallbackQuery({ text: resolveAnswerText(key, params), show_alert: true });
 }
 
 /** Toast for `catch` blocks: reports the failure without throwing a second one. */
-export async function failure(ctx: Context, key: I18nKey, params?: FeedbackParams): Promise<void> {
+export async function failure(ctx: ChatContext, key: I18nKey, params?: FeedbackParams): Promise<void> {
   await ctx.answerCallbackQuery({ text: resolveAnswerText(key, params) }).catch(() => {});
 }
 
@@ -55,14 +56,14 @@ export async function failure(ctx: Context, key: I18nKey, params?: FeedbackParam
  * Rule 1: confirm a switch that changes the reply keyboard. The toast is
  * deliberately empty - the message below is the confirmation.
  */
-export async function switched(ctx: Context, text: string, keyboard: Keyboard): Promise<void> {
+export async function switched(ctx: ChatContext, text: string, keyboard: Keyboard): Promise<void> {
   await ctx.answerCallbackQuery();
   await ctx.reply(text, { reply_markup: keyboard });
   await ctx.deleteMessage().catch(() => {});
 }
 
 /** Cancel a menu: the message is removed, so the toast is the only feedback. */
-export async function cancelMenu(ctx: Context): Promise<void> {
+export async function cancelMenu(ctx: ChatContext): Promise<void> {
   await ctx.answerCallbackQuery({ text: resolveAnswerText("common.cancelled") }).catch(() => {});
   await ctx.deleteMessage().catch(() => {});
 }
@@ -71,7 +72,7 @@ export async function cancelMenu(ctx: Context): Promise<void> {
  * Cancel a prompt that asked for input: the message stays as a trace and its
  * text is replaced with the context-specific one.
  */
-export async function cancelPrompt(ctx: Context, key: I18nKey): Promise<void> {
+export async function cancelPrompt(ctx: ChatContext, key: I18nKey): Promise<void> {
   await ctx.answerCallbackQuery({ text: resolveAnswerText("common.cancelled") }).catch(() => {});
   // Drop the keyboard along with the text so the button cannot be pressed twice.
   await ctx.editMessageText(t(key)).catch(() => {});

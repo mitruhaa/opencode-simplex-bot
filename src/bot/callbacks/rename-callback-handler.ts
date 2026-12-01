@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { getCurrentSession, updateSelectedSessionTitle } from "../../app/services/session-service.js";
@@ -7,7 +7,7 @@ import { t } from "../../i18n/index.js";
 import { cancelPrompt } from "./feedback.js";
 import { RENAME_CANCEL_CALLBACK } from "../menus/rename-menu.js";
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -29,7 +29,7 @@ function clearRenameInteraction(deps: RenameCallbackDeps, reason: string): void 
   }
 }
 
-export async function handleRenameCancel(ctx: Context, deps: RenameCallbackDeps): Promise<boolean> {
+export async function handleRenameCancel(ctx: ChatContext, deps: RenameCallbackDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (!data || data !== RENAME_CANCEL_CALLBACK) {
     return false;
@@ -65,7 +65,7 @@ export async function handleRenameCancel(ctx: Context, deps: RenameCallbackDeps)
 }
 
 export async function handleRenameTextAnswer(
-  ctx: Context,
+  ctx: ChatContext,
   deps: RenameCallbackDeps,
 ): Promise<boolean> {
   if (!deps.renameManager.isWaitingForName()) {

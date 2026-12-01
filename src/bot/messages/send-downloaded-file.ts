@@ -1,4 +1,5 @@
-import { Context, InputFile } from "grammy";
+import { OutgoingFile } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { formatFileSize } from "../../app/services/file-download-service.js";
@@ -16,7 +17,7 @@ function escapeHtml(text: string): string {
 }
 
 export async function sendDownloadedFile(
-  ctx: Context,
+  ctx: ChatContext,
   filePath: string,
   options?: { announce?: boolean },
 ): Promise<boolean> {
@@ -60,7 +61,7 @@ export async function sendDownloadedFile(
       `${t("commands.download.size")}: ${formatFileSize(stat.size)}\n` +
       `${t("commands.download.modified")}: ${stat.mtime.toLocaleDateString()}`;
 
-    await ctx.replyWithDocument(new InputFile(fileContent, fileName), {
+    await ctx.replyWithDocument(new OutgoingFile(fileContent, fileName), {
       caption: caption.slice(0, 1024),
       parse_mode: "HTML",
     });

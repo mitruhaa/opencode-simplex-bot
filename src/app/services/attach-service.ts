@@ -1,4 +1,4 @@
-import type { Bot, Context } from "grammy";
+import type { ChatBot, ChatApi } from "../../chat/api.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { isOpencodeServerHealthy } from "../../opencode/ready-refresh.js";
 import type { AppContainer } from "../bootstrap/app-container.js";
@@ -15,7 +15,7 @@ import {
 } from "../../utils/opencode-error.js";
 
 interface PrepareSessionMetricsParams {
-  api: Bot<Context>["api"];
+  api: ChatApi;
   chatId: number;
   session: SessionInfo;
   forceFullRestore?: boolean;
@@ -24,21 +24,21 @@ interface PrepareSessionMetricsParams {
 
 export interface AttachPresentationDeps {
   prepareSessionMetrics(params: PrepareSessionMetricsParams): Promise<void>;
-  refreshRestoredSelection(api: Bot<Context>["api"], chatId: number, previousTitle?: string): Promise<void>;
+  refreshRestoredSelection(api: ChatApi, chatId: number, previousTitle?: string): Promise<void>;
   notifySessionRestored(chatId: number, session: SessionInfo): void;
-  showCurrentQuestion(api: Bot<Context>["api"], chatId: number): Promise<void>;
+  showCurrentQuestion(api: ChatApi, chatId: number): Promise<void>;
   showPermissionRequest(
-    api: Bot<Context>["api"],
+    api: ChatApi,
     chatId: number,
     request: PermissionRequest,
   ): Promise<void>;
   applyPermissionPromptChanges(
-    api: Bot<Context>["api"],
+    api: ChatApi,
     chatId: number,
     changes: PermissionPromptChange[],
   ): Promise<void>;
-  closeQuestionSettledOutside(api: Bot<Context>["api"], chatId: number): Promise<void>;
-  closeQuestionNotAnswered(api: Bot<Context>["api"], chatId: number): Promise<void>;
+  closeQuestionSettledOutside(api: ChatApi, chatId: number): Promise<void>;
+  closeQuestionNotAnswered(api: ChatApi, chatId: number): Promise<void>;
 }
 
 type PendingQuestion = NonNullable<
@@ -67,7 +67,7 @@ type AttachRestoreDeps = Pick<
 > & Partial<Pick<AppContainer, "manualCompaction">>;
 
 export interface AttachSessionDeps extends AttachRestoreDeps {
-  bot: Bot<Context>;
+  bot: ChatBot;
   chatId: number;
   session: SessionInfo;
   ensureEventSubscription: (directory: string) => Promise<void>;
@@ -85,14 +85,14 @@ export interface AttachSessionResult {
 }
 
 export interface RestoreAttachedCurrentSessionDeps extends AttachRestoreDeps {
-  bot: Bot<Context>;
+  bot: ChatBot;
   chatId: number;
   ensureEventSubscription: (directory: string) => Promise<void>;
   forceFullRestore?: boolean;
 }
 
 export interface RestoreAfterReconnectDeps extends AttachRestoreDeps {
-  bot: Bot<Context>;
+  bot: ChatBot;
   chatId: number;
 }
 
@@ -164,7 +164,7 @@ async function belongsToFollowedSession(
  */
 async function restorePendingQuestions(
   deps: AttachRestoreDeps,
-  bot: Bot<Context>,
+  bot: ChatBot,
   chatId: number,
   sessionId: string,
   directory: string,
@@ -197,7 +197,7 @@ async function restorePendingQuestions(
 
 async function restorePendingPermissions(
   deps: AttachRestoreDeps,
-  bot: Bot<Context>,
+  bot: ChatBot,
   chatId: number,
   sessionId: string,
   directory: string,

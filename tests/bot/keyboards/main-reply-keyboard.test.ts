@@ -1,3 +1,4 @@
+import type { ChatApi } from "../../../src/chat/api.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createAgentKeyboard,
@@ -7,7 +8,6 @@ import {
 import { defined } from "../../helpers/defined.js";
 import { deferred } from "../../helpers/deferred.js";
 import { KeyboardManager } from "../../../src/bot/keyboards/keyboard-manager.js";
-import type { Api } from "grammy";
 
 const selection = vi.hoisted(() => ({ project: vi.fn(), session: vi.fn() }));
 vi.mock("../../../src/app/stores/settings-store.js", () => ({
@@ -131,7 +131,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
     try {
       const manager = new KeyboardManager();
       const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
-      manager.initialize({ sendMessage } as unknown as Api, 42);
+      manager.initialize({ sendMessage } as unknown as ChatApi, 42);
       selection.project.mockReturnValue({ id: "project", worktree: "/repo" });
       selection.session.mockReturnValue({ id: "session", directory: "/repo", title: "First" });
       manager.scheduleDashboardTitleUpdate(42);
@@ -162,7 +162,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
   ])("reports startup with $status and attaches the keyboard", async ({ connection, status }) => {
     const manager = new KeyboardManager();
     const sendMessage = vi.fn();
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     manager.beginStartup();
 
     await manager.sendStartupUpdate(42, { checkedAt: 1, connection }, () => false);
@@ -180,7 +180,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
     const saved = { id: "session", directory: "/repo", title: "Old title" };
     selection.project.mockReturnValue({ id: "project", worktree: saved.directory });
     selection.session.mockReturnValue({ ...saved, title: "Latest title" });
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     manager.beginStartup();
 
     await manager.sendRestoredSelectionUpdate(42);
@@ -201,7 +201,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
   it("distinguishes OpenCode becoming available from a restored connection", async () => {
     const manager = new KeyboardManager();
     const sendMessage = vi.fn();
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     manager.beginStartup();
     await manager.sendStartupUpdate(42, { checkedAt: 1, connection: null }, () => false);
     sendMessage.mockClear();
@@ -225,7 +225,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
     const sendMessage = vi.fn();
     const original = { revision: 0, pid: 1 };
     const replacement = { revision: 1, pid: 2 };
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     manager.beginStartup();
 
     await manager.sendOpenCodeConnectionUpdate(42, { checkedAt: 2, connection: replacement }, false);
@@ -244,7 +244,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
     const manager = new KeyboardManager();
     const refused = Object.assign(new Error("Connection refused"), { code: "ECONNREFUSED" });
     const sendMessage = vi.fn().mockRejectedValueOnce(refused);
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     manager.beginStartup();
     await manager.sendStartupUpdate(42, { checkedAt: 1, connection: null }, () => false);
     await manager.flushConnectionNotices(42);
@@ -271,7 +271,7 @@ describe("bot/keyboards/main-reply-keyboard", () => {
     const restored = { id: "first", directory: "/repo", title: "First session" };
     selection.project.mockReturnValue({ id: "project", worktree: restored.directory });
     selection.session.mockReturnValue(restored);
-    manager.initialize({ sendMessage } as unknown as Api, 42);
+    manager.initialize({ sendMessage } as unknown as ChatApi, 42);
     await manager.sendRestoredSelectionUpdate(42, restored);
     expect(sendMessage).toHaveBeenCalledExactlyOnceWith(
       42,

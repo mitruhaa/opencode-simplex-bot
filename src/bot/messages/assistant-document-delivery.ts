@@ -1,6 +1,6 @@
+import { OutgoingFile, type ChatApi } from "../../chat/api.js";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { InputFile, type Api, type RawApi } from "grammy";
 import { config } from "../../config.js";
 import { t } from "../../i18n/index.js";
 import { logger } from "../../utils/logger.js";
@@ -59,7 +59,7 @@ async function waitForDocumentSlot(): Promise<void> {
 
 export async function deliverAssistantDocuments(
   prepared: PreparedAssistantDocuments,
-  api: Pick<Api<RawApi>, "sendDocument" | "sendMessage">,
+  api: Pick<ChatApi, "sendDocument" | "sendMessage">,
   chatId: number,
   options?: { disable_notification?: boolean },
   beforeReply?: () => Promise<void> | undefined,
@@ -79,7 +79,7 @@ export async function deliverAssistantDocuments(
         const beforeSend = beforeReply?.();
         if (beforeSend) await beforeSend;
         if (!prepared.canDeliver()) return;
-        await api.sendDocument(chatId, new InputFile(result.bytes, filename), {
+        await api.sendDocument(chatId, new OutgoingFile(result.bytes, filename), {
           ...options,
           caption: name,
         });

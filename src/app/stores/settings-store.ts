@@ -203,17 +203,6 @@ export function clearSession(): void {
   if (previous) onSelectionChange?.();
 }
 
-export type TtsMode = "off" | "all" | "auto";
-
-export function getTtsMode(): TtsMode {
-  return currentSettings.ttsMode ?? "off";
-}
-
-export function setTtsMode(mode: TtsMode): void {
-  currentSettings.ttsMode = mode;
-  void writeSettingsFile(currentSettings);
-}
-
 function isOutputMode(value: unknown): value is OutputMode {
   return value === "full" || value === "compact" || value === "minimal";
 }
@@ -272,9 +261,9 @@ export function setShowBackgroundSessionNotifications(enabled: boolean): void {
 
 export type { OutputMode, PromptQueueMode, ResponseStreamingMode };
 
+/** Draft streaming was a Telegram feature; a stored "draft" streams by editing. */
 export function getResponseStreamingMode(): ResponseStreamingMode {
-  const mode = currentSettings.responseStreamingMode;
-  return mode === "draft" || mode === "off" ? mode : "edit";
+  return currentSettings.responseStreamingMode === "off" ? "off" : "edit";
 }
 
 export function setResponseStreamingMode(mode: ResponseStreamingMode): void {
@@ -415,12 +404,11 @@ export function __resetSettingsForTests(): void {
   skipNextBackupRotation = false;
 }
 
-const VALID_TTS_MODES: readonly TtsMode[] = ["off", "all", "auto"];
-const VALID_STREAMING_MODES: readonly ResponseStreamingMode[] = ["edit", "draft", "off"];
+/** "draft" is still accepted from older presets and means "edit". */
+const VALID_STREAMING_MODES: readonly string[] = ["edit", "off", "draft"];
 
 function applyInitialSettingsPreset(preset: Record<string, unknown>): void {
   const knownKeys = new Set([
-    "ttsMode",
     "outputMode",
     "compactOutputMode",
     "deleteCompactProgressOnFinish",
@@ -439,16 +427,7 @@ function applyInitialSettingsPreset(preset: Record<string, unknown>): void {
         `INITIAL_SETTINGS_PRESET: unknown key "${key}". Supported keys: ${[...knownKeys].join(", ")}.`,
       );
     }
-    if (key === "ttsMode") {
-      if (typeof value !== "string" || !VALID_TTS_MODES.includes(value as TtsMode)) {
-        throw new Error(
-          `INITIAL_SETTINGS_PRESET: invalid value for "ttsMode"; expected one of ${VALID_TTS_MODES.join(", ")}.`,
-        );
-      }
-      if (currentSettings.ttsMode === undefined) {
-        currentSettings.ttsMode = value as TtsMode;
-      }
-    } else if (key === "outputMode") {
+    if (key === "outputMode") {
       if (!isOutputMode(value)) {
         throw new Error(
           'INITIAL_SETTINGS_PRESET: invalid value for "outputMode"; expected one of full, compact, minimal.',
@@ -457,14 +436,14 @@ function applyInitialSettingsPreset(preset: Record<string, unknown>): void {
     } else if (key === "responseStreamingMode") {
       if (
         typeof value !== "string" ||
-        !VALID_STREAMING_MODES.includes(value as ResponseStreamingMode)
+        !VALID_STREAMING_MODES.includes(value)
       ) {
         throw new Error(
           `INITIAL_SETTINGS_PRESET: invalid value for "responseStreamingMode"; expected one of ${VALID_STREAMING_MODES.join(", ")}.`,
         );
       }
       if (currentSettings.responseStreamingMode === undefined) {
-        currentSettings.responseStreamingMode = value as ResponseStreamingMode;
+        currentSettings.responseStreamingMode = value === "off" ? "off" : "edit";
       }
     } else {
       if (typeof value !== "boolean") {
@@ -524,12 +503,12 @@ export async function loadSettings(): Promise<void> {
     requiresRewrite = true;
   }
 
-  // Migrate old ttsEnabled boolean to new ttsMode
-  if ("ttsEnabled" in loadedSettings) {
-    const oldEnabled = (loadedSettings as Record<string, unknown>).ttsEnabled;
-    loadedSettings.ttsMode = oldEnabled === true ? "all" : "off";
-    delete (loadedSettings as Record<string, unknown>).ttsEnabled;
-    requiresRewrite = true;
+  // Speech support was removed; drop its stored preferences.
+  for (const legacyKey of ["ttsEnabled", "ttsMode"]) {
+    if (legacyKey in loadedSettings) {
+      delete (loadedSettings as Record<string, unknown>)[legacyKey];
+      requiresRewrite = true;
+    }
   }
 
   currentSettings = loadedSettings;

@@ -1,5 +1,5 @@
+import { OutgoingFile } from "../../../src/chat/api.js";
 import { describe, expect, it, vi } from "vitest";
-import { InputFile } from "grammy";
 import {
   TelegramEventDelivery,
   type TelegramDestination,
@@ -60,19 +60,6 @@ describe("bot/events/telegram-event-delivery", () => {
     await expect(delivery.sendText(destination, "text")).rejects.toThrow("chat not found");
   });
 
-  it("numbers drafts in sequence until it is reset", async () => {
-    const { api, destination } = createDestination();
-    const delivery = new TelegramEventDelivery();
-
-    const first = await delivery.sendDraftPart(destination, plainPart("one"));
-    const second = await delivery.sendDraftPart(destination, plainPart("two"));
-    delivery.resetDraftIds();
-    const afterReset = await delivery.sendDraftPart(destination, plainPart("three"));
-
-    expect([first.messageId, second.messageId, afterReset.messageId]).toEqual([1, 2, 1]);
-    expect(api.sendMessageDraft).toHaveBeenNthCalledWith(2, 42, 2, "two");
-  });
-
   it("keeps the agent's link preview and leaves the bot's text to the default", async () => {
     const { api, destination } = createDestination();
     const delivery = new TelegramEventDelivery();
@@ -82,7 +69,6 @@ describe("bot/events/telegram-event-delivery", () => {
       disable_notification: true,
     });
     await delivery.editRenderedPart(destination, 10, plainPart("reply, edited"));
-    await delivery.completeDraftPart(destination, plainPart("draft reply"));
     await delivery.sendText(destination, "🌐 webfetch https://example.com/");
 
     expect(api.sendMessage).toHaveBeenNthCalledWith(1, 42, "reply", {
@@ -90,8 +76,7 @@ describe("bot/events/telegram-event-delivery", () => {
       ...agentPreview,
     });
     expect(api.editMessageText).toHaveBeenCalledWith(42, 10, "reply, edited", agentPreview);
-    expect(api.sendMessage).toHaveBeenNthCalledWith(2, 42, "draft reply", agentPreview);
-    expect(api.sendMessage).toHaveBeenNthCalledWith(3, 42, "🌐 webfetch https://example.com/");
+    expect(api.sendMessage).toHaveBeenNthCalledWith(2, 42, "🌐 webfetch https://example.com/");
   });
 
   it("sends the document buffer with its filename instead of staging a file", async () => {
@@ -106,9 +91,9 @@ describe("bot/events/telegram-event-delivery", () => {
 
     const [chatId, inputFile, options] = api.sendDocument.mock.calls[0] ?? [];
     expect(chatId).toBe(42);
-    expect(inputFile).toBeInstanceOf(InputFile);
+    expect(inputFile).toBeInstanceOf(OutgoingFile);
     expect(inputFile.filename).toBe("write_app.ts.txt");
-    await expect(inputFile.toRaw()).resolves.toBe(buffer);
+    expect(inputFile.data).toBe(buffer);
     expect(options).toEqual({ caption: "diff of app.ts" });
   });
 });

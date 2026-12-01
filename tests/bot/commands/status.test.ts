@@ -1,6 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { statusCommand } from "../../../src/bot/commands/status-command.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 
@@ -139,7 +139,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -152,7 +152,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -183,7 +183,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -204,7 +204,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -228,7 +228,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -258,7 +258,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -278,7 +278,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -297,7 +297,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -315,7 +315,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 
@@ -336,7 +336,7 @@ describe("bot/commands/status-command", () => {
       message: { text: "/status" },
       api: {},
       reply: vi.fn(),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await statusCommand(ctx as never, createDeps());
 

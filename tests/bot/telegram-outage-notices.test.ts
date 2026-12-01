@@ -1,5 +1,5 @@
+import type { ChatApi } from "../../src/chat/api.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Api } from "grammy";
 import { telegramOutageNoticeService } from "../../src/app/services/telegram-outage-notice-service.js";
 import { flushTelegramOutageNotices } from "../../src/bot/telegram-outage-notices.js";
 
@@ -18,7 +18,7 @@ describe("telegram-outage-notices", () => {
     const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
 
     await flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
 
@@ -31,7 +31,7 @@ describe("telegram-outage-notices", () => {
     const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
 
     const flush = flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
     expect(sendMessage).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe("telegram-outage-notices", () => {
     const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
 
     const flush = flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -61,14 +61,14 @@ describe("telegram-outage-notices", () => {
     telegramOutageNoticeService.markAssistantReplyUndelivered();
     const sendMessage = vi.fn().mockImplementation(async () => {
       await flushTelegramOutageNotices({
-        api: { sendMessage } as unknown as Api,
+        api: { sendMessage } as unknown as ChatApi,
         chatId: 1,
       });
       return { message_id: 1 };
     });
 
     await flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
 
@@ -81,7 +81,7 @@ describe("telegram-outage-notices", () => {
     const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
 
     const flush = flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
     await vi.advanceTimersByTimeAsync(800);
@@ -101,13 +101,13 @@ describe("telegram-outage-notices", () => {
       .mockResolvedValue({ message_id: 1 });
 
     await flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
     expect(sendMessage).toHaveBeenCalledTimes(1);
 
     await flushTelegramOutageNotices({
-      api: { sendMessage } as unknown as Api,
+      api: { sendMessage } as unknown as ChatApi,
       chatId: 1,
     });
     expect(sendMessage).toHaveBeenCalledTimes(2);

@@ -4,8 +4,9 @@ Instructions for AI agents working on this project.
 
 ## About the project
 
-**opencode-telegram-bot** is a Telegram bot that acts as a mobile client for OpenCode.
-It lets a user run and monitor coding tasks on a local machine through Telegram.
+**opencode-simplex-bot** is a SimpleX Chat bot that acts as a mobile client for OpenCode.
+It lets a user run and monitor coding tasks on a local machine through SimpleX Chat,
+optionally routing all traffic through Tor (onion mode). It is a fork of opencode-telegram-bot.
 
 Functional requirements, features, and development status are in [PRODUCT.md](./PRODUCT.md).
 
@@ -19,8 +20,9 @@ Functional requirements, features, and development status are in [PRODUCT.md](./
 
 ### Core dependencies
 
-- `grammy` - Telegram Bot API framework (https://grammy.dev/)
-- `@grammyjs/menu` - inline keyboards and menus
+- `simplex-chat` - SimpleX chat core for Node.js (native library, loaded in-process; AGPL-3.0)
+- `@simplex-chat/types` - SimpleX bot API types
+- `qrcode-terminal` - pairing QR code in the terminal
 - `@opencode-ai/sdk` - official OpenCode Server SDK
 - `dotenv` - environment variable loading
 
@@ -38,10 +40,12 @@ Functional requirements, features, and development status are in [PRODUCT.md](./
 
 ### Main components
 
-1. **Bot Layer** - grammY setup, middleware, commands, callback handlers
+1. **Bot Layer** (`src/bot`) - commands, callback handlers, menus, middleware, streaming
+1a. **Chat seam** (`src/chat`) - transport-neutral `ChatApi`, `ChatContext`, `ChatRouter`, keyboards (Bot-API-shaped)
+1b. **SimpleX transport** (`src/simplex`) - client, pairing, router, inbound mapping, choices/command menu, markdown conversion, files, Tor, network/relay config
 2. **OpenCode Client Layer** - SDK wrapper and SSE event subscription
 3. **State Managers** - session/project/settings/question/permission/model/agent/variant/keyboard/pinned
-4. **Summary Pipeline** - event aggregation and Telegram-friendly formatting
+4. **Summary Pipeline** - event aggregation and chat-friendly formatting
 5. **Process Manager** - local OpenCode server process start, stop, and status
 6. **Runtime/CLI Layer** - runtime mode, config bootstrap, CLI commands
 7. **I18n Layer** - localized bot and CLI strings to multiple languages
@@ -49,8 +53,9 @@ Functional requirements, features, and development status are in [PRODUCT.md](./
 ### Data flow
 
 ```text
-Telegram User
-  -> Telegram Bot (grammY)
+SimpleX app (owner)
+  -> SimpleX relays (optionally onion-only, via Tor)
+  -> SimpleX transport (src/simplex) -> ChatRouter
   -> Managers + OpenCodeClient
   -> OpenCode Server
 
@@ -58,8 +63,8 @@ OpenCode Server
   -> SSE Events
   -> Event Listener
   -> Summary Aggregator / Tool Managers
-  -> Telegram Bot
-  -> Telegram User
+  -> SimpleX transport (ChatApi)
+  -> SimpleX app (owner)
 ```
 
 ### State management
@@ -146,7 +151,7 @@ If your shell runs on Windows:
 ### Language
 
 - Code, identifiers, comments, and in-code documentation must be in English.
-- User-facing Telegram messages should be localized through i18n.
+- User-facing chat messages should be localized through i18n.
 
 ### Code style
 
@@ -192,7 +197,7 @@ const COMMAND_DEFINITIONS: BotCommandI18nDefinition[] = [
 Important:
 
 - When adding a command, update `definitions.ts` only.
-- The same source is used for Telegram `setMyCommands` and help/docs.
+- The same source is used for the SimpleX bot menu (`setMyCommands`) and help/docs.
 - Do not duplicate command lists elsewhere.
 
 ### Logging
@@ -230,6 +235,13 @@ Important:
 - Put internal diagnostics under `debug`.
 - Keep important operational events under `info`.
 - Default level is `info`.
+
+### SimpleX transport
+
+- Only `src/simplex/client.ts` may load `simplex-chat` at runtime (ESLint enforces it); tests mock it, so they never load the native library.
+- Run the bot with an official Node.js build: distribution builds that link the system libsqlite3 crash the SimpleX core.
+- Text from the model must stay escaped (`src/simplex/markdown.ts`), so it can never contain a tappable choice token.
+- Onion mode must fail closed: no SimpleX or HTTP connection may bypass Tor.
 
 ## Testing
 

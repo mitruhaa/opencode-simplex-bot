@@ -1,5 +1,6 @@
+import type { ChatBot } from "../../../src/chat/api.js";
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import { newCommand } from "../../../src/bot/commands/new-command.js";
 import { t } from "../../../src/i18n/index.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
@@ -59,12 +60,12 @@ vi.mock("../../../src/app/services/attach-service.js", () => ({
   attachToSession: mocked.attachToSessionMock,
 }));
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 123 },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: 1 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -77,7 +78,7 @@ function createDeps() {
       updateAgent: vi.fn(),
       getContextInfo: vi.fn(() => null),
     } as never,
-    bot: { api: {} } as Bot<Context>,
+    bot: { api: {} } as ChatBot,
   };
 }
 

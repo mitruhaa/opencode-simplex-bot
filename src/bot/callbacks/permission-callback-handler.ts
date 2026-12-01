@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type { PermissionReply } from "../../app/types/permission.js";
 import { opencodeClient, opencodeServerVersion } from "../../opencode/client.js";
@@ -13,7 +13,7 @@ import { t } from "../../i18n/index.js";
 import { logger } from "../../utils/logger.js";
 import { safeBackgroundTask } from "../../utils/safe-background-task.js";
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -59,7 +59,7 @@ export type PermissionCallbackDeps = Pick<
 >;
 
 export async function handlePermissionCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: PermissionCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -114,7 +114,7 @@ export async function handlePermissionCallback(
 }
 
 async function handlePermissionReply(
-  ctx: Context,
+  ctx: ChatContext,
   deps: PermissionCallbackDeps,
   reply: PermissionReply,
   requestIDs: string[],
@@ -238,7 +238,7 @@ interface FinishedPermissionReply {
  * as it is.
  */
 async function finishPermissionReply(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   deps: PermissionCallbackDeps,
   finished: FinishedPermissionReply,

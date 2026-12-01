@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import type { ProjectSwitchPresentation } from "../../app/services/project-switch-service.js";
 import { createMainKeyboard } from "../keyboards/main-reply-keyboard.js";
@@ -14,7 +14,7 @@ export function createProjectSwitchPresentation(
   const { keyboardManager, sessionMetricsManager } = deps;
 
   return {
-    initializeKeyboard(ctx: Context) {
+    initializeKeyboard(ctx: ChatContext) {
       if (ctx.chat) {
         keyboardManager.initialize(ctx.api, ctx.chat.id);
       }

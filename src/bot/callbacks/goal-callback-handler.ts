@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { formatGoalStatusText } from "../../app/formatters/goal-text.js";
 import { isForegroundBusy } from "../../app/services/run-control-service.js";
 import { getCurrentSession } from "../../app/services/session-service.js";
@@ -29,7 +29,7 @@ interface GoalConfirmation {
   controlToken: string;
 }
 
-export async function handleGoalCallback(ctx: Context, deps: GoalCallbackDeps): Promise<boolean> {
+export async function handleGoalCallback(ctx: ChatContext, deps: GoalCallbackDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (data?.startsWith("goal:delete:")) {
     await ctx.answerCallbackQuery();
@@ -222,7 +222,7 @@ function readConfirmation(deps: GoalCallbackDeps): GoalConfirmation | null {
   };
 }
 
-function callbackMessageId(ctx: Context): number | null {
+function callbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;

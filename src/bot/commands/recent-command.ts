@@ -1,4 +1,4 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { loadRecentSessions } from "../../app/services/recent-sessions-service.js";
 import { isForegroundBusy } from "../../app/services/run-control-service.js";
@@ -9,7 +9,7 @@ import { buildRecentMenu } from "../menus/recent-selection-menu.js";
 import { replyWithInlineMenu } from "../menus/inline-menu.js";
 import { replyBusyBlocked } from "../messages/busy-blocked-renderer.js";
 
-export async function recentCommand(ctx: CommandContext<Context>, deps: Pick<AppContainer, "interactionManager" | "attachManager" | "foregroundSessionState">): Promise<void> {
+export async function recentCommand(ctx: CommandChatContext, deps: Pick<AppContainer, "interactionManager" | "attachManager" | "foregroundSessionState">): Promise<void> {
   try {
     if (isForegroundBusy(deps)) {
       await replyBusyBlocked(ctx);

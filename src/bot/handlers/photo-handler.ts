@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { createIncomingPrompt, type IncomingPrompt } from "../../app/types/prompt.js";
 import { flushPendingPrompt } from "./message-merger.js";
 import { processUserPrompt, type ProcessPromptDeps } from "./prompt.js";
@@ -10,13 +10,13 @@ import {
 
 export interface PhotoHandlerDeps extends ProcessPromptDeps {
   processPrompt?: (
-    ctx: Context,
+    ctx: ChatContext,
     input: IncomingPrompt,
     deps: ProcessPromptDeps,
   ) => Promise<boolean>;
 }
 
-export async function handlePhotoMessage(ctx: Context, deps: PhotoHandlerDeps): Promise<void> {
+export async function handlePhotoMessage(ctx: ChatContext, deps: PhotoHandlerDeps): Promise<void> {
   const photos = ctx.message?.photo;
   if (!photos || photos.length === 0) {
     return;

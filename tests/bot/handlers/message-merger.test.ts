@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
 
 const processUserPromptMock = vi.hoisted(() => vi.fn());
@@ -9,7 +9,7 @@ const loggerErrorMock = vi.hoisted(() => vi.fn());
 vi.mock("../../../src/bot/handlers/prompt.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../src/bot/handlers/prompt.js")>()),
   processUserPrompt: (
-    ctx: Context,
+    ctx: ChatContext,
     input: { text: string; fileParts: unknown[]; photos: unknown[] },
     deps: unknown,
   ) => {
@@ -32,12 +32,12 @@ import { createTestAppContainer } from "../../helpers/app-container.js";
 const DEPS = { ...createTestAppContainer(), bot: {} as never };
 const LARGE_TEXT = "x".repeat(4000);
 
-function makeContext(chatId: number): Context {
-  return { chat: { id: chatId } } as unknown as Context;
+function makeContext(chatId: number): ChatContext {
+  return { chat: { id: chatId } } as unknown as ChatContext;
 }
 
 function queuePromptForMerging(
-  ctx: Context,
+  ctx: ChatContext,
   text: string,
   deps: typeof DEPS,
   mergeWindowMs: number,

@@ -1,5 +1,5 @@
+import type { CommandChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommandContext, Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 
 const mocked = vi.hoisted(() => ({
@@ -25,15 +25,15 @@ vi.mock("../../../src/bot/messages/telegram-text.js", () => ({
 import { reloadCommand } from "../../../src/bot/commands/reload-command.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 
-function createContext(messageId = 10): CommandContext<Context> {
+function createContext(messageId = 10): CommandChatContext {
   return {
     chat: { id: 42, type: "private" },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
-  } as unknown as CommandContext<Context>;
+  } as unknown as CommandChatContext;
 }
 
-async function runReload(ctx: CommandContext<Context>): Promise<void> {
+async function runReload(ctx: CommandChatContext): Promise<void> {
   await reloadCommand(ctx, createTestAppContainer());
   await vi.waitFor(() => expect(mocked.editBotText).toHaveBeenCalled());
 }

@@ -1,4 +1,4 @@
-import type { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
 import { createEventSubscriptionService } from "../../bot/services/event-subscription-service.js";
 import { KeyboardManager } from "../../bot/keyboards/keyboard-manager.js";
 import { OpencodeAutoRestartService } from "../../opencode/auto-restart.js";
@@ -61,7 +61,7 @@ export interface AppContainer {
   readonly taskCreationManager: TaskCreationManager;
 
   ensureEventSubscription(directory: string): Promise<void>;
-  setTelegramContext(bot: Bot<Context> | null, chatId: number | null): void;
+  setTelegramContext(bot: ChatBot | null, chatId: number | null): void;
   /** Replaces any running heartbeat. */
   startHeartbeat(): void;
   /** Replaces any registered ready-restore handler. */

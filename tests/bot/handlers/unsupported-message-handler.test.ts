@@ -1,6 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
-import type { Context } from "grammy";
 
 const warnMock = vi.hoisted(() => vi.fn());
 
@@ -20,7 +20,7 @@ import {
 import { t } from "../../../src/i18n/index.js";
 
 function createContext(field: string, value: unknown = {}): {
-  ctx: Context;
+  ctx: ChatContext;
   reply: Mock;
 } {
   const reply = vi.fn().mockResolvedValue(undefined);
@@ -33,12 +33,12 @@ function createContext(field: string, value: unknown = {}): {
       [field]: value,
     },
     reply,
-  } as unknown as Context;
+  } as unknown as ChatContext;
   return { ctx, reply };
 }
 
 describe("bot/handlers/unsupported-message-handler", () => {
-  it.each(["video", "sticker", "animation", "video_note", "location", "contact", "poll"])(
+  it.each(["voice", "audio", "video", "sticker", "animation", "video_note", "location", "contact", "poll"])(
     "replies once and logs carried fields for %s",
     async (field) => {
       warnMock.mockClear();

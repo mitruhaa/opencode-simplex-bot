@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { fetchCurrentAgent, getAvailableAgents } from "../../app/services/agent-selection-service.js";
 import { getAgentDisplayName } from "../../app/types/agent.js";
 import { logger } from "../../utils/logger.js";
@@ -36,7 +37,7 @@ export async function buildAgentSelectionMenu(currentAgent?: string): Promise<In
  * Show agent selection menu
  * @param ctx grammY context
  */
-export async function showAgentSelectionMenu(ctx: Context, deps: InlineMenuDeps): Promise<void> {
+export async function showAgentSelectionMenu(ctx: ChatContext, deps: InlineMenuDeps): Promise<void> {
   try {
     const currentAgent = await fetchCurrentAgent();
     const keyboard = await buildAgentSelectionMenu(currentAgent);

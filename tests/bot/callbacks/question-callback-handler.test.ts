@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import {
   closeQuestionSettledOutside,
   showCurrentQuestion,
@@ -64,7 +64,7 @@ const MULTIPLE_QUESTION: Question = {
   ],
 };
 
-function createApi(sendMessageIds: number[]): Context["api"] {
+function createApi(sendMessageIds: number[]): ChatContext["api"] {
   let index = 0;
 
   const nextMessage = async () => {
@@ -78,10 +78,10 @@ function createApi(sendMessageIds: number[]): Context["api"] {
     sendRichMessage: vi.fn().mockImplementation(nextMessage),
     editMessageText: vi.fn().mockResolvedValue(true),
     deleteMessage: vi.fn().mockResolvedValue(true),
-  } as unknown as Context["api"];
+  } as unknown as ChatContext["api"];
 }
 
-function createCallbackContext(data: string, messageId: number, api: Context["api"]): Context {
+function createCallbackContext(data: string, messageId: number, api: ChatContext["api"]): ChatContext {
   return {
     chat: { id: 123 },
     callbackQuery: {
@@ -89,27 +89,27 @@ function createCallbackContext(data: string, messageId: number, api: Context["ap
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     api,
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createTextContext(text: string, api: Context["api"]): Context {
+function createTextContext(text: string, api: ChatContext["api"]): ChatContext {
   return {
     chat: { id: 123 },
     message: {
       text,
-    } as Context["message"],
+    } as ChatContext["message"],
     api,
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-async function pressButton(data: string, messageId: number, api: Context["api"]): Promise<void> {
+async function pressButton(data: string, messageId: number, api: ChatContext["api"]): Promise<void> {
   await handleQuestionCallback(createCallbackContext(data, messageId, api), createDeps());
 }
 
@@ -184,7 +184,7 @@ describe("bot question menu/callbacks", () => {
       sendRichMessage,
       editMessageText: vi.fn().mockResolvedValue(true),
       deleteMessage: vi.fn().mockResolvedValue(true),
-    } as unknown as Context["api"];
+    } as unknown as ChatContext["api"];
 
     container.questionManager.startQuestions([QUESTION_ONE], "req-fallback", "session-1");
     await showCurrentQuestion(api, 123, createDeps());
@@ -810,7 +810,7 @@ describe("poll answers delivered to OpenCode", () => {
     mocked.questionRejectMock.mockResolvedValue({ data: true, error: undefined });
   });
 
-  function editsOf(api: Context["api"], messageId: number): string[] {
+  function editsOf(api: ChatContext["api"], messageId: number): string[] {
     const editMock = api.editMessageText as unknown as ReturnType<typeof vi.fn>;
     return editMock.mock.calls
       .filter((call) => call[1] === messageId)

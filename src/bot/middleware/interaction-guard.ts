@@ -1,4 +1,4 @@
-import type { Context, NextFunction } from "grammy";
+import type { ChatContext, ChatNext } from "../../chat/context.js";
 import {
   resolveInteractionGuardDecision,
   resolveCompactionInput,
@@ -17,12 +17,12 @@ import {
 } from "../handlers/prompt-queue-dispatch.js";
 import { logger } from "../../utils/logger.js";
 import { t } from "../../i18n/index.js";
-import { getIncomingPrompt } from "../handlers/rich-message-handler.js";
+import { getIncomingPrompt } from "../handlers/incoming-prompt.js";
 import type { LocalCommandRegistry } from "../../app/services/local-command-registry.js";
 
 export interface InteractionGuardDeps extends InteractionGuardDecisionDeps, RunControlDeps {
   localCommandRegistry?: LocalCommandRegistry;
-  rejectCompactionAlbum?: (ctx: Context) => boolean;
+  rejectCompactionAlbum?: (ctx: ChatContext) => boolean;
 }
 
 export function getInteractionBlockedMessage(
@@ -128,8 +128,8 @@ function getQueuedPhotoMediaBytes(input: ReturnType<typeof getIncomingPrompt>): 
 }
 
 export async function interactionGuardMiddleware(
-  ctx: Context,
-  next: NextFunction,
+  ctx: ChatContext,
+  next: ChatNext,
   deps: InteractionGuardDeps,
 ): Promise<void> {
   const compaction = resolveCompactionInput(ctx, deps);

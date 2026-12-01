@@ -1,5 +1,6 @@
+import type { ChatBot } from "../../../src/chat/api.js";
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import {
   handleBackgroundSessionOpen,
   handleSessionSearchCallback,
@@ -158,7 +159,7 @@ function createSessionMessage(
   };
 }
 
-function createCommandContext(): Context {
+function createCommandContext(): ChatContext {
   return {
     chat: { id: 111 },
     reply: vi.fn().mockResolvedValue({ message_id: 456 }),
@@ -169,10 +170,10 @@ function createCommandContext(): Context {
       deleteMessage: vi.fn().mockResolvedValue(true),
       editMessageText: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 111 },
     callbackQuery: {
@@ -180,7 +181,7 @@ function createCallbackContext(data: string, messageId: number): Context {
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
@@ -196,7 +197,7 @@ function createCallbackContext(data: string, messageId: number): Context {
       deleteMessage: vi.fn().mockResolvedValue(true),
       editMessageText: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -215,11 +216,11 @@ function createDeps() {
     sessionMetricsManager: {
       refreshContextLimit: mocked.pinnedOnModelChangeMock,
     } as never,
-    bot: { api: {} } as Bot<Context>,
+    bot: { api: {} } as ChatBot,
   };
 }
 
-function getKeyboardButtons(ctx: Context): Array<Array<{ text: string; callback_data?: string }>> {
+function getKeyboardButtons(ctx: ChatContext): Array<Array<{ text: string; callback_data?: string }>> {
   const calls = (ctx.reply as ReturnType<typeof vi.fn>).mock.calls;
   const options = calls[0]?.[1] as {
     reply_markup: { inline_keyboard: Array<Array<{ text: string; callback_data?: string }>> };
@@ -316,7 +317,7 @@ describe("bot/commands/sessions", () => {
     const text = {
       ...createCommandContext(),
       message: { text: " SESSION " },
-    } as unknown as Context;
+    } as unknown as ChatContext;
     await handleSessionSearchTextInput(text, createDeps());
     expect(mocked.sessionListMock).toHaveBeenCalledWith({ directory: "/repo", roots: true });
     expect(text.reply).toHaveBeenCalledWith(
@@ -356,7 +357,7 @@ describe("bot/commands/sessions", () => {
       metadata: { flow: "session-search", stage: "input", token: "test" },
     });
 
-    const ctx = { ...createCommandContext(), message: { text: "Session" } } as unknown as Context;
+    const ctx = { ...createCommandContext(), message: { text: "Session" } } as unknown as ChatContext;
     await handleSessionSearchTextInput(ctx, createDeps());
     const options = (ctx.reply as ReturnType<typeof vi.fn>).mock.calls[0]?.[1] as {
       reply_markup: { inline_keyboard: Array<Array<{ text: string; callback_data?: string }>> };
@@ -390,7 +391,7 @@ describe("bot/commands/sessions", () => {
       metadata: { flow: "session-search", stage: "input", token: "test" },
     });
 
-    const text = { ...createCommandContext(), message: { text: "Session" } } as unknown as Context;
+    const text = { ...createCommandContext(), message: { text: "Session" } } as unknown as ChatContext;
     await handleSessionSearchTextInput(text, createDeps());
     const options = (text.reply as ReturnType<typeof vi.fn>).mock.calls[0]?.[1] as {
       reply_markup: { inline_keyboard: Array<Array<{ callback_data?: string }>> };
@@ -416,7 +417,7 @@ describe("bot/commands/sessions", () => {
       metadata: { flow: "session-search", stage: "input", token: "test" },
     });
     mocked.sessionListMock.mockResolvedValue({ data: [createSession(0)], error: null });
-    const text = { ...createCommandContext(), message: { text: "Session" } } as unknown as Context;
+    const text = { ...createCommandContext(), message: { text: "Session" } } as unknown as ChatContext;
     await handleSessionSearchTextInput(text, createDeps());
 
     startInteractionForTest(container.interactionManager, {
@@ -443,7 +444,7 @@ describe("bot/commands/sessions", () => {
       metadata: { flow: "session-search", stage: "input", token: "test" },
     });
 
-    const ctx = { ...createCommandContext(), message: { text: longQuery } } as unknown as Context;
+    const ctx = { ...createCommandContext(), message: { text: longQuery } } as unknown as ChatContext;
     await handleSessionSearchTextInput(ctx, createDeps());
 
     const capped = "x".repeat(100);
@@ -460,11 +461,11 @@ describe("bot/commands/sessions", () => {
       expectedInput: "text",
       metadata: { flow: "session-search", stage: "input", token: "test" },
     });
-    const blank = { ...createCommandContext(), message: { text: "   " } } as unknown as Context;
+    const blank = { ...createCommandContext(), message: { text: "   " } } as unknown as ChatContext;
     await handleSessionSearchTextInput(blank, createDeps());
     expect(mocked.sessionListMock).not.toHaveBeenCalled();
     mocked.sessionListMock.mockResolvedValue({ error: new Error("offline") });
-    const text = { ...createCommandContext(), message: { text: "hello" } } as unknown as Context;
+    const text = { ...createCommandContext(), message: { text: "hello" } } as unknown as ChatContext;
     await handleSessionSearchTextInput(text, createDeps());
     expect(text.reply).toHaveBeenCalledWith(t("sessions.fetch_error"));
     expect(container.interactionManager.getSnapshot()).toBeNull();

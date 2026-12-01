@@ -1,7 +1,7 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { t } from "../../i18n/index.js";
 
-export async function replyBusyBlocked(ctx: Context): Promise<void> {
+export async function replyBusyBlocked(ctx: ChatContext): Promise<void> {
   const message = t("bot.session_busy");
 
   if (ctx.callbackQuery) {

@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { promptAttachment } from "../../../src/app/managers/prompt-attachment-manager.js";
 import { handleLsCallback } from "../../../src/bot/callbacks/file-browser-callback-handler.js";
 import { LS_CALLBACK_ATTACH_PREFIX } from "../../../src/bot/menus/file-browser-menu.js";
@@ -43,14 +43,14 @@ vi.mock("../../../src/app/stores/settings-store.js", async (importOriginal) => {
   };
 });
 
-function createContext(data: string): Context {
+function createContext(data: string): ChatContext {
   return {
     callbackQuery: { data, message: { message_id: 42 } },
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue({ message_id: 43 }),
     from: { id: 1 },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

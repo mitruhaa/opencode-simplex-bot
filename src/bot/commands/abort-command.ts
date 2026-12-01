@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { ChatContext, CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { getCurrentSession } from "../../app/services/session-service.js";
@@ -6,7 +6,6 @@ import { logger } from "../../utils/logger.js";
 import { formatAbortWithGoalPause } from "../../app/formatters/goal-text.js";
 import { t } from "../../i18n/index.js";
 import { markAttachedSessionIdle } from "../../app/services/attach-service.js";
-import { clearPromptResponseMode } from "../handlers/prompt.js";
 import { withdrawHandedOverPrompts } from "../handlers/prompt-handover.js";
 import { markUserAbortRequested } from "../../app/managers/abort-suppression-manager.js";
 import { withdrawPromptQueue } from "../../app/services/prompt-inbox-service.js";
@@ -41,7 +40,6 @@ async function releaseAbortBusyState(
   deps.foregroundSessionState.markIdle(sessionId);
   deps.assistantRunState.clearRun(sessionId, reason);
   await markAttachedSessionIdle(sessionId, deps);
-  clearPromptResponseMode(sessionId);
 }
 
 async function pollSessionStatus(
@@ -84,7 +82,7 @@ async function pollSessionStatus(
 }
 
 export async function abortCurrentOperation(
-  ctx: Context,
+  ctx: ChatContext,
   deps: AbortCommandDeps,
   options: AbortCurrentOperationOptions = {},
 ): Promise<void> {
@@ -263,7 +261,7 @@ export async function abortCurrentOperation(
 }
 
 export async function abortCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: AbortCommandDeps,
 ): Promise<void> {
   // Only /abort itself: /start shares the abort below but leaves what /detach handed over.

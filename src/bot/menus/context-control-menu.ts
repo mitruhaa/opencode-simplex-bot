@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { getCurrentSession } from "../../app/services/session-service.js";
 import { loadLatestAssistantMetrics, type AssistantMessageMetrics } from "../../app/services/message-history-service.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
@@ -56,10 +57,10 @@ export function buildCompactConfirmationMenu(): InlineKeyboard {
  * @param ctx grammY context
  */
 export async function handleContextButtonPress(
-  ctx: Context,
+  ctx: ChatContext,
   deps: Pick<AppContainer, "interactionManager" | "sessionMetricsManager">,
 ): Promise<void> {
-  logger.debug("[ContextHandler] Context button pressed");
+  logger.debug("[ContextHandler] ChatContext button pressed");
 
   const session = getCurrentSession();
 

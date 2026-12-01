@@ -3,7 +3,7 @@ import type { ProjectInfo } from "./project.js";
 import type { SessionDirectoryCacheInfo, SessionInfo } from "./session.js";
 import type { ScheduledTask } from "./scheduled-task.js";
 
-export type ResponseStreamingMode = "edit" | "draft" | "off";
+export type ResponseStreamingMode = "edit" | "off";
 
 export type OutputMode = "full" | "compact" | "minimal";
 
@@ -42,7 +42,6 @@ export interface Settings {
   currentSession?: SessionInfo | undefined;
   currentAgent?: string | undefined;
   currentModel?: ModelInfo | undefined;
-  ttsMode?: "off" | "all" | "auto" | undefined;
   outputMode?: OutputMode | undefined;
   compactOutputMode?: boolean | undefined;
   deleteCompactProgressOnFinish?: boolean | undefined;

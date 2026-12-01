@@ -1,7 +1,7 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { rm } from "node:fs/promises";
 import { createTestHome } from "../../helpers/test-environment.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import type { Event } from "@opencode-ai/sdk/v2";
 import type { OpenCodeEvent } from "@opencode/client";
 import { setRuntimeMode } from "../../../src/runtime/mode.js";
@@ -16,7 +16,7 @@ import { createV2EventTranslator } from "../../../src/opencode/v2/events.js";
 const mocked = vi.hoisted(() => ({
   subscribeToEvents: vi.fn(),
   stopEventListening: vi.fn(),
-  sendTtsResponseForSession: vi.fn(),
+  markSessionReplyRead: vi.fn(),
   classifyDocuments: vi.fn(),
   readDocument: vi.fn(),
 }));
@@ -27,10 +27,18 @@ vi.mock("../../../src/app/services/assistant-document-service.js", async (origin
   readAssistantDocument: mocked.readDocument,
 }));
 
-vi.mock("../../../src/bot/handlers/tts-response-handler.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../src/bot/handlers/tts-response-handler.js")>()),
-  sendTtsResponseForSession: mocked.sendTtsResponseForSession,
-}));
+// The reply is marked read at the end of a successful finalization, so tests wait on it.
+vi.mock("../../../src/app/services/session-reply-read-service.js", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../../../src/app/services/session-reply-read-service.js")>();
+  return {
+    ...original,
+    markSessionReplyRead: (sessionId: string, shownAt: number) => {
+      mocked.markSessionReplyRead(sessionId, shownAt);
+      original.markSessionReplyRead(sessionId, shownAt);
+    },
+  };
+});
 
 vi.mock("../../../src/opencode/events.js", () => ({
   subscribeToEvents: mocked.subscribeToEvents,
@@ -46,7 +54,7 @@ type FakeBotApi = {
   sendDocument: ReturnType<typeof vi.fn>;
 };
 
-function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
+function createFakeBot(): { bot: ChatBot; api: FakeBotApi } {
   let nextMessageId = 100;
   const api: FakeBotApi = {
     sendMessage: vi.fn(async () => ({ message_id: nextMessageId++ })),
@@ -59,7 +67,7 @@ function createFakeBot(): { bot: Bot<Context>; api: FakeBotApi } {
     sendDocument: vi.fn().mockResolvedValue({ message_id: 101 }),
   };
 
-  return { bot: { api } as unknown as Bot<Context>, api };
+  return { bot: { api } as unknown as ChatBot, api };
 }
 
 function emitAssistantMessage(
@@ -551,15 +559,15 @@ describe("bot/services/event-subscription-service", () => {
     vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", await createTestHome("event-service-"));
-    tempHome = process.env.OPENCODE_TELEGRAM_HOME!;
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", await createTestHome("event-service-"));
+    tempHome = process.env.OPENCODE_SIMPLEX_HOME!;
     setRuntimeMode("installed");
 
     mocked.subscribeToEvents.mockReset();
     mocked.stopEventListening.mockReset();
     mocked.subscribeToEvents.mockResolvedValue(undefined);
-    mocked.sendTtsResponseForSession.mockReset();
-    mocked.sendTtsResponseForSession.mockResolvedValue(false);
+    mocked.markSessionReplyRead.mockReset();
+    mocked.markSessionReplyRead.mockReturnValue(undefined);
     mocked.classifyDocuments.mockReset().mockResolvedValue(new Map());
     mocked.readDocument.mockReset().mockResolvedValue({ bytes: Buffer.from("remote file") });
 
@@ -639,7 +647,7 @@ describe("bot/services/event-subscription-service", () => {
   describe("minimal output", () => {
     const header = t("progress.compact.working_header");
 
-    it.each(["edit", "draft", "off"] as const)(
+    it.each(["edit", "off"] as const)(
       "removes the unchanged marker before the first %s output",
       async (responseStreamingMode) => {
         const { api, summaryAggregator } = await setupService(true, {
@@ -667,10 +675,7 @@ describe("bot/services/event-subscription-service", () => {
           await flushPendingDispatch();
         }
 
-        const transport = responseStreamingMode === "draft" ? api.sendMessageDraft : api.sendMessage;
-        const replyCall = defined(
-          transport.mock.invocationCallOrder[responseStreamingMode === "draft" ? 0 : 1],
-        );
+        const replyCall = defined(api.sendMessage.mock.invocationCallOrder[1]);
         expect(api.deleteMessage).toHaveBeenCalledExactlyOnceWith(42, 100);
         expect(api.deleteMessage.mock.invocationCallOrder[0]).toBeLessThan(replyCall);
       },
@@ -2778,72 +2783,7 @@ describe("bot/services/event-subscription-service", () => {
     });
   });
 
-  it("uses edit streaming for visible thinking content when assistant responses use draft mode", async () => {
-    const { api, summaryAggregator } = await setupService(true, {
-      responseStreamingMode: "draft",
-      showThinkingContent: true,
-    });
-
-    emitThinkingPart(summaryAggregator, "First thought");
-
-    // First stream flush is 1s; keep the wait well above that.
-    await vi.waitFor(
-      () => {
-        expect(api.sendMessage).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 10_000 },
-    );
-
-    emitThinkingPart(summaryAggregator, "First thought\nSecond thought");
-
-    await vi.waitFor(
-      () => {
-        expect(api.editMessageText).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 10_000 },
-    );
-    expect(api.sendMessageDraft).not.toHaveBeenCalled();
-  }, 30_000);
-
-  it("keeps hidden thinking as a separate non-draft message", async () => {
-    const { api, summaryAggregator } = await setupService(true, {
-      responseStreamingMode: "draft",
-      showThinkingContent: false,
-    });
-
-    emitThinkingPart(summaryAggregator, "Hidden thought");
-
-    await vi.waitFor(
-      () => {
-        expect(api.sendMessage).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 10_000 },
-    );
-    expect(api.editMessageText).not.toHaveBeenCalled();
-    expect(api.sendMessageDraft).not.toHaveBeenCalled();
-  }, 30_000);
-
-  it("does not send assistant run footer when it is disabled", async () => {
-    const { api, summaryAggregator } = await setupService(true, {
-      responseStreamingMode: "edit",
-      showAssistantRunFooter: false,
-      startAssistantRun: true,
-    });
-
-    emitAssistantTextPart(summaryAggregator, "Final answer");
-    emitAssistantCompleted(summaryAggregator);
-    emitSessionIdle(summaryAggregator);
-
-    await vi.waitFor(
-      () => {
-        expect(api.sendMessage).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 3000 },
-    );
-    expect(defined(api.sendMessage.mock.calls[0]?.[1])).toBe("Final answer");
-  });
-
-  it.each(["draft", "off"] as const)("notifies the final %s response when the footer is disabled", async (mode) => {
+  it.each(["off"] as const)("notifies the final %s response when the footer is disabled", async (mode) => {
     const { api, summaryAggregator } = await setupService(true, {
       responseStreamingMode: mode,
       showAssistantRunFooter: false,
@@ -2865,7 +2805,7 @@ describe("bot/services/event-subscription-service", () => {
     expect(api.sendMessageDraft).not.toHaveBeenCalled();
   });
 
-  it.each(["draft", "off"] as const)("keeps the final %s response silent when the footer is enabled", async (mode) => {
+  it.each(["off"] as const)("keeps the final %s response silent when the footer is enabled", async (mode) => {
     const { api, summaryAggregator } = await setupService(true, {
       responseStreamingMode: mode,
       showAssistantRunFooter: true,
@@ -2914,22 +2854,21 @@ describe("bot/services/event-subscription-service", () => {
       expect(sentTexts()).not.toContain("Report");
       expect(api.sendDocument).not.toHaveBeenCalled();
       expect(api.sendMessageDraft).not.toHaveBeenCalled();
-      expect(mocked.sendTtsResponseForSession).not.toHaveBeenCalled();
+      expect(mocked.markSessionReplyRead).not.toHaveBeenCalled();
 
       emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => expect(mocked.sendTtsResponseForSession).toHaveBeenCalledOnce(), {
+      await vi.waitFor(() => expect(mocked.markSessionReplyRead).toHaveBeenCalledOnce(), {
         timeout: 3000,
       });
       expect(sentTexts().indexOf("Report")).toBeGreaterThan(
         sentTexts().findIndex((text) => text.includes(prompt)),
       );
       expect(api.sendDocument).toHaveBeenCalledOnce();
-      expect(mocked.sendTtsResponseForSession.mock.calls[0]?.[0].text).toBe("[Report](report.txt)");
     },
   );
 
-  describe("draft text before a question or permission prompt", () => {
-    it.each(["draft", "edit"] as const)("does not retry a failed early file reply or upload its documents (%s)", async (mode) => {
+  describe("reply text before a question or permission prompt", () => {
+    it.each(["edit"] as const)("does not retry a failed early file reply or upload its documents (%s)", async (mode) => {
       const { api, summaryAggregator } = await setupService(false, { responseStreamingMode: mode });
       api.sendMessage.mockImplementation(async (_chat: number, text: string) => {
         if (text === "Report") throw new Error("connection reset");
@@ -2942,12 +2881,12 @@ describe("bot/services/event-subscription-service", () => {
       }, { timeout: 3000 });
       const attempts = api.sendMessage.mock.calls.filter((call) => call[1] === "Report").length;
       emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => expect(mocked.sendTtsResponseForSession).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(mocked.markSessionReplyRead).toHaveBeenCalledOnce());
       expect(api.sendMessage.mock.calls.filter((call) => call[1] === "Report")).toHaveLength(attempts);
       expect(mocked.readDocument).not.toHaveBeenCalled();
       expect(api.sendDocument).not.toHaveBeenCalled();
     });
-    it.each(["draft", "edit"] as const)("delivers linked files before a prompt once, not again on completion (%s)", async (mode) => {
+    it.each(["edit"] as const)("delivers linked files before a prompt once, not again on completion (%s)", async (mode) => {
       const { api, summaryAggregator } = await setupService(false, { responseStreamingMode: mode });
       emitAssistantTextPart(summaryAggregator, "[Report](report.txt)");
       emitQuestionAsked(summaryAggregator, "q-documents");
@@ -2958,7 +2897,7 @@ describe("bot/services/event-subscription-service", () => {
       const questionIndex = api.sendMessage.mock.calls.findIndex((call) => String(call[1]).includes("Which option for q-documents?"));
       expect(api.sendDocument.mock.invocationCallOrder[0]).toBeLessThan(api.sendMessage.mock.invocationCallOrder[questionIndex]!);
       emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => expect(mocked.sendTtsResponseForSession).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(mocked.markSessionReplyRead).toHaveBeenCalledOnce());
       expect(api.sendDocument).toHaveBeenCalledTimes(1);
       expect(mocked.readDocument).toHaveBeenCalledWith("D:/repo", "report.txt", "unknown");
     });
@@ -2967,7 +2906,7 @@ describe("bot/services/event-subscription-service", () => {
       const { api, summaryAggregator } = await setupService(false);
       emitAssistantTextPart(summaryAggregator, "[](only.bin)");
       emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => expect(mocked.sendTtsResponseForSession).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(mocked.markSessionReplyRead).toHaveBeenCalledOnce());
       expect(api.sendDocument).toHaveBeenCalledTimes(1);
       expect(api.sendDocument.mock.calls[0]?.[2]).toMatchObject({ caption: "only.bin" });
     });
@@ -2977,7 +2916,7 @@ describe("bot/services/event-subscription-service", () => {
       emitAssistantTextPart(summaryAggregator, "[Report](report.txt)");
       emitWriteTool(summaryAggregator, "running");
       emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => expect(mocked.sendTtsResponseForSession).toHaveBeenCalledOnce(), { timeout: 3000 });
+      await vi.waitFor(() => expect(mocked.markSessionReplyRead).toHaveBeenCalledOnce(), { timeout: 3000 });
       await vi.waitFor(() => expect(api.sendMessage.mock.calls.some((call) => String(call[1]).includes("file.ts"))).toBe(true), { timeout: 3000 });
       const toolIndex = api.sendMessage.mock.calls.findIndex((call) => String(call[1]).includes("file.ts"));
       expect(api.sendDocument.mock.invocationCallOrder[0]).toBeLessThan(api.sendMessage.mock.invocationCallOrder[toolIndex]!);
@@ -2993,218 +2932,6 @@ describe("bot/services/event-subscription-service", () => {
     function countSent(api: FakeBotApi, text: string): number {
       return sentMessageTexts(api).filter((sentText) => sentText === text).length;
     }
-
-    async function streamDraft(
-      api: FakeBotApi,
-      summaryAggregator: { processEvent(event: Event): void },
-      text: string,
-    ): Promise<void> {
-      emitAssistantTextPart(summaryAggregator, text);
-      await vi.waitFor(
-        () => {
-          expect(api.sendMessageDraft).toHaveBeenCalled();
-        },
-        { timeout: 3000 },
-      );
-    }
-
-    it("sends the drafted text as a silent message above the question and not again at completion", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitQuestionAsked(summaryAggregator, "q1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-      const textIndex = indexOfSent(api, "Analysis");
-      expect(textIndex).toBeGreaterThanOrEqual(0);
-      expect(textIndex).toBeLessThan(indexOfSent(api, "Which option for q1?"));
-      expect(defined(api.sendMessage.mock.calls[textIndex])[2]?.disable_notification).toBe(true);
-
-      emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
-      });
-      expect(countSent(api, "Analysis")).toBe(1);
-      expect(defined(mocked.sendTtsResponseForSession.mock.calls[0])[0].text).toBe("Analysis");
-    });
-
-    it("sends the drafted text above a permission request", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitPermissionAsked(summaryAggregator, "perm-1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "D:/shared/*")).toBeGreaterThanOrEqual(0);
-      });
-      expect(indexOfSent(api, "Analysis")).toBeGreaterThanOrEqual(0);
-      expect(indexOfSent(api, "Analysis")).toBeLessThan(indexOfSent(api, "D:/shared/*"));
-
-      emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
-      });
-      expect(countSent(api, "Analysis")).toBe(1);
-    });
-
-    it("does not send the text again when it is updated while the early send is in flight", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      // No preview went out yet, so the early send renders the text afresh.
-      emitAssistantTextPart(summaryAggregator, "Analysis");
-      let releaseEarlySend: () => void = () => {};
-      api.sendMessage.mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            releaseEarlySend = () => resolve({ message_id: 100 });
-          }),
-      );
-      emitPermissionAsked(summaryAggregator, "perm-1");
-      await vi.waitFor(() => {
-        expect(countSent(api, "Analysis")).toBe(1);
-      });
-
-      // A trailing-whitespace update adds nothing worth sending on its own.
-      const draftSendsBefore = api.sendMessageDraft.mock.calls.length;
-      emitAssistantTextPart(summaryAggregator, "Analysis\n");
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      releaseEarlySend();
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "D:/shared/*")).toBeGreaterThanOrEqual(0);
-      });
-      expect(api.sendMessageDraft.mock.calls.length).toBe(draftSendsBefore);
-
-      emitAssistantCompleted(summaryAggregator);
-      await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
-      });
-      expect(sentMessageTexts(api).filter((text) => text.includes("Analysis"))).toHaveLength(1);
-    });
-
-    it("sends the text even when no draft preview went out before the prompt", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      emitAssistantTextPart(summaryAggregator, "Analysis");
-      emitQuestionAsked(summaryAggregator, "q1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-      expect(indexOfSent(api, "Analysis")).toBeGreaterThanOrEqual(0);
-      expect(indexOfSent(api, "Analysis")).toBeLessThan(indexOfSent(api, "Which option for q1?"));
-    });
-
-    it("sends only the text written after the prompt when the message completes", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitQuestionAsked(summaryAggregator, "q1");
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-
-      emitAssistantTextPart(summaryAggregator, "Analysis\n\nMore after the answer");
-      emitAssistantCompleted(summaryAggregator);
-
-      await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
-      });
-      const texts = sentMessageTexts(api);
-      expect(texts.filter((text) => text.includes("Analysis"))).toEqual(["Analysis"]);
-      expect(texts.some((text) => text.includes("More after the answer"))).toBe(true);
-      expect(defined(mocked.sendTtsResponseForSession.mock.calls[0])[0].text).toBe(
-        "Analysis\n\nMore after the answer",
-      );
-    });
-
-    it("sends nothing extra when no text preceded the prompt", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      emitQuestionAsked(summaryAggregator, "q1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-      expect(api.sendMessage).toHaveBeenCalledTimes(1);
-    });
-
-    it("still shows the prompt and sends the text once at completion when the early send fails", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-      let telegramDown = true;
-      api.sendMessage.mockImplementation(async (_chatId: number, text: string) => {
-        if (telegramDown && text === "Analysis") {
-          throw new Error("Network request failed");
-        }
-        return { message_id: 100 };
-      });
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitQuestionAsked(summaryAggregator, "q1");
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-
-      telegramDown = false;
-      const failedAttempts = countSent(api, "Analysis");
-      emitAssistantCompleted(summaryAggregator);
-
-      await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
-      });
-      expect(countSent(api, "Analysis")).toBe(failedAttempts + 1);
-      expect(indexOfSent(api, "Which option for q1?")).toBeLessThan(
-        sentMessageTexts(api).lastIndexOf("Analysis"),
-      );
-    });
-
-    it("sends the parent's drafted text above a subagent's permission request", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitSubagentStart(summaryAggregator);
-      emitPermissionAsked(summaryAggregator, "perm-1", ["D:/shared/*"], "child-session-1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "D:/shared/*")).toBeGreaterThanOrEqual(0);
-      });
-      expect(indexOfSent(api, "Analysis")).toBeGreaterThanOrEqual(0);
-      expect(indexOfSent(api, "Analysis")).toBeLessThan(indexOfSent(api, "D:/shared/*"));
-    });
-
-    it("sends the drafted text above the question in compact output mode", async () => {
-      const { api, summaryAggregator } = await setupService(false, {
-        responseStreamingMode: "draft",
-      });
-      const settingsStore = await import("../../../src/app/stores/settings-store.js");
-      settingsStore.setOutputMode("compact");
-
-      await streamDraft(api, summaryAggregator, "Analysis");
-      emitQuestionAsked(summaryAggregator, "q1");
-
-      await vi.waitFor(() => {
-        expect(indexOfSent(api, "Which option for q1?")).toBeGreaterThanOrEqual(0);
-      });
-      expect(indexOfSent(api, "Analysis")).toBeGreaterThanOrEqual(0);
-      expect(indexOfSent(api, "Analysis")).toBeLessThan(indexOfSent(api, "Which option for q1?"));
-    });
 
     it("leaves edit mode as it was: the streamed message stays and is not sent twice", async () => {
       const { api, summaryAggregator } = await setupService(false, {
@@ -3225,7 +2952,7 @@ describe("bot/services/event-subscription-service", () => {
 
       emitAssistantCompleted(summaryAggregator);
       await vi.waitFor(() => {
-        expect(mocked.sendTtsResponseForSession).toHaveBeenCalledTimes(1);
+        expect(mocked.markSessionReplyRead).toHaveBeenCalledTimes(1);
       });
       expect(countSent(api, "Analysis")).toBe(1);
       expect(api.sendMessageDraft).not.toHaveBeenCalled();

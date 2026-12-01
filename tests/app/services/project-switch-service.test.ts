@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { Context } from "grammy";
 import type { ModelInfo } from "../../../src/app/types/model.js";
 
 const mocked = vi.hoisted(() => ({
@@ -67,16 +67,16 @@ const deps = createTestAppContainer({
   } as unknown as AppContainer["keyboardManager"],
 });
 
-function createCtx(chatId: number = 123): Context {
+function createCtx(chatId: number = 123): ChatContext {
   return {
     chat: { id: chatId },
     api: { sendMessage: vi.fn() },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 const testProject = { id: "proj-1", worktree: "/home/user/my-app", name: "My App" };
 
-function switchTestProject(ctx: Context) {
+function switchTestProject(ctx: ChatContext) {
   return switchToProject(ctx, testProject, "test_reason", {
     ...deps,
     ensureEventSubscription: undefined,
@@ -125,7 +125,7 @@ describe("app/services/project-switch-service", () => {
   });
 
   it("should skip keyboard initialization when ctx.chat is undefined", async () => {
-    const ctx = { api: {} } as unknown as Context;
+    const ctx = { api: {} } as unknown as ChatContext;
     await switchTestProject(ctx);
 
     expect(mocked.keyboardInitMock).not.toHaveBeenCalled();

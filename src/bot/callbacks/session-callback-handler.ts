@@ -1,4 +1,5 @@
-import type { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import {
@@ -72,7 +73,7 @@ export type SessionSelectDeps = Pick<
   | "resetInteractions"
   | "summaryAggregator"
 > & {
-  bot: Bot<Context>;
+  bot: ChatBot;
 };
 
 /** The managers a project switch needs on top of the ones a session selection needs. */
@@ -103,7 +104,7 @@ function startSessionSearch(deps: SessionSearchDeps): void {
 }
 
 export async function handleSessionSearchTextInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SessionSearchDeps,
 ): Promise<boolean> {
   const state = sessionSearchState(deps);
@@ -140,7 +141,7 @@ export async function handleSessionSearchTextInput(
 }
 
 export async function handleSessionSearchCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SessionSelectDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -272,7 +273,7 @@ type SessionMessageLike = {
   parts: Array<{ type: string; text?: string }>;
 };
 
-async function removeCallbackReplyMarkup(ctx: Context): Promise<void> {
+async function removeCallbackReplyMarkup(ctx: ChatContext): Promise<void> {
   try {
     await ctx.editMessageReplyMarkup();
   } catch (err) {
@@ -281,7 +282,7 @@ async function removeCallbackReplyMarkup(ctx: Context): Promise<void> {
 }
 
 export async function selectSessionById(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SessionSelectDeps,
   sessionId: string,
   options: SelectSessionByIdOptions,
@@ -479,7 +480,7 @@ function projectOfSession(session: { projectID: string; directory: string }): Pr
  * fails leaves its trace in the log only — the user still gets the selection error.
  */
 async function restoreSelectionAfterFailedOpen(
-  ctx: Context,
+  ctx: ChatContext,
   deps: BackgroundSessionOpenDeps,
   previous: BackgroundOpenRollback,
 ): Promise<void> {
@@ -505,7 +506,7 @@ async function restoreSelectionAfterFailedOpen(
 }
 
 export async function handleBackgroundSessionOpen(
-  ctx: Context,
+  ctx: ChatContext,
   deps: BackgroundSessionOpenDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -584,7 +585,7 @@ export async function handleBackgroundSessionOpen(
   return true;
 }
 
-export async function handleSessionSelect(ctx: Context, deps: SessionSelectDeps): Promise<boolean> {
+export async function handleSessionSelect(ctx: ChatContext, deps: SessionSelectDeps): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;
   if (!callbackQuery?.data || !callbackQuery.data.startsWith(SESSION_CALLBACK_PREFIX)) {
     return false;
@@ -806,7 +807,7 @@ async function loadParentMessage(
 }
 
 async function sendPickQuote(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   quote: QuotedNotification,
 ): Promise<void> {
@@ -825,7 +826,7 @@ async function sendPickQuote(
 }
 
 async function sendSessionPickTranscript(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   sessionId: string,
   directory: string,
@@ -954,7 +955,7 @@ async function loadLatestAssistantResponse(
 }
 
 async function sendLatestAssistantResponse(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   sessionId: string,
   directory: string,

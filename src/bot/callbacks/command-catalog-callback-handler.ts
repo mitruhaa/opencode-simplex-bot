@@ -1,4 +1,5 @@
-import type { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import {
@@ -89,10 +90,10 @@ export type ExecuteCommandDeps = Pick<
   | "resetInteractions"
   | "summaryAggregator"
 > & {
-  bot: Bot<Context>;
+  bot: ChatBot;
 };
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -217,7 +218,7 @@ async function isSessionBusy(sessionId: string, directory: string): Promise<bool
 }
 
 async function ensureSessionForProject(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
   projectDirectory: string,
 ): Promise<{ session: SessionInfo; created: boolean } | null> {
@@ -266,7 +267,7 @@ async function ensureSessionForProject(
 }
 
 export async function executeCommand(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
   params: ExecuteCommandParams,
 ): Promise<void> {
@@ -375,7 +376,7 @@ export async function executeCommand(
 }
 
 export async function handleCommandsCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -521,7 +522,7 @@ function startCommandsSearch(deps: CommandsSearchDeps): void {
 }
 
 export async function handleCommandsSearchTextInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: CommandsSearchDeps,
 ): Promise<boolean> {
   const state = commandsSearchState(deps);
@@ -558,7 +559,7 @@ export async function handleCommandsSearchTextInput(
 }
 
 async function handleCommandsSearchCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

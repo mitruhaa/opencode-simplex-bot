@@ -11,5 +11,5 @@ export const DEFAULT_MAX_PART_MEDIA = 50;
 /** Budget for text that is delivered as a plain Telegram message. */
 export const PLAIN_MAX_PART_CHARS = 3800;
 
-/** Hard Telegram limit for `sendMessage` / `editMessageText` / `sendMessageDraft` text. */
+/** Limit for one plain text message. */
 export const TELEGRAM_TEXT_MESSAGE_LIMIT = 4096;

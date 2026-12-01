@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 import { defined } from "../../helpers/defined.js";
 
@@ -81,28 +81,28 @@ import { handleOpenCallback } from "../../../src/bot/callbacks/file-browser-call
 import { clearOpenPathIndex } from "../../../src/bot/menus/file-browser-menu.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 
-// --- Context factories ---
+// --- ChatContext factories ---
 
-function createCommandContext(): Context {
+function createCommandContext(): ChatContext {
   return {
     chat: { id: 123 },
     reply: vi.fn().mockResolvedValue({ message_id: 42 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number = 42): Context {
+function createCallbackContext(data: string, messageId: number = 42): ChatContext {
   return {
     chat: { id: 123 },
     callbackQuery: {
       data,
       message: { message_id: messageId },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
     api: {},
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 // --- Test data helpers ---
@@ -194,7 +194,7 @@ describe("open command", () => {
     });
 
     it("should warn instead of browsing when running in a container", async () => {
-      vi.stubEnv("OPENCODE_TELEGRAM_CONTAINER", "1");
+      vi.stubEnv("OPENCODE_SIMPLEX_CONTAINER", "1");
 
       const ctx = createCommandContext();
       await openCommand(ctx as never, createDeps());
@@ -230,7 +230,7 @@ describe("open command", () => {
     });
 
     it("should return false when callback data is undefined", async () => {
-      const ctx = { callbackQuery: {} } as unknown as Context;
+      const ctx = { callbackQuery: {} } as unknown as ChatContext;
       const result = await handleOpenCallback(ctx, createDeps());
       expect(result).toBe(false);
     });

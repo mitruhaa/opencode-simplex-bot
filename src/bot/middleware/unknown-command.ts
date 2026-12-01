@@ -1,9 +1,9 @@
-import type { Context, NextFunction } from "grammy";
+import type { ChatContext, ChatNext } from "../../chat/context.js";
 import { extractCommandName, isKnownCommand } from "../routers/command-utils.js";
 import { logger } from "../../utils/logger.js";
 import { t } from "../../i18n/index.js";
 
-export async function unknownCommandMiddleware(ctx: Context, next: NextFunction): Promise<void> {
+export async function unknownCommandMiddleware(ctx: ChatContext, next: ChatNext): Promise<void> {
   const text = ctx.message?.text;
   if (!text) {
     await next();

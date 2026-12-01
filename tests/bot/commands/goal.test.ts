@@ -1,5 +1,5 @@
+import type { CommandChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommandContext, Context } from "grammy";
 import type { GoalState } from "../../../src/app/types/goal.js";
 import {
   goalCommand,
@@ -97,7 +97,7 @@ function setup(goal: GoalState | null = null) {
       answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
       deleteMessage: vi.fn().mockResolvedValue(undefined),
       editMessageText: vi.fn().mockResolvedValue(undefined),
-    } as unknown as CommandContext<Context>;
+    } as unknown as CommandChatContext;
   }
   return { deps, remote, read, command, pause, context, api };
 }
@@ -252,8 +252,7 @@ describe("guided session goal", () => {
     "refuses legacy command arguments: %s",
     async (argument) => {
       const { deps, context, read, command, api } = setup();
-      const ctx = context();
-      ctx.match = argument;
+      const ctx = { ...context(), match: argument } as ReturnType<typeof context>;
       await goalCommand(ctx, deps);
       expect(read).not.toHaveBeenCalled();
       expect(command).not.toHaveBeenCalled();

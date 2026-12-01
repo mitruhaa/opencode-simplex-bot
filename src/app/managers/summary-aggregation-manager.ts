@@ -1,5 +1,5 @@
+import type { ChatBot } from "../../chat/api.js";
 import { Event, ToolState } from "@opencode-ai/sdk/v2";
-import type { Bot } from "grammy";
 import type { CodeFileData } from "../formatters/summary-formatter.js";
 import {
   formatPatchFileLine,
@@ -473,7 +473,7 @@ export class SummaryAggregator {
   // Parts OpenCode injected itself, tracked by id because `message.part.delta` events may
   // carry only the id and would otherwise stream their content past the synthetic filter.
   private syntheticPartIds: Map<string, Set<string>> = new Map();
-  private bot: Bot | null = null;
+  private bot: ChatBot | null = null;
   private chatId: number | null = null;
   private typingTimer: ReturnType<typeof setInterval> | null = null;
   private typingIndicatorEnabled = true;
@@ -504,7 +504,7 @@ export class SummaryAggregator {
   /** Counts ends of the current session's turns, so a late status answer can tell one passed. */
   private turnEndCount = 0;
 
-  setBotAndChatId(bot: Bot, chatId: number): void {
+  setBotAndChatId(bot: ChatBot, chatId: number): void {
     this.bot = bot;
     this.chatId = chatId;
   }

@@ -1,7 +1,7 @@
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
- * Arabic localization for OpenCode Telegram Bot.
+ * Arabic localization for OpenCode SimpleX Bot.
  *
  * Keep upstream emoji and technical terms where they help recognition.
  * Prefer natural Arabic wording over literal translation.
@@ -10,7 +10,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const ar: I18nDictionary = {
   "assistant.image.unavailable": "الصورة غير متاحة: {name}",
   "assistant.image.unsupported": "تنسيق الصورة غير مدعوم: {name}",
-  "assistant.image.too_large": "تتجاوز الصورة حدود صور Telegram: {name}",
+  "assistant.image.too_large": "الصورة أكبر من أن تُرسل: {name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 أدخل اسم المشروع:",
   "projects.search.results": "نتائج البحث عن \"{query}\":",
@@ -59,14 +59,12 @@ export const ar: I18nDictionary = {
   "error.generic": "🔴 حدث خطأ غير متوقع.",
 
   "interaction.blocked.expired": "⚠️ انتهت صلاحية هذا الإجراء. ابدأه من جديد.",
-  "interaction.blocked.expected_callback":
-    "⚠️ استخدم الأزرار الظاهرة في الرسالة لهذه الخطوة، أو اضغط إلغاء.",
+  "interaction.blocked.expected_callback": "⚠️ في هذه الخطوة، اضغط أحد الخيارات أعلاه، أو اضغط إلغاء.",
   "interaction.blocked.expected_text": "⚠️ أرسل رسالة نصية لإكمال هذه الخطوة.",
   "interaction.blocked.expected_command": "⚠️ أرسل أمرًا لإكمال هذه الخطوة.",
   "interaction.blocked.command_not_allowed": "⚠️ لا يمكن استخدام هذا الأمر في الخطوة الحالية.",
   "interaction.blocked.finish_current": "⚠️ أكمل الإجراء الحالي أولًا، ثم افتح قائمة أخرى.",
-  "inline.blocked.expected_choice":
-    "⚠️ اختر أحد الخيارات من الأزرار الظاهرة في الرسالة، أو اضغط إلغاء.",
+  "inline.blocked.expected_choice": "⚠️ اضغط أحد الخيارات أعلاه، أو اضغط إلغاء.",
   "inline.blocked.command_not_allowed": "⚠️ لا يمكن استخدام هذا الأمر أثناء فتح القائمة الحالية.",
   "question.blocked.expected_answer":
     "⚠️ أجب عن السؤال الحالي باستخدام الأزرار، أو اختر إجابة مخصصة، أو اضغط إلغاء.",
@@ -79,9 +77,8 @@ export const ar: I18nDictionary = {
   "common.unknown_error": "خطأ غير معروف",
 
   "start.welcome":
-    "👋 أهلًا بك في OpenCode Telegram Bot!\n\nالأوامر الأساسية:\n/projects — اختيار مشروع\n/sessions — عرض الجلسات\n/new — بدء جلسة جديدة\n/commands — الأوامر المخصصة\n/skills — قائمة المهارات\n/task — إنشاء مهمة مجدولة\n/tasklist — عرض المهام المجدولة\n/status — حالة الخادم والجلسة\n/help — المساعدة\n\nاستخدم الأزرار السفلية للتبديل بين الوكيل والنموذج وخيارات التشغيل.",
-  "help.keyboard_hint":
-    "💡 استخدم الأزرار السفلية للتبديل بين الوكيل والنموذج وخيارات التشغيل وإدارة السياق.",
+    "👋 أهلًا بك في OpenCode SimpleX Bot!\n\nالأوامر الأساسية:\n/projects — اختيار مشروع\n/sessions — عرض الجلسات\n/new — بدء جلسة جديدة\n/commands — الأوامر المخصصة\n/skills — قائمة المهارات\n/task — إنشاء مهمة مجدولة\n/tasklist — عرض المهام المجدولة\n/status — حالة الخادم والجلسة\n/help — المساعدة\n\nافتح قائمة البوت (زر /) لاختيار الوكيل والنموذج والمتغير.",
+  "help.keyboard_hint": "💡 افتح قائمة البوت (زر /) لإجراءات الوكيل والنموذج والمتغير والسياق.",
   "help.text":
     "📖 **المساعدة**\n\n/status - عرض حالة الخادم والجلسة\n/sessions - عرض الجلسات\n/new - بدء جلسة جديدة\n/help - المساعدة",
 
@@ -116,8 +113,7 @@ export const ar: I18nDictionary = {
   "bot.session_error": "🔴 أعاد OpenCode الخطأ التالي: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ تعذّر تسليم رد المساعد الأخير. أعد إرسال رسالتك إذا كنت لا تزال بحاجة إلى الرد.",
-  "bot.stale_messages_skipped":
-    "⚠️ تم تخطّي بعض الرسائل أثناء تعذّر الوصول إلى Telegram. يُرجى إعادة إرسالها.",
+  "bot.stale_messages_skipped": "⚠️ وصلت بعض الرسائل أثناء توقف البوت وتم تخطيها. يرجى إرسالها مرة أخرى.",
   "bot.session_retry":
     "🔁 {message}\n\nاستمر مزوّد الخدمة في إرجاع الخطأ نفسه بعد عدة محاولات. استخدم /abort لإيقاف المهمة.",
   "bot.external_user_input": "رسالة واردة من واجهة أخرى",
@@ -156,10 +152,6 @@ export const ar: I18nDictionary = {
   "status.line.uptime_sec": "مدة التشغيل: {seconds} ثانية",
   "status.line.mode": "الوكيل: {mode}",
   "status.line.model": "النموذج: {model}",
-  "status.line.tts": "الردود الصوتية: {tts}",
-  "status.tts.off": "معطّلة",
-  "status.tts.all": "الكل",
-  "status.tts.auto": "تلقائي",
   "status.agent_not_set": "غير محدد",
   "status.project_selected": "المشروع: {project}",
   "status.worktree_selected": "نسخة العمل: {worktree}",
@@ -171,12 +163,6 @@ export const ar: I18nDictionary = {
   "status.header_unavailable": "🔴 خادم OpenCode غير متاح",
   "status.unavailable_hint": "استخدم /opencode_start لتشغيل الخادم.",
 
-  "tts.off": "🔇 تم تعطيل الردود الصوتية.",
-  "tts.all": "🔊 تم تفعيل الردود الصوتية لجميع الرسائل.",
-  "tts.auto": "🎤 تم تفعيل الردود الصوتية للرسائل الصوتية فقط.",
-  "tts.not_configured":
-    "⚠️ الردود الصوتية غير متاحة حاليًا. اضبط `TTS_API_URL` و`TTS_API_KEY` أولًا.",
-  "tts.failed": "⚠️ تعذر إنشاء الرد الصوتي.",
 
   "settings.menu.title": "⚙️ إعدادات البوت\nاضغط على إعداد لتبديل قيمته:",
   "settings.output_mode": "وضع الإخراج",
@@ -187,13 +173,11 @@ export const ar: I18nDictionary = {
   "settings.thinking_content.label": "محتوى التفكير",
   "settings.response_streaming.label": "بث الرد",
   "settings.response_streaming.edit": "edit",
-  "settings.response_streaming.draft": "draft (experimental)",
   "settings.response_streaming.off": "معطّل",
   "settings.diff_files.label": "ملفات diff",
   "settings.assistant_footer.label": "تذييل الرد",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "إشعارات من جلسات أخرى",
-  "settings.tts.label": "الردود الصوتية",
   "settings.prompt_queue.label": "قائمة انتظار الرسائل",
   "settings.value.on": "مفعّل",
   "settings.value.off": "معطّل",
@@ -414,8 +398,8 @@ export const ar: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · تمت الإجابة في تطبيق آخر",
+  "permission.outcome.settled_outside": "☑️ تمت الإجابة في تطبيق آخر",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ لم يصل الرد إلى OpenCode — اضغط مجددًا",
   "permission.name.bash": "تشغيل أمر Bash",
@@ -436,8 +420,8 @@ export const ar: I18nDictionary = {
   "question.select_one_required_callback": "اختر خيارًا واحدًا على الأقل",
   "question.enter_custom_callback": "أرسل إجابتك المخصصة كرسالة",
   "question.cancelled": "❌ تم إلغاء الاستبيان",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ تمت الإجابة في تطبيق آخر",
+  "question.settled_outside.cancelled": "❌ أُلغي في تطبيق آخر",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "تم استلام الإجابة بالفعل، يرجى الانتظار...",
   "question.completed_no_answers": "✅ اكتمل الاستبيان (بدون إجابات)",
@@ -514,17 +498,10 @@ export const ar: I18nDictionary = {
   "tool.file_header.edit":
     "تعديل ملف/مسار: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "أدخل رمز بوت Telegram الذي حصلت عليه من @BotFather.\n> ",
   "runtime.wizard.ask_language":
     "اختر لغة الواجهة.\nأدخل رقم اللغة من القائمة أو رمز اللغة.\nاضغط Enter لاستخدام اللغة الافتراضية: {defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid": "أدخل رقمًا من القائمة أو رمز لغة مدعومًا.\n",
   "runtime.wizard.language_selected": "تم اختيار اللغة: {language}\n",
-  "runtime.wizard.token_required": "رمز البوت مطلوب. حاول مرة أخرى.\n",
-  "runtime.wizard.token_invalid":
-    "صيغة رمز البوت غير صحيحة. الصيغة المتوقعة: <id>:<secret>. حاول مرة أخرى.\n",
-  "runtime.wizard.ask_user_id":
-    "أدخل معرّف حسابك في Telegram. يمكنك الحصول عليه من @userinfobot.\n> ",
-  "runtime.wizard.user_id_invalid": "أدخل رقمًا صحيحًا موجبًا أكبر من صفر.\n",
   "runtime.wizard.ask_api_url":
     "أدخل رابط OpenCode API، أو اضغط Enter لاستخدام الرابط الافتراضي: {defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -542,12 +519,12 @@ export const ar: I18nDictionary = {
     "أدخل كلمة مرور خادم OpenCode.\nاضغط Enter للاحتفاظ بكلمة المرور المحفوظة.\n> ",
   "runtime.wizard.api_url_invalid":
     "أدخل رابطًا صالحًا (http/https) أو اضغط Enter لاستخدام الافتراضي.\n",
-  "runtime.wizard.start": "إعداد OpenCode Telegram Bot.\n",
+  "runtime.wizard.start": "إعداد OpenCode SimpleX Bot.\n",
   "runtime.wizard.saved": "تم حفظ الإعدادات في:\n- {envPath}\n",
   "runtime.wizard.not_configured_starting":
     "لم يتم إعداد التطبيق بعد. جارٍ تشغيل معالج الإعداد...\n",
   "runtime.wizard.tty_required":
-    "يتطلب معالج الإعداد التفاعلي طرفية TTY. شغّل `opencode-telegram config` في shell تفاعلية.",
+    "يتطلب معالج الإعداد التفاعلي طرفية TTY. شغّل `opencode-simplex config` في shell تفاعلية.",
   "runtime.container.command_unavailable":
     "⚠️ هذا الأمر غير متاح في صورة Docker.",
 
@@ -701,12 +678,6 @@ export const ar: I18nDictionary = {
   "legacy.models.env_hint": "💡 لاستخدام النموذج في .env:\n",
   "legacy.models.error": "🔴 حدث خطأ أثناء تحميل قائمة النماذج.",
 
-  "stt.recognizing": "🎤 جارٍ تحويل الصوت إلى نص...",
-  "stt.recognized": "🎤 النص المستخرج من الرسالة الصوتية:",
-  "stt.not_configured":
-    "🎤 ميزة تحويل الصوت إلى نص غير مهيأة بعد.\n\nاضبط STT_API_URL وSTT_API_KEY داخل ملف .env لتفعيلها.",
-  "stt.error": "🔴 تعذر تحويل الصوت إلى نص: {error}",
-  "stt.empty_result": "🎤 لم يتم التقاط كلام واضح في الرسالة الصوتية.",
 
   "worktree.branch_detached": "HEAD مفصول",
   "worktree.select_with_current": "اختر نسخة عمل (Git worktree):",
@@ -803,5 +774,20 @@ export const ar: I18nDictionary = {
   "goal.reason.no_paused": "لا يوجد هدف متوقف مؤقتًا لاستئنافه.",
   "goal.reason.none_set": "لم يتم تعيين هدف.",
   "goal.reason.objective_limit": "الحد الأقصى لوصف الهدف هو {limit} حرفًا (المُدخل: {count}).",
-
+  "simplex.menu.commands": "الأوامر",
+  "simplex.pairing.welcome": "🔐 تم الإقران مع {name}. هذه المحادثة وحدها يمكنها التحكم في البوت.\n\nلرسائل تقدم أكثر ترتيبًا، اسمح بخيار \"الحذف للجميع\" لهذه الجهة. يمكنك التحقق من الاتصال برمز الأمان في معلومات الجهة.",
+  "simplex.pairing.terminal_scan": "امسح رمز QR هذا باستخدام SimpleX Chat، أو الصق الرابط لمرة واحدة في التطبيق، لإقرانه مع البوت:",
+  "simplex.pairing.terminal_file": "الرابط محفوظ أيضًا في {path}. اعرضه مجددًا باستخدام `opencode-simplex pair`.",
+  "simplex.pairing.terminal_headless": "في انتظار الإقران. اعرض الرابط لمرة واحدة باستخدام `opencode-simplex pair`، أو اقرأ {path}.",
+  "simplex.pairing.terminal_paired": "تم الإقران مع {name}.",
+  "simplex.pair.none": "لا يوجد رابط إقران في الانتظار: البوت مقترن بالفعل أو لم يبدأ بعد.",
+  "simplex.pair.reset_done": "تمت إعادة ضبط الإقران. أعد تشغيل البوت للحصول على رابط جديد لمرة واحدة.",
+  "runtime.wizard.ask_onion_mode": "تفعيل وضع onion؟ عندها تمر كل حركة SimpleX عبر Tor ويستخدم البوت مرحلات onion الخاصة بك؛ ويحتاج هاتفك إلى Tor أيضًا.\ny - نعم، n - لا\nاضغط Enter لاستخدام القيمة الافتراضية: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "أدخل y أو n، أو اضغط Enter للقيمة الافتراضية.\n",
+  "runtime.wizard.ask_tor_proxy": "وكيل Tor SOCKS (host:port). إن لم يستجب، يشغّل البوت `tor` من PATH.\nاضغط Enter لاستخدام القيمة الافتراضية: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "أدخل host:port، أو اضغط Enter للقيمة الافتراضية.\n",
+  "runtime.wizard.ask_smp_servers": "عناوين مرحلات SMP onion الخاصة بك، مفصولة بفواصل (smp://fingerprint:password@<address>.onion).\nاضغط Enter للإبقاء على: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "عناوين مرحلات XFTP onion الخاصة بك، مفصولة بفواصل (xftp://fingerprint:password@<address>.onion).\nاضغط Enter للإبقاء على: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "أدخل مرحّلًا واحدًا على الأقل؛ يجب أن يكون كل عنوان onion فقط ويستخدم البروتوكول الصحيح.\n",
+  "runtime.wizard.pairing_hint": "التالي: شغّل البوت وامسح رمز QR الخاص بالإقران باستخدام SimpleX Chat.\n",
 };

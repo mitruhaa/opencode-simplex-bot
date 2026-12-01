@@ -1,5 +1,5 @@
+import type { ChatApi } from "../chat/api.js";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Api } from "grammy";
 import { t } from "../i18n/index.js";
 import {
   telegramOutageNoticeService,
@@ -8,7 +8,7 @@ import {
 import { logger } from "../utils/logger.js";
 
 export interface FlushTelegramOutageNoticesOptions {
-  api: Api;
+  api: ChatApi;
   chatId: number;
 }
 

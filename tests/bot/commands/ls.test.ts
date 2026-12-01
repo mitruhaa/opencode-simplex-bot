@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 
 const mocked = vi.hoisted(() => ({
@@ -64,29 +64,29 @@ import {
 import { clearLsPathIndex } from "../../../src/bot/menus/file-browser-menu.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 
-function createCommandContext(): Context {
+function createCommandContext(): ChatContext {
   return {
     chat: { id: 123 },
     from: { id: 42 },
     match: "",
     reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number = 77): Context {
+function createCallbackContext(data: string, messageId: number = 77): ChatContext {
   return {
     chat: { id: 123 },
     from: { id: 42 },
     callbackQuery: {
       data,
       message: { message_id: messageId },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
     api: {},
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -133,7 +133,7 @@ describe("bot/commands/ls", () => {
   });
 
   it("warns instead of listing when running in a container", async () => {
-    vi.stubEnv("OPENCODE_TELEGRAM_CONTAINER", "1");
+    vi.stubEnv("OPENCODE_SIMPLEX_CONTAINER", "1");
     const ctx = createCommandContext();
 
     await lsCommand(ctx as never, createDeps());
@@ -199,7 +199,7 @@ describe("bot/commands/ls", () => {
       from: { id: 42 },
       match: "/repo/project/docs",
       reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await lsCommand(ctx as never, createDeps());
 
@@ -216,7 +216,7 @@ describe("bot/commands/ls", () => {
       from: { id: 42 },
       match: "/etc",
       reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await lsCommand(ctx as never, createDeps());
 
@@ -435,7 +435,7 @@ describe("bot/commands/ls", () => {
       from: { id: 42 },
       match: "/repo/project/docs",
       reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await lsCommand(ctx as never, createDeps());
 
@@ -466,7 +466,7 @@ describe("bot/commands/ls", () => {
       from: { id: 42 },
       match: "/repo/project/docs",
       reply: vi.fn().mockResolvedValue({ message_id: 77 }),
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await lsCommand(firstCtx as never, createDeps());
 

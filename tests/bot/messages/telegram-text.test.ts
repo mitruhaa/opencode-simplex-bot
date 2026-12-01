@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   AGENT_TEXT_LINK_PREVIEW_OPTIONS,
-  completeDraftPart,
   editRenderedBotPart,
   editBotText,
   getTelegramRenderedPartSignature,
   sendBotText,
-  sendDraftBotPart,
   sendRenderedBotPart,
 } from "../../../src/bot/messages/telegram-text.js";
 import { PLAIN_MAX_PART_CHARS } from "../../../src/bot/render/limits.js";
@@ -335,100 +333,10 @@ describe("bot/messages/telegram-text", () => {
     });
   });
 
-  describe("draft transports", () => {
-    it("streams native blocks as a rich draft", async () => {
-      const sendMessageDraft = vi.fn();
-      const sendRichMessageDraft = vi.fn().mockResolvedValue(true);
-
-      await expect(
-        sendDraftBotPart({
-          api: { sendMessageDraft, sendRichMessageDraft },
-          chatId: 100,
-          draftId: 7,
-          part: richPart,
-        }),
-      ).resolves.toEqual({ deliveredSignature: getTelegramRenderedPartSignature(richPart) });
-
-      expect(sendMessageDraft).not.toHaveBeenCalled();
-      expect(sendRichMessageDraft).toHaveBeenCalledWith(100, 7, { blocks: richPart.blocks });
-    });
-
-    it("streams plain parts as a text draft", async () => {
-      const sendMessageDraft = vi.fn().mockResolvedValue(true);
-      const sendRichMessageDraft = vi.fn();
-
-      await expect(
-        sendDraftBotPart({
-          api: { sendMessageDraft, sendRichMessageDraft },
-          chatId: 100,
-          draftId: 7,
-          part: plainPart,
-        }),
-      ).resolves.toEqual({ deliveredSignature: plainSignature("plain text") });
-
-      expect(sendRichMessageDraft).not.toHaveBeenCalled();
-      expect(sendMessageDraft).toHaveBeenCalledWith(100, 7, "plain text");
-    });
-
-    it("propagates draft failures instead of degrading", async () => {
-      const sendMessageDraft = vi.fn();
-      const sendRichMessageDraft = vi.fn().mockRejectedValue(new Error("Bad Request: draft failed"));
-
-      await expect(
-        sendDraftBotPart({
-          api: { sendMessageDraft, sendRichMessageDraft },
-          chatId: 100,
-          draftId: 7,
-          part: richPart,
-        }),
-      ).rejects.toThrow("draft failed");
-
-      expect(sendMessageDraft).not.toHaveBeenCalled();
-    });
-
-    it("persists a draft as a native message", async () => {
-      const sendMessage = vi.fn();
-      const sendRichMessage = vi.fn().mockResolvedValue({ message_id: 900 });
-
-      await expect(
-        completeDraftPart({
-          api: { sendMessage, sendRichMessage },
-          chatId: 100,
-          part: richPart,
-          options: { disable_notification: true },
-        }),
-      ).resolves.toEqual({
-        messageId: 900,
-        deliveredSignature: getTelegramRenderedPartSignature(richPart),
-      });
-
-      expect(sendRichMessage).toHaveBeenCalledWith(
-        100,
-        { blocks: richPart.blocks },
-        { disable_notification: true },
-      );
-    });
-
-    it("propagates completion failures so the caller can resend", async () => {
-      const sendMessage = vi.fn();
-      const sendRichMessage = vi.fn().mockRejectedValue(new Error("Bad Request: complete failed"));
-
-      await expect(
-        completeDraftPart({
-          api: { sendMessage, sendRichMessage },
-          chatId: 100,
-          part: richPart,
-        }),
-      ).rejects.toThrow("complete failed");
-
-      expect(sendMessage).not.toHaveBeenCalled();
-    });
-  });
-
   describe("agent text link preview", () => {
     const options = { disable_notification: true, ...AGENT_TEXT_LINK_PREVIEW_OPTIONS };
 
-    it("drops the preview option from rich sends, edits and draft completions", async () => {
+    it("drops the preview option from rich sends and edits", async () => {
       const sendMessage = vi.fn();
       const sendRichMessage = vi.fn().mockResolvedValue({ message_id: 900 });
       const editMessageText = vi.fn().mockResolvedValue(undefined);
@@ -446,12 +354,6 @@ describe("bot/messages/telegram-text", () => {
         part: richPart,
         options,
       });
-      await completeDraftPart({
-        api: { sendMessage, sendRichMessage },
-        chatId: 100,
-        part: richPart,
-        options,
-      });
 
       const richOptions = { disable_notification: true };
       expect(sendRichMessage).toHaveBeenNthCalledWith(
@@ -463,12 +365,6 @@ describe("bot/messages/telegram-text", () => {
       expect(editMessageText).toHaveBeenCalledWith(
         100,
         500,
-        { blocks: richPart.blocks },
-        richOptions,
-      );
-      expect(sendRichMessage).toHaveBeenNthCalledWith(
-        2,
-        100,
         { blocks: richPart.blocks },
         richOptions,
       );

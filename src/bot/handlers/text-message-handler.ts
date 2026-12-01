@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { t } from "../../i18n/index.js";
 import {
   clearCommandsInteraction,
@@ -13,7 +13,7 @@ import {
 } from "../callbacks/skills-catalog-callback-handler.js";
 
 export async function handleCommandTextArguments(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
 ): Promise<boolean> {
   const text = ctx.message?.text;
@@ -48,7 +48,7 @@ export async function handleCommandTextArguments(
 }
 
 export async function handleSkillTextArguments(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
 ): Promise<boolean> {
   const text = ctx.message?.text;
@@ -83,7 +83,7 @@ export async function handleSkillTextArguments(
 }
 
 export async function handleCatalogTextArguments(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ExecuteCommandDeps,
 ): Promise<boolean> {
   const handledCommandArgs = await handleCommandTextArguments(ctx, deps);

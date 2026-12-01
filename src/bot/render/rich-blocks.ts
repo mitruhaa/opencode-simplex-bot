@@ -1,4 +1,8 @@
-import type { RichBlockTableCell, RichText, RichTextMathematicalExpression } from "grammy/types";
+import type {
+  RichBlockTableCell,
+  RichText,
+  RichTextMathematicalExpression,
+} from "../../chat/rich-message.js";
 import {
   buildAlignedTableText,
   plainListItemMarker,
@@ -406,26 +410,10 @@ function countRichTextChars(text: RichText): number {
     case "superscript":
     case "marked":
     case "code":
-    case "date_time":
-    case "text_mention":
     case "url":
-    case "email_address":
-    case "phone_number":
-    case "bank_card_number":
-    case "mention":
-    case "hashtag":
-    case "cashtag":
-    case "bot_command":
-    case "anchor_link":
-    case "reference":
-    case "reference_link":
       return countRichTextChars(text.text);
-    case "custom_emoji":
-      return text.alternative_text.length;
     case "mathematical_expression":
       return text.expression.length;
-    case "anchor":
-      return text.name.length;
     default:
       return 0;
   }
@@ -470,8 +458,6 @@ export function countRichChars(block: TelegramRichBlock): number {
     }
     case "paragraph":
     case "heading":
-    case "footer":
-    case "pullquote":
       return countRichTextChars(block.text);
     case "pre":
       return countRichTextChars(block.text);

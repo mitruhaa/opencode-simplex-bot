@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import { startInteractionForTest } from "../../helpers/interaction.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
@@ -16,8 +16,8 @@ import { resolveInteractionGuardDecision } from "../../../src/bot/middleware/int
 
 let deps: AppContainer;
 
-function reloadContext(): Context {
-  return { message: { text: "/reload" } } as unknown as Context;
+function reloadContext(): ChatContext {
+  return { message: { text: "/reload" } } as unknown as ChatContext;
 }
 
 describe("interaction guard: /reload", () => {

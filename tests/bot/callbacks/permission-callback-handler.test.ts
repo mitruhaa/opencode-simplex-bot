@@ -1,5 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
+import type { InlineKeyboard } from "../../../src/chat/keyboards.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context, InlineKeyboard } from "grammy";
 import type { PermissionRequest } from "../../../src/app/types/permission.js";
 import { showPermissionRequest } from "../../../src/bot/menus/permission-menu.js";
 import { handlePermissionCallback } from "../../../src/bot/callbacks/permission-callback-handler.js";
@@ -76,15 +77,15 @@ function createPermissionRequest(
   };
 }
 
-function createBotApi(messageId: number = 500): Context["api"] {
+function createBotApi(messageId: number = 500): ChatContext["api"] {
   return {
     sendMessage: vi.fn().mockResolvedValue({ message_id: messageId }),
     editMessageText: vi.fn().mockResolvedValue(true),
     deleteMessage: vi.fn().mockResolvedValue(true),
-  } as unknown as Context["api"];
+  } as unknown as ChatContext["api"];
 }
 
-function createPermissionCallbackContext(data: string, messageId: number): Context {
+function createPermissionCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     callbackQuery: {
@@ -92,7 +93,7 @@ function createPermissionCallbackContext(data: string, messageId: number): Conte
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
@@ -101,14 +102,14 @@ function createPermissionCallbackContext(data: string, messageId: number): Conte
       editMessageText: vi.fn().mockResolvedValue(true),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function getEditCalls(ctx: Context): unknown[][] {
+function getEditCalls(ctx: ChatContext): unknown[][] {
   return (ctx.api.editMessageText as unknown as ReturnType<typeof vi.fn>).mock.calls;
 }
 
-function getLastEdit(ctx: Context): { messageId: unknown; text: string; options: unknown } {
+function getLastEdit(ctx: ChatContext): { messageId: unknown; text: string; options: unknown } {
   const calls = getEditCalls(ctx);
   const [, messageId, text, options] = defined(calls[calls.length - 1]);
   return { messageId, text: String(text), options };
@@ -259,7 +260,7 @@ describe("bot permission menu/callbacks", () => {
     const botApi = {
       sendMessage: vi.fn().mockReturnValue(pendingSend),
       deleteMessage: vi.fn().mockResolvedValue(true),
-    } as unknown as Context["api"];
+    } as unknown as ChatContext["api"];
 
     const showTask = showPermissionRequest(
       botApi,
@@ -768,7 +769,7 @@ describe("bot permission menu/callbacks", () => {
     const botApi = {
       sendMessage: vi.fn().mockRejectedValue(new Error("send failed")),
       deleteMessage: vi.fn().mockResolvedValue(true),
-    } as unknown as Context["api"];
+    } as unknown as ChatContext["api"];
 
     await expect(
       showPermissionRequest(botApi, 777, createPermissionRequest("perm-fail"), createDeps()),

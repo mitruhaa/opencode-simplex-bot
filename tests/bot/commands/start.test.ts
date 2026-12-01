@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { startCommand } from "../../../src/bot/commands/start-command.js";
 import { t } from "../../../src/i18n/index.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
@@ -71,12 +71,12 @@ function createDeps() {
   });
 }
 
-function createStartContext(): Context {
+function createStartContext(): ChatContext {
   return {
     chat: { id: 100 },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: 1 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("bot/commands/start-command", () => {

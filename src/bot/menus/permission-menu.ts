@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { logger } from "../../utils/logger.js";
 import type {
@@ -97,7 +98,7 @@ export function syncPermissionInteractionState(
  * Show permission request message with inline buttons
  */
 export async function showPermissionRequest(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   request: PermissionRequest,
   deps: PermissionMenuDeps,
@@ -195,7 +196,7 @@ export async function showPermissionRequest(
  * the lower count. Then the slot follows what is still open.
  */
 export async function applyPermissionPromptChanges(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   changes: PermissionPromptChange[],
   deps: Pick<AppContainer, "interactionManager" | "permissionManager">,
@@ -229,7 +230,7 @@ export async function applyPermissionPromptChanges(
  * prompt cannot be edited, the warning comes as a message of its own.
  */
 export async function showPermissionDeliveryWarning(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   change: PermissionPromptChange,
   deps: Pick<AppContainer, "interactionManager" | "permissionManager">,

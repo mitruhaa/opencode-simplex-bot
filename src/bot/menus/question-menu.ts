@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { getCurrentProject } from "../../app/stores/settings-store.js";
@@ -62,7 +63,7 @@ function getProgress(deps: QuestionDataDeps): QuestionProgress {
   };
 }
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -111,7 +112,7 @@ export function syncQuestionInteractionState(
 }
 
 export async function updateQuestionMessage(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionDataDeps,
 ): Promise<void> {
   const { questionManager } = deps;
@@ -156,7 +157,7 @@ export async function updateQuestionMessage(
 }
 
 export async function showCurrentQuestion(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionMenuDeps,
 ): Promise<void> {
@@ -238,7 +239,7 @@ export async function showCurrentQuestion(
   }
 }
 
-export async function showNextQuestion(ctx: Context, deps: QuestionMenuDeps): Promise<void> {
+export async function showNextQuestion(ctx: ChatContext, deps: QuestionMenuDeps): Promise<void> {
   deps.questionManager.nextQuestion();
 
   if (!ctx.chat) {
@@ -253,7 +254,7 @@ export async function showNextQuestion(ctx: Context, deps: QuestionMenuDeps): Pr
  * the ending's line instead of live buttons, or goes when a newer poll replaced it.
  */
 async function endLandedPoll(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   messageId: number,
   question: Question,
@@ -290,7 +291,7 @@ async function endLandedPoll(
  * screen keeps its text, loses its buttons and says it was not answered.
  */
 export async function closeDroppedPoll(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   state: QuestionState,
 ): Promise<void> {
@@ -319,7 +320,7 @@ export async function closeDroppedPoll(
  * poll stays on screen, its buttons doing nothing, until OpenCode answers.
  */
 export async function submitPollAnswers(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionMenuDeps,
 ): Promise<void> {
@@ -387,7 +388,7 @@ export async function submitPollAnswers(
  * the answers did not get through. A poll something else already ended stays as it is.
  */
 async function finishPollAnswers(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionMenuDeps,
   requestID: string,
@@ -417,7 +418,7 @@ async function finishPollAnswers(
 
 /** OpenCode took the answers: the poll gives way to the summary of what was answered. */
 async function completePoll(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionStateDeps,
 ): Promise<void> {
@@ -457,7 +458,7 @@ async function completePoll(
  * is released.
  */
 export async function closeQuestionSettledOutside(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   outcome: QuestionSettledOutcome,
   deps: QuestionStateDeps,
@@ -483,7 +484,7 @@ export async function closeQuestionSettledOutside(
  * keeps its text, loses its buttons and says it was not answered.
  */
 export async function closeQuestionNotAnswered(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionStateDeps,
 ): Promise<void> {
@@ -500,7 +501,7 @@ export async function closeQuestionNotAnswered(
 }
 
 async function closeQuestionWithLine(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   line: string,
   reason: "question_settled_outside" | "question_not_answered",
@@ -528,7 +529,7 @@ async function closeQuestionWithLine(
  * message is replaced by the cancelled line, and the slot is released.
  */
 export async function closeQuestionCancelled(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionStateDeps,
 ): Promise<void> {
@@ -550,7 +551,7 @@ export async function closeQuestionCancelled(
  * buttons and says so.
  */
 export async function showQuestionDeliveryWarning(
-  bot: Context["api"],
+  bot: ChatContext["api"],
   chatId: number,
   deps: QuestionDataDeps,
 ): Promise<void> {

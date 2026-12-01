@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { InteractionManager } from "../../../src/app/managers/interaction-manager.js";
 import { GoalManager } from "../../../src/app/managers/goal-manager.js";
 import { KeyboardManager } from "../../../src/bot/keyboards/keyboard-manager.js";
@@ -85,7 +85,7 @@ function setup(read: () => Promise<unknown>, action: "start" | "resume" = "resum
       api: { sendMessage: vi.fn() },
       reply: vi.fn(),
       editMessageText: vi.fn().mockResolvedValue(undefined),
-    }) as unknown as Context;
+    }) as unknown as ChatContext;
   return { deps, command, context };
 }
 

@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { createMainKeyboard } from "../keyboards/main-reply-keyboard.js";
 import { getStoredAgent } from "../../app/services/agent-selection-service.js";
@@ -13,7 +13,7 @@ import { detachAttachedSession } from "../../app/services/attach-service.js";
 export type StartCommandDeps = AbortCommandDeps &
   Pick<AppContainer, "keyboardManager" | "sessionMetricsManager" | "resetAggregator" | "goalManager">;
 
-export async function startCommand(ctx: Context, deps: StartCommandDeps): Promise<void> {
+export async function startCommand(ctx: ChatContext, deps: StartCommandDeps): Promise<void> {
   if (ctx.chat) {
     deps.keyboardManager.initialize(ctx.api, ctx.chat.id);
   }

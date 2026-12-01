@@ -1,4 +1,4 @@
-import { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
 import type { Event } from "@opencode-ai/sdk/v2";
 import { config } from "../../config.js";
 import { opencodeServerVersion } from "../../opencode/client.js";
@@ -9,8 +9,6 @@ import { getDeleteCompactProgressOnFinish } from "../../app/stores/settings-stor
 import { restorePendingInteractionsAfterReconnect } from "../../app/services/attach-service.js";
 import { reconcileInboxPrompts } from "../../app/services/prompt-inbox-service.js";
 import { logger } from "../../utils/logger.js";
-import { clearPromptResponseMode } from "../handlers/prompt.js";
-import { setPromptResponseModeClearerForReconciliation } from "../../app/services/busy-reconciliation-service.js";
 import { createEventRouter } from "../../app/services/event-router.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
@@ -40,7 +38,7 @@ import { updateOpenCodeConnectionNotice } from "./opencode-connection-notice.js"
 
 export interface BotEventSubscriptionService {
   ensureEventSubscription(directory: string): Promise<void>;
-  setTelegramContext(bot: Bot<Context> | null, chatId: number | null): void;
+  setTelegramContext(bot: ChatBot | null, chatId: number | null): void;
   clearRuntimeState(reason: string): void;
   stopBackgroundOperations(reason: string, sessionId?: string): void;
   countBackgroundOperations(sessionId: string): number;
@@ -98,7 +96,7 @@ export function createEventSubscriptionService(
  * session goes to the single chat, and the followed session is the foreground.
  */
 class EventSubscriptionService implements BotEventSubscriptionService {
-  private botInstance: Bot<Context> | null = null;
+  private botInstance: ChatBot | null = null;
   private chatIdInstance: number | null = null;
   private readonly policy: SessionTargetPolicy = {
     getDestination: () => this.getChatDestination(),
@@ -123,10 +121,9 @@ class EventSubscriptionService implements BotEventSubscriptionService {
     if (deps.manualCompaction) {
       registerManualCompactionPresentation(deps.manualCompaction, deps.interactionManager, this.policy, this.runtime.delivery);
     }
-    setPromptResponseModeClearerForReconciliation(clearPromptResponseMode);
   }
 
-  setTelegramContext(bot: Bot<Context> | null, chatId: number | null): void {
+  setTelegramContext(bot: ChatBot | null, chatId: number | null): void {
     this.botInstance = bot;
     this.chatIdInstance = chatId;
   }

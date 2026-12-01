@@ -1,4 +1,6 @@
-import { InlineKeyboard, type Api, type Context } from "grammy";
+import type { ChatApi } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { formatDashboardGoalLine } from "../../app/formatters/goal-text.js";
 import type { DashboardCardManager } from "../../app/managers/dashboard-card-manager.js";
@@ -17,7 +19,7 @@ type DashboardDeps = Pick<
   "dashboardCardManager" | "goalManager" | "interactionManager" | "keyboardManager" | "sessionMetricsManager"
 >;
 
-async function deleteCard(api: Api, { chatId, messageId }: { chatId: number; messageId: number }) {
+async function deleteCard(api: ChatApi, { chatId, messageId }: { chatId: number; messageId: number }) {
   try {
     await api.deleteMessage(chatId, messageId);
   } catch (error) {
@@ -25,7 +27,7 @@ async function deleteCard(api: Api, { chatId, messageId }: { chatId: number; mes
   }
 }
 
-export function retireDashboardCard(api: Api, manager: DashboardCardManager): void {
+export function retireDashboardCard(api: ChatApi, manager: DashboardCardManager): void {
   const previous = manager.reset();
   if (previous) void deleteCard(api, previous);
 }
@@ -37,7 +39,7 @@ function getOpenRefusal(interactionManager: DashboardDeps["interactionManager"])
     : null;
 }
 
-export async function handleDashboardOpen(ctx: Context, deps: DashboardDeps): Promise<void> {
+export async function handleDashboardOpen(ctx: ChatContext, deps: DashboardDeps): Promise<void> {
   const chatId = ctx.chat?.id;
   if (chatId === undefined) return;
   const { dashboardCardManager, interactionManager, keyboardManager, sessionMetricsManager } = deps;
@@ -104,7 +106,7 @@ export async function handleDashboardOpen(ctx: Context, deps: DashboardDeps): Pr
   }
 }
 
-export async function handleDashboardClose(ctx: Context, manager: DashboardCardManager): Promise<boolean> {
+export async function handleDashboardClose(ctx: ChatContext, manager: DashboardCardManager): Promise<boolean> {
   if (ctx.callbackQuery?.data !== DASHBOARD_CLOSE_CALLBACK) return false;
   const message = ctx.callbackQuery.message;
   if (!message || !manager.close(message.chat.id, message.message_id)) {

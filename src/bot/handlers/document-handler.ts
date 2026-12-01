@@ -1,13 +1,13 @@
+import type { ChatContext } from "../../chat/context.js";
 import path from "node:path";
-import type { Context } from "grammy";
 import { config } from "../../config.js";
 import { processUserPrompt, type ProcessPromptDeps } from "./prompt.js";
 import {
-  downloadTelegramFile,
+  downloadChatFile,
   toDataUri,
   isTextMimeType,
   isFileSizeAllowed,
-  MAX_FILE_SIZE_BYTES,
+  getMaxFileSizeBytes,
 } from "../../app/services/file-download-service.js";
 import {
   buildLocalFileSection,
@@ -30,7 +30,7 @@ import {
 
 export interface DocumentHandlerDeps extends ProcessPromptDeps {
   downloadFile?: (
-    api: Context["api"],
+    api: ChatContext["api"],
     fileId: string,
   ) => Promise<{ buffer: Buffer; filePath: string }>;
   saveFile?: (buffer: Buffer, filename: string) => Promise<StoredFile>;
@@ -40,7 +40,7 @@ export interface DocumentHandlerDeps extends ProcessPromptDeps {
   ) => Promise<Model["capabilities"] | null>;
   getStoredModel?: () => { providerID: string; modelID: string };
   processPrompt?: (
-    ctx: Context,
+    ctx: ChatContext,
     input: IncomingPrompt,
     deps: ProcessPromptDeps,
   ) => Promise<boolean>;
@@ -72,10 +72,10 @@ function resolveImageMimeType(mimeType: string, filename: string): string | null
 }
 
 export async function handleDocumentMessage(
-  ctx: Context,
+  ctx: ChatContext,
   deps: DocumentHandlerDeps,
 ): Promise<void> {
-  const downloadFile = deps.downloadFile ?? downloadTelegramFile;
+  const downloadFile = deps.downloadFile ?? downloadChatFile;
   const saveFile = deps.saveFile ?? saveTelegramFile;
   const getCapabilities = deps.getModelCapabilities ?? getModelCapabilities;
   const getStored = deps.getStoredModel ?? getStoredModel;
@@ -119,8 +119,8 @@ export async function handleDocumentMessage(
    * agent. The file is downloaded as-is: no parsing or conversion happens here.
    */
   const saveAndSubmit = async (downloaded?: { buffer: Buffer }): Promise<void> => {
-    if (doc.file_size && doc.file_size > MAX_FILE_SIZE_BYTES) {
-      const maxSizeMb = String(MAX_FILE_SIZE_BYTES / (1024 * 1024));
+    if (doc.file_size && doc.file_size > getMaxFileSizeBytes()) {
+      const maxSizeMb = String(getMaxFileSizeBytes() / (1024 * 1024));
       logger.warn(
         `[Document] File exceeds the Telegram Bot API download limit: ${filename} (${doc.file_size} bytes)`,
       );

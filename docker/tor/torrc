@@ -1,0 +1,19 @@
+# SOCKS proxy for the bot. Compose publishes it on the host's loopback only.
+SocksPort 0.0.0.0:9050
+SocksPolicy accept 127.0.0.0/8
+SocksPolicy accept 10.0.0.0/8
+SocksPolicy accept 172.16.0.0/12
+SocksPolicy accept 192.168.0.0/16
+SocksPolicy reject *
+
+DataDirectory /var/lib/tor
+Log notice stdout
+
+# Onion services of the bot's own relays. Tor needs IP targets, so the relays have fixed
+# addresses on the compose network "relays" (see docker-compose.yml).
+# Standard (three-hop) services: these relays are onion-only, so their location stays hidden.
+HiddenServiceDir /var/lib/tor/hs/smp
+HiddenServicePort 5223 172.30.53.10:5223
+
+HiddenServiceDir /var/lib/tor/hs/xftp
+HiddenServicePort 443 172.30.53.11:443

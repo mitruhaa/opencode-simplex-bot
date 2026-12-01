@@ -1,4 +1,4 @@
-import type { Api, RawApi } from "grammy";
+import type { ChatApi } from "../../chat/api.js";
 import { config } from "../../config.js";
 import type { QueuedScheduledTaskDelivery } from "../../app/types/scheduled-task.js";
 import type { ScheduledTaskDeliverySender } from "../../app/services/scheduled-task-runtime-service.js";
@@ -20,7 +20,7 @@ import {
   deliverAssistantDocuments,
 } from "./assistant-document-delivery.js";
 
-type SendMessageApi = Pick<Api<RawApi>, "sendMessage" | "sendRichMessage" | "sendDocument">;
+type SendMessageApi = Pick<ChatApi, "sendMessage" | "sendRichMessage" | "sendDocument">;
 
 const TELEGRAM_MESSAGE_LIMIT = 4096;
 

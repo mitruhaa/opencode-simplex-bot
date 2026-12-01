@@ -1,25 +1,28 @@
 import type { RuntimeMode } from "../runtime/mode.js";
 
-export type CliCommand = "start" | "status" | "stop" | "config";
+export type CliCommand = "start" | "status" | "stop" | "config" | "pair";
 
 const CLI_MESSAGES = {
   unknownCommand: (value: string) => `Unknown command: ${value}`,
   modeRequiresValue: "Option --mode requires a value: sources|installed",
   invalidMode: (value: string) => `Invalid mode value: ${value}. Expected sources|installed`,
   unknownOption: (value: string) => `Unknown option: ${value}`,
-  modeOnlyStart: "Option --mode is supported only for the start command",
+  modeOnlyStart: "Option --mode is supported only for the start and pair commands",
   daemonOnlyStart: "Option --daemon is supported only for the start command",
+  resetOnlyPair: "Option --reset is supported only for the pair command",
 } as const;
 
 export interface ParsedCliArgs {
   command: CliCommand;
   mode?: RuntimeMode | undefined;
   daemon: boolean;
+  /** pair --reset: forget the paired owner. */
+  reset?: boolean;
   showHelp: boolean;
   error?: string | undefined;
 }
 
-const SUPPORTED_COMMANDS: readonly CliCommand[] = ["start", "status", "stop", "config"];
+const SUPPORTED_COMMANDS: readonly CliCommand[] = ["start", "status", "stop", "config", "pair"];
 
 function isCliCommand(value: string): value is CliCommand {
   return SUPPORTED_COMMANDS.includes(value as CliCommand);
@@ -42,6 +45,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
   let command: CliCommand = "start";
   let mode: RuntimeMode | undefined;
   let daemon = false;
+  let reset = false;
   let showHelp = false;
   let currentIndex = 0;
 
@@ -74,6 +78,12 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
 
     if (token === "--daemon") {
       daemon = true;
+      currentIndex += 1;
+      continue;
+    }
+
+    if (token === "--reset") {
+      reset = true;
       currentIndex += 1;
       continue;
     }
@@ -133,7 +143,17 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     };
   }
 
-  if (command !== "start" && mode) {
+  if (command !== "pair" && reset) {
+    return {
+      command,
+      daemon,
+      mode,
+      showHelp: true,
+      error: CLI_MESSAGES.resetOnlyPair,
+    };
+  }
+
+  if (command !== "start" && command !== "pair" && mode) {
     return {
       command,
       daemon,
@@ -157,6 +177,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     command,
     daemon,
     mode,
+    ...(reset ? { reset } : {}),
     showHelp,
   };
 }

@@ -1,7 +1,7 @@
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
- * Indonesian localization for OpenCode Telegram Bot.
+ * Indonesian localization for OpenCode SimpleX Bot.
  *
  * Keep upstream emoji and technical terms where they help recognition.
  * Prefer natural Indonesian wording over literal translation.
@@ -10,7 +10,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const id: I18nDictionary = {
   "assistant.image.unavailable": "Gambar tidak tersedia: {name}",
   "assistant.image.unsupported": "Format gambar tidak didukung: {name}",
-  "assistant.image.too_large": "Gambar melebihi batas foto Telegram: {name}",
+  "assistant.image.too_large": "Gambar terlalu besar untuk dikirim: {name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 Masukkan nama proyek:",
   "projects.search.results": "Hasil pencarian untuk \"{query}\":",
@@ -57,8 +57,7 @@ export const id: I18nDictionary = {
   "error.generic": "🔴 Terjadi kesalahan.",
 
   "interaction.blocked.expired": "⚠️ Interaksi ini sudah kedaluwarsa. Coba mulai lagi.",
-  "interaction.blocked.expected_callback":
-    "⚠️ Untuk langkah ini, gunakan tombol inline atau ketuk Batal.",
+  "interaction.blocked.expected_callback": "⚠️ Untuk langkah ini, ketuk salah satu opsi di atas, atau Batal.",
   "interaction.blocked.expected_text": "⚠️ Untuk langkah ini, kirim pesan teks.",
   "interaction.blocked.expected_command": "⚠️ Untuk langkah ini, kirim perintah.",
   "interaction.blocked.command_not_allowed":
@@ -66,7 +65,7 @@ export const id: I18nDictionary = {
   "interaction.blocked.finish_current":
     "⚠️ Selesaikan dulu interaksi saat ini (jawab atau batal), lalu buka menu lain.",
 
-  "inline.blocked.expected_choice": "⚠️ Pilih opsi menggunakan tombol inline atau ketuk Batal.",
+  "inline.blocked.expected_choice": "⚠️ Ketuk salah satu opsi di atas, atau Batal.",
   "inline.blocked.command_not_allowed": "⚠️ Perintah ini tidak tersedia selama menu inline aktif.",
 
   "question.blocked.expected_answer":
@@ -83,9 +82,8 @@ export const id: I18nDictionary = {
   "common.unknown_error": "kesalahan tidak diketahui",
 
   "start.welcome":
-    "👋 Selamat datang di OpenCode Telegram Bot!\n\nGunakan perintah:\n/projects — pilih proyek\n/sessions — daftar sesi\n/new — sesi baru\n/commands — perintah khusus\n/skills — katalog skill\n/task — tugas terjadwal\n/tasklist — daftar tugas terjadwal\n/status — status\n/help — bantuan\n\nGunakan tombol di bawah untuk memilih agent, model, dan varian.",
-  "help.keyboard_hint":
-    "💡 Gunakan tombol keyboard di bawah untuk agent, model, varian, dan aksi konteks.",
+    "👋 Selamat datang di OpenCode SimpleX Bot!\n\nGunakan perintah:\n/projects — pilih proyek\n/sessions — daftar sesi\n/new — sesi baru\n/commands — perintah khusus\n/skills — katalog skill\n/task — tugas terjadwal\n/tasklist — daftar tugas terjadwal\n/status — status\n/help — bantuan\n\nBuka menu bot (tombol /) untuk memilih agen, model, dan varian.",
+  "help.keyboard_hint": "💡 Buka menu bot (tombol /) untuk agen, model, varian, dan konteks.",
   "help.text":
     "📖 **Bantuan**\n\n/status - Periksa status server\n/sessions - Daftar sesi\n/new - Buat sesi baru\n/help - Bantuan",
 
@@ -120,8 +118,7 @@ export const id: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode mengembalikan kesalahan: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ Balasan terakhir dari asisten tidak berhasil dikirim. Kirim ulang pesanmu jika masih membutuhkannya.",
-  "bot.stale_messages_skipped":
-    "⚠️ Beberapa pesan terlewat saat Telegram tidak bisa dijangkau. Kirim ulang pesan-pesan itu.",
+  "bot.stale_messages_skipped": "⚠️ Beberapa pesan tiba saat bot offline dan dilewati. Silakan kirim lagi.",
   "bot.session_retry":
     "🔁 {message}\n\nProvider terus mengembalikan kesalahan yang sama meski diulang berkali-kali. Gunakan /abort untuk menghentikan.",
   "bot.external_user_input": "Input pengguna eksternal",
@@ -163,10 +160,6 @@ export const id: I18nDictionary = {
   "status.line.uptime_sec": "Waktu aktif: {seconds} detik",
   "status.line.mode": "Agent: {mode}",
   "status.line.model": "Model: {model}",
-  "status.line.tts": "Balasan audio: {tts}",
-  "status.tts.off": "Nonaktif",
-  "status.tts.all": "Semua",
-  "status.tts.auto": "Otomatis",
   "status.agent_not_set": "belum diatur",
   "status.project_selected": "Proyek: {project}",
   "status.worktree_selected": "Worktree: {worktree}",
@@ -178,12 +171,6 @@ export const id: I18nDictionary = {
   "status.header_unavailable": "🔴 Server OpenCode tidak tersedia",
   "status.unavailable_hint": "Gunakan /opencode_start untuk memulai server.",
 
-  "tts.off": "🔇 Balasan audio nonaktif.",
-  "tts.all": "🔊 Balasan audio aktif untuk semua pesan.",
-  "tts.auto": "🎤 Balasan audio aktif hanya untuk pesan suara/audio.",
-  "tts.not_configured":
-    "⚠️ Balasan audio tidak tersedia. Atur `TTS_API_URL` dan `TTS_API_KEY` terlebih dahulu.",
-  "tts.failed": "⚠️ Gagal membuat balasan audio.",
 
   "settings.menu.title": "⚙️ Pengaturan bot\nKetuk pengaturan untuk mengubah nilainya:",
   "settings.output_mode": "Mode keluaran",
@@ -194,13 +181,11 @@ export const id: I18nDictionary = {
   "settings.thinking_content.label": "Tampilkan proses berpikir",
   "settings.response_streaming.label": "Streaming balasan",
   "settings.response_streaming.edit": "edit",
-  "settings.response_streaming.draft": "draf (eksperimental)",
   "settings.response_streaming.off": "nonaktif",
   "settings.diff_files.label": "File diff",
   "settings.assistant_footer.label": "Tampilkan footer asisten",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "Notifikasi dari sesi lain",
-  "settings.tts.label": "Balasan audio",
   "settings.prompt_queue.label": "Antrean pesan",
   "settings.value.on": "Aktif",
   "settings.value.off": "Nonaktif",
@@ -424,8 +409,8 @@ export const id: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · dijawab di aplikasi lain",
+  "permission.outcome.settled_outside": "☑️ Dijawab di aplikasi lain",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ Jawaban tidak sampai ke OpenCode — ketuk lagi",
   "permission.name.bash": "Bash",
@@ -446,8 +431,8 @@ export const id: I18nDictionary = {
   "question.select_one_required_callback": "Pilih minimal satu opsi",
   "question.enter_custom_callback": "Kirim jawaban khusus sebagai pesan",
   "question.cancelled": "❌ Pertanyaan dibatalkan",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ Dijawab di aplikasi lain",
+  "question.settled_outside.cancelled": "❌ Dibatalkan di aplikasi lain",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "Jawaban sudah diterima, tunggu sebentar...",
   "question.completed_no_answers": "✅ Pertanyaan selesai (tanpa jawaban)",
@@ -526,18 +511,11 @@ export const id: I18nDictionary = {
   "tool.file_header.edit":
     "Edit File/Path: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "Masukkan token bot Telegram (dapatkan dari @BotFather).\n> ",
   "runtime.wizard.ask_language":
     "Pilih bahasa antarmuka.\nMasukkan nomor bahasa dari daftar atau kode locale.\nTekan Enter untuk mempertahankan bahasa default: {defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid":
     "Masukkan nomor bahasa dari daftar atau kode locale yang didukung.\n",
   "runtime.wizard.language_selected": "Bahasa: {language}\n",
-  "runtime.wizard.token_required": "Token wajib diisi. Coba lagi.\n",
-  "runtime.wizard.token_invalid":
-    "Format token sepertinya tidak valid (seharusnya <id>:<secret>). Coba lagi.\n",
-  "runtime.wizard.ask_user_id":
-    "Masukkan ID Pengguna Telegram (bisa diperoleh dari @userinfobot).\n> ",
-  "runtime.wizard.user_id_invalid": "Masukkan bilangan bulat positif (> 0).\n",
   "runtime.wizard.ask_api_url":
     "Masukkan URL API OpenCode (opsional).\nTekan Enter untuk menggunakan default: {defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -555,11 +533,11 @@ export const id: I18nDictionary = {
     "Masukkan kata sandi server OpenCode.\nTekan Enter untuk mempertahankan kata sandi yang tersimpan.\n> ",
   "runtime.wizard.api_url_invalid":
     "Masukkan URL yang valid (http/https) atau tekan Enter untuk default.\n",
-  "runtime.wizard.start": "Menyiapkan OpenCode Telegram Bot.\n",
+  "runtime.wizard.start": "Penyiapan OpenCode SimpleX Bot.\n",
   "runtime.wizard.saved": "Konfigurasi disimpan:\n- {envPath}\n",
   "runtime.wizard.not_configured_starting": "Aplikasi belum dikonfigurasi. Membuka wizard...\n",
   "runtime.wizard.tty_required":
-    "Wizard interaktif memerlukan terminal TTY. Jalankan `opencode-telegram config` di shell interaktif.",
+    "Wizard interaktif memerlukan terminal TTY. Jalankan `opencode-simplex config` di shell interaktif.",
   "runtime.container.command_unavailable": "⚠️ Perintah ini tidak tersedia di image Docker.",
 
   "rename.no_session": "⚠️ Tidak ada sesi aktif. Buat atau pilih sesi terlebih dahulu.",
@@ -720,12 +698,6 @@ export const id: I18nDictionary = {
   "legacy.models.env_hint": "💡 Untuk menggunakan model di .env:\n",
   "legacy.models.error": "🔴 Gagal memuat daftar model.",
 
-  "stt.recognizing": "🎤 Mengenali audio...",
-  "stt.recognized": "🎤 Terdeteksi:",
-  "stt.not_configured":
-    "🎤 Pengenalan suara belum dikonfigurasi.\n\nAtur STT_API_URL dan STT_API_KEY di .env untuk mengaktifkannya.",
-  "stt.error": "🔴 Gagal mengenali audio: {error}",
-  "stt.empty_result": "🎤 Tidak ada suara yang terdeteksi di pesan audio.",
 
   "cmd.description.open": "Tambah proyek dengan menelusuri direktori",
   "worktree.branch_detached": "detached HEAD",
@@ -823,5 +795,20 @@ export const id: I18nDictionary = {
   "goal.reason.no_paused": "Tidak ada tujuan yang dijeda untuk dilanjutkan.",
   "goal.reason.none_set": "Belum ada tujuan yang ditetapkan.",
   "goal.reason.objective_limit": "Teks tujuan dibatasi hingga {limit} karakter (diterima {count}).",
-
+  "simplex.menu.commands": "Perintah",
+  "simplex.pairing.welcome": "🔐 Tersambung dengan {name}. Hanya obrolan ini yang dapat mengendalikan bot.\n\nAgar pesan progres lebih rapi, izinkan \"Hapus untuk semua\" untuk kontak ini. Anda dapat memverifikasi koneksi dengan kode keamanan di info kontak.",
+  "simplex.pairing.terminal_scan": "Pindai kode QR ini dengan SimpleX Chat, atau tempel tautan sekali pakai ke aplikasi, untuk menyambungkannya dengan bot:",
+  "simplex.pairing.terminal_file": "Tautan juga disimpan di {path}. Tampilkan lagi dengan `opencode-simplex pair`.",
+  "simplex.pairing.terminal_headless": "Menunggu penyambungan. Tampilkan tautan sekali pakai dengan `opencode-simplex pair`, atau baca {path}.",
+  "simplex.pairing.terminal_paired": "Tersambung dengan {name}.",
+  "simplex.pair.none": "Tidak ada tautan penyambungan yang menunggu: bot sudah tersambung atau belum dijalankan.",
+  "simplex.pair.reset_done": "Penyambungan direset. Mulai ulang bot untuk mendapatkan tautan sekali pakai yang baru.",
+  "runtime.wizard.ask_onion_mode": "Aktifkan mode onion? Semua lalu lintas SimpleX lewat Tor dan bot memakai relay onion milik Anda; ponsel Anda juga perlu Tor.\ny - ya, n - tidak\nTekan Enter untuk bawaan: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "Masukkan y atau n, atau tekan Enter untuk bawaan.\n",
+  "runtime.wizard.ask_tor_proxy": "Proksi SOCKS Tor (host:port). Jika tidak menjawab, bot menjalankan `tor` dari PATH.\nTekan Enter untuk bawaan: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "Masukkan host:port, atau tekan Enter untuk bawaan.\n",
+  "runtime.wizard.ask_smp_servers": "Alamat relay SMP onion Anda, dipisahkan koma (smp://fingerprint:password@<address>.onion).\nTekan Enter untuk mempertahankan: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "Alamat relay XFTP onion Anda, dipisahkan koma (xftp://fingerprint:password@<address>.onion).\nTekan Enter untuk mempertahankan: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "Masukkan setidaknya satu relay; setiap alamat harus khusus onion dan memakai protokol yang benar.\n",
+  "runtime.wizard.pairing_hint": "Berikutnya: jalankan bot dan pindai kode QR penyambungannya dengan SimpleX Chat.\n",
 };

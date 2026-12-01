@@ -12,28 +12,30 @@ const EXIT_RUNTIME_ERROR = 1;
 const EXIT_INVALID_ARGS = 2;
 
 const CLI_USAGE = `Usage:
-  opencode-telegram [start] [--daemon] [--mode installed]
-  opencode-telegram status
-  opencode-telegram stop
-  opencode-telegram config
+  opencode-simplex [start] [--daemon] [--mode installed]
+  opencode-simplex status
+  opencode-simplex stop
+  opencode-simplex config
+  opencode-simplex pair [--reset] [--mode installed]
 
 Notes:
   - No command defaults to start
   - start runs in foreground by default
-  - --daemon is supported for the installed runtime only`;
+  - --daemon is supported for the installed runtime only
+  - pair shows the one-time pairing link again; --reset forgets the paired owner`;
 
 const CLI_MESSAGES = {
   daemonRequiresInstalled:
-    "Daemon mode is supported only for the installed runtime. Use `opencode-telegram start` for foreground source runs.",
+    "Daemon mode is supported only for the installed runtime. Use `opencode-simplex start` for foreground source runs.",
   unknownServiceError: "Unknown service error.",
   cleanupStale: "Removed stale daemon state file.",
   cleanupInvalid: "Removed invalid daemon state file.",
-  startSuccess: "OpenCode Telegram Bot daemon started.",
-  startAlreadyRunning: "OpenCode Telegram Bot daemon is already running.",
+  startSuccess: "OpenCode SimpleX Bot daemon started.",
+  startAlreadyRunning: "OpenCode SimpleX Bot daemon is already running.",
   statusRunning: "Service status: running",
   statusStopped: "Service status: stopped",
-  stopSuccess: "OpenCode Telegram Bot daemon stopped.",
-  stopAlreadyStopped: "OpenCode Telegram Bot daemon is not running.",
+  stopSuccess: "OpenCode SimpleX Bot daemon stopped.",
+  stopAlreadyStopped: "OpenCode SimpleX Bot daemon is not running.",
   linePid: (pid: number) => `PID: ${pid}`,
   lineStartedAt: (startedAt: string) => `Started at: ${startedAt}`,
   lineUptimeSec: (seconds: number) => `Uptime: ${seconds} sec`,
@@ -218,6 +220,31 @@ async function runStopCommand(): Promise<number> {
   return EXIT_SUCCESS;
 }
 
+async function runPairCommand(mode: RuntimeMode | undefined, reset: boolean): Promise<number> {
+  const modeResult = resolveRuntimeMode({ defaultMode: "installed", explicitMode: mode });
+  if (modeResult.error) {
+    throw new Error(modeResult.error);
+  }
+  setRuntimeMode(modeResult.mode);
+
+  const path = await import("node:path");
+  const { t } = await import("./i18n/index.js");
+  const pairing = await import("./simplex/pairing-output.js");
+  const { SimplexStateStore } = await import("./simplex/state-store.js");
+  const simplexDir = getRuntimePaths().simplexDirPath;
+
+  if (reset) {
+    await pairing.resetPairing(new SimplexStateStore(path.join(simplexDir, "state.json")));
+    writeStdout(t("simplex.pair.reset_done"));
+    return EXIT_SUCCESS;
+  }
+
+  if (!(await pairing.showWaitingInvitation(simplexDir))) {
+    writeStdout(t("simplex.pair.none"));
+  }
+  return EXIT_SUCCESS;
+}
+
 async function runCli(argv: string[]): Promise<number> {
   const unsupportedNodeVersion = getUnsupportedNodeVersionMessage();
 
@@ -247,6 +274,10 @@ async function runCli(argv: string[]): Promise<number> {
 
   if (parsedArgs.command === "status") {
     return runStatusCommand();
+  }
+
+  if (parsedArgs.command === "pair") {
+    return runPairCommand(parsedArgs.mode, parsedArgs.reset === true);
   }
 
   return runStopCommand();

@@ -1,7 +1,7 @@
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
- * Korean localization for OpenCode Telegram Bot.
+ * Korean localization for OpenCode SimpleX Bot.
  *
  * Keep upstream emoji and technical terms where they help recognition.
  * Prefer natural Korean wording over literal translation.
@@ -10,7 +10,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const ko: I18nDictionary = {
   "assistant.image.unavailable": "이미지를 사용할 수 없습니다: {name}",
   "assistant.image.unsupported": "지원되지 않는 이미지 형식: {name}",
-  "assistant.image.too_large": "이미지가 Telegram 사진 제한을 초과합니다: {name}",
+  "assistant.image.too_large": "이미지가 너무 커서 보낼 수 없습니다: {name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 프로젝트 이름을 입력하세요:",
   "projects.search.results": "\"{query}\" 검색 결과:",
@@ -57,8 +57,7 @@ export const ko: I18nDictionary = {
   "error.generic": "🔴 문제가 발생했습니다.",
 
   "interaction.blocked.expired": "⚠️ 이 상호작용은 만료되었습니다. 다시 시작해 주세요.",
-  "interaction.blocked.expected_callback":
-    "⚠️ 이 단계에서는 인라인 버튼을 사용하거나 취소를 눌러 주세요.",
+  "interaction.blocked.expected_callback": "⚠️ 이 단계에서는 위의 옵션 중 하나를 누르거나 취소를 누르세요.",
   "interaction.blocked.expected_text": "⚠️ 이 단계에서는 텍스트 메시지를 보내 주세요.",
   "interaction.blocked.expected_command": "⚠️ 이 단계에서는 명령어를 보내 주세요.",
   "interaction.blocked.command_not_allowed":
@@ -66,7 +65,7 @@ export const ko: I18nDictionary = {
   "interaction.blocked.finish_current":
     "⚠️ 먼저 현재 상호작용을 마친(답변 또는 취소) 뒤에 다른 메뉴를 열어 주세요.",
 
-  "inline.blocked.expected_choice": "⚠️ 인라인 버튼으로 옵션을 선택하거나 취소를 눌러 주세요.",
+  "inline.blocked.expected_choice": "⚠️ 위의 옵션 중 하나를 누르거나 취소를 누르세요.",
   "inline.blocked.command_not_allowed":
     "⚠️ 인라인 메뉴가 활성화된 동안에는 이 명령어를 사용할 수 없습니다.",
 
@@ -84,9 +83,8 @@ export const ko: I18nDictionary = {
   "common.unknown_error": "알 수 없는 오류",
 
   "start.welcome":
-    "👋 OpenCode Telegram Bot에 오신 것을 환영합니다!\n\n사용 가능한 명령어:\n/projects — 프로젝트 선택\n/sessions — 세션 목록\n/new — 새 세션\n/commands — 사용자 지정 명령어\n/skills — 스킬 카탈로그\n/task — 예약 작업\n/tasklist — 예약 작업 목록\n/status — 상태\n/help — 도움말\n\n아래 버튼으로 에이전트, 모델, 변형을 선택하세요.",
-  "help.keyboard_hint":
-    "💡 아래 키보드 버튼으로 에이전트, 모델, 변형 및 컨텍스트 작업을 사용할 수 있습니다.",
+    "👋 OpenCode SimpleX Bot에 오신 것을 환영합니다!\n\n사용 가능한 명령어:\n/projects — 프로젝트 선택\n/sessions — 세션 목록\n/new — 새 세션\n/commands — 사용자 지정 명령어\n/skills — 스킬 카탈로그\n/task — 예약 작업\n/tasklist — 예약 작업 목록\n/status — 상태\n/help — 도움말\n\n봇 메뉴(/ 버튼)를 열어 에이전트, 모델, 변형을 선택하세요.",
+  "help.keyboard_hint": "💡 에이전트, 모델, 변형, 컨텍스트 작업은 봇 메뉴(/ 버튼)를 여세요.",
   "help.text":
     "📖 **도움말**\n\n/status - 서버 상태 확인\n/sessions - 세션 목록\n/new - 새 세션 만들기\n/help - 도움말",
 
@@ -122,8 +120,7 @@ export const ko: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode 오류가 발생했습니다: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 마지막 어시스턴트 답변을 전달하지 못했습니다. 답변이 여전히 필요하면 메시지를 다시 보내주세요.",
-  "bot.stale_messages_skipped":
-    "⚠️ Telegram에 연결할 수 없는 동안 일부 메시지를 건너뛰었습니다. 다시 보내주세요.",
+  "bot.stale_messages_skipped": "⚠️ 봇이 오프라인일 때 도착한 메시지는 건너뛰었습니다. 다시 보내 주세요.",
   "bot.session_retry":
     "🔁 {message}\n\n재시도할 때마다 동일한 오류가 반복됩니다. /abort로 중단하세요.",
   "bot.external_user_input": "외부 사용자 입력",
@@ -163,10 +160,6 @@ export const ko: I18nDictionary = {
   "status.line.uptime_sec": "가동 시간: {seconds}초",
   "status.line.mode": "에이전트: {mode}",
   "status.line.model": "모델: {model}",
-  "status.line.tts": "음성 답변: {tts}",
-  "status.tts.off": "꺼짐",
-  "status.tts.all": "전체",
-  "status.tts.auto": "자동",
   "status.agent_not_set": "설정 안 됨",
   "status.project_selected": "프로젝트: {project}",
   "status.worktree_selected": "워크트리: {worktree}",
@@ -178,12 +171,6 @@ export const ko: I18nDictionary = {
   "status.header_unavailable": "🔴 OpenCode 서버에 연결할 수 없습니다",
   "status.unavailable_hint": "/opencode_start로 서버를 시작해 주세요.",
 
-  "tts.off": "🔇 음성 답변이 비활성화되었습니다.",
-  "tts.all": "🔊 모든 메시지에 음성 답변이 활성화되었습니다.",
-  "tts.auto": "🎤 음성/오디오 메시지에만 음성 답변이 활성화되었습니다.",
-  "tts.not_configured":
-    "⚠️ 음성 답변을 사용할 수 없습니다. 먼저 `TTS_API_URL`과 `TTS_API_KEY`를 설정해 주세요.",
-  "tts.failed": "⚠️ 음성 답변 생성에 실패했습니다.",
 
   "settings.menu.title": "⚙️ 봇 설정\n항목을 탭하여 값을 전환하세요:",
   "settings.output_mode": "출력 모드",
@@ -194,13 +181,11 @@ export const ko: I18nDictionary = {
   "settings.thinking_content.label": "생각 내용",
   "settings.response_streaming.label": "응답 스트리밍",
   "settings.response_streaming.edit": "편집",
-  "settings.response_streaming.draft": "초안 (실험적)",
   "settings.response_streaming.off": "끄기",
   "settings.diff_files.label": "Diff 파일",
   "settings.assistant_footer.label": "어시스턴트 푸터",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "다른 세션의 알림",
-  "settings.tts.label": "음성 답변",
   "settings.prompt_queue.label": "메시지 대기열",
   "settings.value.on": "켜기",
   "settings.value.off": "끄기",
@@ -433,8 +418,8 @@ export const ko: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · 다른 앱에서 응답함",
+  "permission.outcome.settled_outside": "☑️ 다른 앱에서 응답함",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ 응답이 OpenCode에 도달하지 않았습니다 — 다시 누르세요",
   "permission.name.bash": "Bash",
@@ -455,8 +440,8 @@ export const ko: I18nDictionary = {
   "question.select_one_required_callback": "옵션을 하나 이상 선택해 주세요",
   "question.enter_custom_callback": "직접 입력한 답변을 메시지로 보내 주세요",
   "question.cancelled": "❌ 설문이 취소되었습니다",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ 다른 앱에서 응답함",
+  "question.settled_outside.cancelled": "❌ 다른 앱에서 취소함",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "답변이 이미 접수되었습니다. 잠시만 기다려 주세요...",
   "question.completed_no_answers": "✅ 설문 완료 (답변 없음)",
@@ -533,18 +518,11 @@ export const ko: I18nDictionary = {
   "tool.file_header.edit":
     "파일 편집 경로: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "텔레그램 봇 토큰을 입력하세요 (@BotFather에서 발급).\n> ",
   "runtime.wizard.ask_language":
     "인터페이스 언어를 선택하세요.\n목록의 번호 또는 로케일 코드를 입력하세요.\nEnter를 누르면 기본 언어({defaultLocale})가 유지됩니다.\n{options}\n> ",
   "runtime.wizard.language_invalid":
     "목록의 언어 번호 또는 지원되는 로케일 코드를 입력하세요.\n",
   "runtime.wizard.language_selected": "선택한 언어: {language}\n",
-  "runtime.wizard.token_required": "토큰은 필수입니다. 다시 시도해 주세요.\n",
-  "runtime.wizard.token_invalid":
-    "토큰이 잘못된 것 같습니다 (<id>:<secret> 형식이어야 합니다). 다시 시도해 주세요.\n",
-  "runtime.wizard.ask_user_id":
-    "텔레그램 사용자 ID를 입력하세요 (@userinfobot에서 확인할 수 있습니다).\n> ",
-  "runtime.wizard.user_id_invalid": "양의 정수를 입력하세요 (> 0).\n",
   "runtime.wizard.ask_api_url":
     "OpenCode API URL을 입력하세요 (선택 사항).\nEnter를 누르면 기본값({defaultUrl})이 사용됩니다.\n> ",
   "runtime.wizard.ask_server_username":
@@ -562,12 +540,12 @@ export const ko: I18nDictionary = {
     "OpenCode 서버 비밀번호를 입력하세요.\n저장된 비밀번호를 유지하려면 Enter를 누르세요.\n> ",
   "runtime.wizard.api_url_invalid":
     "유효한 URL(http/https)을 입력하거나 Enter를 눌러 기본값을 사용하세요.\n",
-  "runtime.wizard.start": "OpenCode Telegram Bot 설정을 시작합니다.\n",
+  "runtime.wizard.start": "OpenCode SimpleX Bot 설정.\n",
   "runtime.wizard.saved": "설정이 저장되었습니다:\n- {envPath}\n",
   "runtime.wizard.not_configured_starting":
     "아직 구성되지 않았습니다. 설정 마법사를 시작합니다...\n",
   "runtime.wizard.tty_required":
-    "대화형 마법사에는 TTY 터미널이 필요합니다. 대화형 셸에서 `opencode-telegram config`를 실행해 주세요.",
+    "대화형 마법사에는 TTY 터미널이 필요합니다. 대화형 셸에서 `opencode-simplex config`를 실행해 주세요.",
   "runtime.container.command_unavailable":
     "⚠️ 이 명령은 Docker 이미지에서 사용할 수 없습니다.",
 
@@ -728,12 +706,6 @@ export const ko: I18nDictionary = {
   "legacy.models.env_hint": "💡 .env에서 이 모델을 사용하려면:\n",
   "legacy.models.error": "🔴 모델 목록을 불러오는 중 오류가 발생했습니다.",
 
-  "stt.recognizing": "🎤 오디오를 인식하는 중...",
-  "stt.recognized": "🎤 인식 결과:",
-  "stt.not_configured":
-    "🎤 음성 인식이 설정되지 않았습니다.\n\n사용하려면 .env에 STT_API_URL과 STT_API_KEY를 설정해 주세요.",
-  "stt.error": "🔴 오디오 인식에 실패했습니다: {error}",
-  "stt.empty_result": "🎤 오디오 메시지에서 음성을 감지하지 못했습니다.",
 
   "cmd.description.open": "디렉터리를 탐색하여 프로젝트 추가",
   "worktree.branch_detached": "detached HEAD",
@@ -830,5 +802,20 @@ export const ko: I18nDictionary = {
   "goal.reason.no_paused": "재개할 일시 중지된 목표가 없습니다.",
   "goal.reason.none_set": "설정된 목표가 없습니다.",
   "goal.reason.objective_limit": "목표 설명은 {limit}자까지 입력할 수 있습니다 (입력: {count}자).",
-
+  "simplex.menu.commands": "명령",
+  "simplex.pairing.welcome": "🔐 {name}님과 페어링했습니다. 이 채팅만 봇을 제어할 수 있습니다.\n\n진행 메시지를 깔끔하게 정리하려면 이 연락처에서 \"모두에게서 삭제\"를 허용하세요. 연락처 정보의 보안 코드로 연결을 확인할 수 있습니다.",
+  "simplex.pairing.terminal_scan": "SimpleX Chat으로 이 QR 코드를 스캔하거나 일회용 링크를 앱에 붙여 넣어 봇과 페어링하세요:",
+  "simplex.pairing.terminal_file": "링크는 {path}에도 저장됩니다. `opencode-simplex pair`로 다시 표시할 수 있습니다.",
+  "simplex.pairing.terminal_headless": "페어링을 기다리는 중입니다. `opencode-simplex pair`로 일회용 링크를 표시하거나 {path}를 읽으세요.",
+  "simplex.pairing.terminal_paired": "{name}님과 페어링했습니다.",
+  "simplex.pair.none": "대기 중인 페어링 링크가 없습니다. 봇이 이미 페어링되었거나 아직 시작되지 않았습니다.",
+  "simplex.pair.reset_done": "페어링을 초기화했습니다. 새 일회용 링크를 받으려면 봇을 다시 시작하세요.",
+  "runtime.wizard.ask_onion_mode": "onion 모드를 켤까요? 모든 SimpleX 트래픽이 Tor를 거치고 봇은 직접 운영하는 onion 릴레이를 사용합니다. 휴대폰에도 Tor가 필요합니다.\ny - 예, n - 아니요\nEnter를 누르면 기본값: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "y 또는 n을 입력하거나 Enter를 눌러 기본값을 사용하세요.\n",
+  "runtime.wizard.ask_tor_proxy": "Tor SOCKS 프록시(host:port). 응답이 없으면 봇이 PATH의 `tor`를 실행합니다.\nEnter를 누르면 기본값: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "host:port를 입력하거나 Enter를 눌러 기본값을 사용하세요.\n",
+  "runtime.wizard.ask_smp_servers": "직접 운영하는 onion SMP 릴레이 주소(쉼표로 구분, smp://fingerprint:password@<address>.onion).\nEnter를 누르면 유지: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "직접 운영하는 onion XFTP 릴레이 주소(쉼표로 구분, xftp://fingerprint:password@<address>.onion).\nEnter를 누르면 유지: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "릴레이를 하나 이상 입력하세요. 모든 주소는 onion 전용이어야 하며 올바른 프로토콜을 사용해야 합니다.\n",
+  "runtime.wizard.pairing_hint": "다음: 봇을 시작하고 페어링 QR 코드를 SimpleX Chat으로 스캔하세요.\n",
 };

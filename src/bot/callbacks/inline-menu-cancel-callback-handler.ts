@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import {
   clearActiveInlineMenu,
   ensureActiveInlineMenu,
@@ -12,7 +12,7 @@ import { logger } from "../../utils/logger.js";
 import { cancelMenu } from "./feedback.js";
 
 export async function handleInlineMenuCancel(
-  ctx: Context,
+  ctx: ChatContext,
   deps: InlineMenuDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

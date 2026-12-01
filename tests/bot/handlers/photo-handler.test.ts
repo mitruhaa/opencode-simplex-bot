@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 
 const flushPendingPromptMock = vi.hoisted(() => vi.fn());
 
@@ -16,7 +16,7 @@ import { initializePromptQueueDispatch } from "../../../src/bot/handlers/prompt-
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
 
-function createPhotoContext(caption = "Describe this"): { ctx: Context; replyMock: ReturnType<typeof vi.fn> } {
+function createPhotoContext(caption = "Describe this"): { ctx: ChatContext; replyMock: ReturnType<typeof vi.fn> } {
   const replyMock = vi.fn().mockResolvedValue({ message_id: 100 });
   const ctx = {
     chat: { id: 777 },
@@ -29,7 +29,7 @@ function createPhotoContext(caption = "Describe this"): { ctx: Context; replyMoc
     },
     reply: replyMock,
     api: {},
-  } as unknown as Context;
+  } as unknown as ChatContext;
 
   return { ctx, replyMock };
 }

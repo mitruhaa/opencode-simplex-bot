@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { promptAttachment } from "../../app/managers/prompt-attachment-manager.js";
 import { logger } from "../../utils/logger.js";
@@ -9,7 +9,7 @@ export const ATTACHMENT_CANCEL_CALLBACK = "attach:cancel";
 export type PromptAttachmentCancelDeps = Pick<AppContainer, "interactionManager">;
 
 export async function handlePromptAttachmentCancel(
-  ctx: Context,
+  ctx: ChatContext,
   deps: PromptAttachmentCancelDeps,
 ): Promise<boolean> {
   if (ctx.callbackQuery?.data !== ATTACHMENT_CANCEL_CALLBACK) {

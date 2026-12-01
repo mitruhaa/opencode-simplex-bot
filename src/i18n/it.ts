@@ -3,7 +3,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const it: I18nDictionary = {
   "assistant.image.unavailable": "Immagine non disponibile: {name}",
   "assistant.image.unsupported": "Formato immagine non supportato: {name}",
-  "assistant.image.too_large": "L’immagine supera i limiti foto di Telegram: {name}",
+  "assistant.image.too_large": "Immagine troppo grande da inviare: {name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 Inserisci il nome del progetto:",
   "projects.search.results": "Risultati di ricerca per \"{query}\":",
@@ -51,8 +51,7 @@ export const it: I18nDictionary = {
 
   "interaction.blocked.expired":
     "⚠️ Questa interazione è scaduta. Avviala di nuovo.",
-  "interaction.blocked.expected_callback":
-    "⚠️ Usa i pulsanti in linea per questo passaggio oppure premi Annulla.",
+  "interaction.blocked.expected_callback": "⚠️ Per questo passaggio, tocca una delle opzioni qui sopra oppure Annulla.",
   "interaction.blocked.expected_text": "⚠️ Invia un messaggio di testo per questo passaggio.",
   "interaction.blocked.expected_command": "⚠️ Invia un comando per questo passaggio.",
   "interaction.blocked.command_not_allowed":
@@ -60,8 +59,7 @@ export const it: I18nDictionary = {
   "interaction.blocked.finish_current":
     "⚠️ Termina prima l'interazione corrente (rispondi o annulla), poi apri un altro menu.",
 
-  "inline.blocked.expected_choice":
-    "⚠️ Scegli un'opzione usando i pulsanti in linea oppure premi Annulla.",
+  "inline.blocked.expected_choice": "⚠️ Tocca una delle opzioni qui sopra oppure Annulla.",
   "inline.blocked.command_not_allowed":
     "⚠️ Questo comando non è disponibile mentre il menu in linea è attivo.",
 
@@ -79,9 +77,8 @@ export const it: I18nDictionary = {
   "common.unknown_error": "errore sconosciuto",
 
   "start.welcome":
-    "👋 Benvenuto in OpenCode Telegram Bot!\n\nUsa i comandi:\n/projects — seleziona il progetto\n/sessions — elenco sessioni\n/new — nuova sessione\n/commands — comandi personalizzati\n/skills — catalogo delle skill\n/task — attività pianificata\n/tasklist — attività pianificate\n/status — stato\n/help — aiuto\n\nUsa i pulsanti in basso per selezionare agente, modello e variante.",
-  "help.keyboard_hint":
-    "💡 Usa i pulsanti della tastiera in basso per le azioni di agente, modello, variante e contesto.",
+    "👋 Benvenuto in OpenCode SimpleX Bot!\n\nUsa i comandi:\n/projects — seleziona il progetto\n/sessions — elenco sessioni\n/new — nuova sessione\n/commands — comandi personalizzati\n/skills — catalogo delle skill\n/task — attività pianificata\n/tasklist — attività pianificate\n/status — stato\n/help — aiuto\n\nApri il menu del bot (il pulsante /) per scegliere agente, modello e variante.",
+  "help.keyboard_hint": "💡 Apri il menu del bot (il pulsante /) per agente, modello, variante e contesto.",
   "help.text":
     "📖 **Aiuto**\n\n/status - Verifica lo stato del server\n/sessions - Elenco sessioni\n/new - Crea nuova sessione\n/help - Aiuto",
 
@@ -117,8 +114,7 @@ export const it: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode ha restituito un errore: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ Non è stato possibile consegnare l'ultima risposta dell'assistente. Invia di nuovo il messaggio se hai ancora bisogno della risposta.",
-  "bot.stale_messages_skipped":
-    "⚠️ Alcuni messaggi sono stati saltati mentre Telegram non era raggiungibile. Inviali di nuovo.",
+  "bot.stale_messages_skipped": "⚠️ Alcuni messaggi sono arrivati mentre il bot era offline e sono stati saltati. Inviali di nuovo.",
   "bot.session_retry":
     "🔁 {message}\n\nIl provider restituisce sempre lo stesso errore dopo ripetuti tentativi. Usa /abort per annullare.",
   "bot.external_user_input": "Input utente esterno",
@@ -163,10 +159,6 @@ export const it: I18nDictionary = {
   "status.line.uptime_sec": "Tempo di attività: {seconds} sec",
   "status.line.mode": "Agente: {mode}",
   "status.line.model": "Modello: {model}",
-  "status.line.tts": "Risposte audio: {tts}",
-  "status.tts.off": "Disattivate",
-  "status.tts.all": "Tutte",
-  "status.tts.auto": "Automatiche",
   "status.agent_not_set": "non impostato",
   "status.project_selected": "Progetto: {project}",
   "status.worktree_selected": "Worktree: {worktree}",
@@ -178,12 +170,6 @@ export const it: I18nDictionary = {
   "status.header_unavailable": "🔴 Il server OpenCode non è disponibile",
   "status.unavailable_hint": "Usa /opencode_start per avviare il server.",
 
-  "tts.off": "🔇 Risposte audio disattivate.",
-  "tts.all": "🔊 Risposte audio attivate per tutti i messaggi.",
-  "tts.auto": "🎤 Risposte audio attivate solo per i messaggi vocali/audio.",
-  "tts.not_configured":
-    "⚠️ Le risposte audio non sono disponibili. Imposta prima `TTS_API_URL` e `TTS_API_KEY`.",
-  "tts.failed": "⚠️ Generazione della risposta audio non riuscita.",
 
   "settings.menu.title": "⚙️ Impostazioni del bot\nPremi su un'impostazione per cambiarne il valore:",
   "settings.output_mode": "Modalità di output",
@@ -194,13 +180,11 @@ export const it: I18nDictionary = {
   "settings.thinking_content.label": "Contenuto del pensiero",
   "settings.response_streaming.label": "Streaming della risposta",
   "settings.response_streaming.edit": "modifica",
-  "settings.response_streaming.draft": "bozza (sperimentale)",
   "settings.response_streaming.off": "disattivato",
   "settings.diff_files.label": "File di diff",
   "settings.assistant_footer.label": "Footer dell'assistente",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "Notifiche da altre sessioni",
-  "settings.tts.label": "Risposte audio",
   "settings.prompt_queue.label": "Coda messaggi",
   "settings.value.on": "On",
   "settings.value.off": "Off",
@@ -435,8 +419,8 @@ export const it: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · risposto in un'altra app",
+  "permission.outcome.settled_outside": "☑️ Risposto in un'altra app",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ La risposta non è arrivata a OpenCode — tocca di nuovo",
   "permission.name.bash": "Bash",
@@ -457,8 +441,8 @@ export const it: I18nDictionary = {
   "question.select_one_required_callback": "Seleziona almeno un'opzione",
   "question.enter_custom_callback": "Invia la tua risposta personalizzata come messaggio",
   "question.cancelled": "❌ Sondaggio annullato",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ Risposto in un'altra app",
+  "question.settled_outside.cancelled": "❌ Annullato in un'altra app",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "Risposta già ricevuta, attendi...",
   "question.completed_no_answers": "✅ Sondaggio completato (nessuna risposta)",
@@ -535,18 +519,11 @@ export const it: I18nDictionary = {
   "tool.file_header.edit":
     "Modifica File/Percorso: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "Inserisci il token del bot Telegram (ottienilo da @BotFather).\n> ",
   "runtime.wizard.ask_language":
     "Seleziona la lingua dell'interfaccia.\nInserisci il numero della lingua dall'elenco o il codice della lingua.\nPremi Invio per mantenere la lingua predefinita: {defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid":
     "Inserisci un numero di lingua dall'elenco o un codice di lingua supportato.\n",
   "runtime.wizard.language_selected": "Lingua selezionata: {language}\n",
-  "runtime.wizard.token_required": "Il token è obbligatorio. Riprova.\n",
-  "runtime.wizard.token_invalid":
-    "Il token sembra non valido (formato atteso <id>:<secret>). Riprova.\n",
-  "runtime.wizard.ask_user_id":
-    "Inserisci il tuo ID utente Telegram (puoi ottenerlo da @userinfobot).\n> ",
-  "runtime.wizard.user_id_invalid": "Inserisci un intero positivo (> 0).\n",
   "runtime.wizard.ask_api_url":
     "Inserisci l'URL dell'API OpenCode (facoltativo).\nPremi Invio per usare l'impostazione predefinita: {defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -563,12 +540,12 @@ export const it: I18nDictionary = {
   "runtime.wizard.ask_server_password_keep":
     "Inserisci la password del server OpenCode.\nPremi Invio per mantenere la password salvata.\n> ",
   "runtime.wizard.api_url_invalid": "Inserisci un URL valido (http/https) o premi Invio per l'impostazione predefinita.\n",
-  "runtime.wizard.start": "Configurazione di OpenCode Telegram Bot.\n",
+  "runtime.wizard.start": "Configurazione di OpenCode SimpleX Bot.\n",
   "runtime.wizard.saved": "Configurazione salvata:\n- {envPath}\n",
   "runtime.wizard.not_configured_starting":
     "L'applicazione non è ancora configurata. Avvio della configurazione...\n",
   "runtime.wizard.tty_required":
-    "La configurazione interattiva richiede un terminale TTY. Esegui `opencode-telegram config` in una shell interattiva.",
+    "La configurazione interattiva richiede un terminale TTY. Esegui `opencode-simplex config` in una shell interattiva.",
   "runtime.container.command_unavailable":
     "⚠️ Questo comando non è disponibile nell'immagine Docker.",
 
@@ -729,12 +706,6 @@ export const it: I18nDictionary = {
   "legacy.models.env_hint": "💡 Per usare il modello in .env:\n",
   "legacy.models.error": "🔴 Si è verificato un errore durante il caricamento dell'elenco dei modelli.",
 
-  "stt.recognizing": "🎤 Riconoscimento audio...",
-  "stt.recognized": "🎤 Riconosciuto:",
-  "stt.not_configured":
-    "🎤 Il riconoscimento vocale non è configurato.\n\nImposta STT_API_URL e STT_API_KEY in .env per abilitarlo.",
-  "stt.error": "🔴 Riconoscimento audio non riuscito: {error}",
-  "stt.empty_result": "🎤 Nessun parlato rilevato nel messaggio audio.",
 
   "cmd.description.open": "Aggiungi un progetto navigando tra le directory",
   "worktree.branch_detached": "detached HEAD",
@@ -832,5 +803,20 @@ export const it: I18nDictionary = {
   "goal.reason.no_paused": "Nessun obiettivo in pausa da riprendere.",
   "goal.reason.none_set": "Nessun obiettivo impostato.",
   "goal.reason.objective_limit": "Il testo di un obiettivo è limitato a {limit} caratteri (ricevuti: {count}).",
-
+  "simplex.menu.commands": "Comandi",
+  "simplex.pairing.welcome": "🔐 Associato a {name}. Solo questa chat può controllare il bot.\n\nPer messaggi di avanzamento più ordinati, consenti \"Elimina per tutti\" per questo contatto. Puoi verificare la connessione con il codice di sicurezza nelle info del contatto.",
+  "simplex.pairing.terminal_scan": "Scansiona questo codice QR con SimpleX Chat, o incolla il link monouso nell'app, per associarla al bot:",
+  "simplex.pairing.terminal_file": "Il link è salvato anche in {path}. Mostralo di nuovo con `opencode-simplex pair`.",
+  "simplex.pairing.terminal_headless": "In attesa dell'associazione. Mostra il link monouso con `opencode-simplex pair`, o leggi {path}.",
+  "simplex.pairing.terminal_paired": "Associato a {name}.",
+  "simplex.pair.none": "Nessun link di associazione in attesa: il bot è già associato o non è ancora avviato.",
+  "simplex.pair.reset_done": "Associazione reimpostata. Riavvia il bot per ottenere un nuovo link monouso.",
+  "runtime.wizard.ask_onion_mode": "Attivare la modalità onion? Tutto il traffico SimpleX passerà da Tor e il bot userà i tuoi relay onion; anche il telefono ha bisogno di Tor.\ny - sì, n - no\nPremi Invio per il valore predefinito: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "Inserisci y o n, oppure premi Invio per il valore predefinito.\n",
+  "runtime.wizard.ask_tor_proxy": "Proxy SOCKS di Tor (host:porta). Se non risponde, il bot avvia `tor` dal PATH.\nPremi Invio per il valore predefinito: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "Inserisci host:porta, oppure premi Invio per il valore predefinito.\n",
+  "runtime.wizard.ask_smp_servers": "Indirizzo/i del tuo relay SMP onion, separati da virgole (smp://fingerprint:password@<address>.onion).\nPremi Invio per mantenere: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "Indirizzo/i del tuo relay XFTP onion, separati da virgole (xftp://fingerprint:password@<address>.onion).\nPremi Invio per mantenere: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "Inserisci almeno un relay; ogni indirizzo deve essere solo onion e usare il protocollo giusto.\n",
+  "runtime.wizard.pairing_hint": "Poi: avvia il bot e scansiona il suo codice QR di associazione con SimpleX Chat.\n",
 };

@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { helpCommand } from "../../../src/bot/commands/help-command.js";
 import { getLocalizedBotCommands } from "../../../src/bot/commands/definitions.js";
 import { defined } from "../../helpers/defined.js";
@@ -9,7 +9,7 @@ describe("bot/commands/help-command", () => {
     const replyMock = vi.fn().mockResolvedValue(undefined);
     const ctx = {
       reply: replyMock,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await helpCommand(ctx);
 

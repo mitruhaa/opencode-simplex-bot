@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { detachCommand } from "../../../src/bot/commands/detach-command.js";
 import { t } from "../../../src/i18n/index.js";
 import { defined } from "../../helpers/defined.js";
@@ -19,7 +19,6 @@ const mocked = vi.hoisted(() => ({
   keyboardGetKeyboardMock: vi.fn(() => ({ keyboard: true })),
   foregroundMarkIdleMock: vi.fn(),
   assistantClearRunMock: vi.fn(),
-  clearPromptResponseModeMock: vi.fn(),
   handOverPromptQueueMock: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -38,7 +37,6 @@ vi.mock("../../../src/app/services/attach-service.js", () => ({
 }));
 
 vi.mock("../../../src/bot/handlers/prompt.js", () => ({
-  clearPromptResponseMode: mocked.clearPromptResponseModeMock,
 }));
 
 vi.mock("../../../src/bot/handlers/prompt-handover.js", () => ({
@@ -62,12 +60,12 @@ function createDeps() {
   });
 }
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 777 },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: 1 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("bot/commands/detach", () => {
@@ -94,7 +92,6 @@ describe("bot/commands/detach", () => {
     mocked.keyboardGetKeyboardMock.mockReturnValue({ keyboard: true });
     mocked.foregroundMarkIdleMock.mockClear();
     mocked.assistantClearRunMock.mockClear();
-    mocked.clearPromptResponseModeMock.mockClear();
     mocked.handOverPromptQueueMock.mockClear();
   });
 
@@ -121,7 +118,6 @@ describe("bot/commands/detach", () => {
     expect(mocked.clearAllInteractionStateMock).toHaveBeenCalledWith("detach_command");
     expect(mocked.foregroundMarkIdleMock).toHaveBeenCalledWith("session-1");
     expect(mocked.assistantClearRunMock).toHaveBeenCalledWith("session-1", "detach_command");
-    expect(mocked.clearPromptResponseModeMock).toHaveBeenCalledWith("session-1");
     expect(mocked.pinnedRefreshContextLimitMock).toHaveBeenCalledTimes(1);
     expect(mocked.pinnedGetContextLimitMock).toHaveBeenCalledTimes(1);
     expect(mocked.keyboardUpdateContextMock).toHaveBeenCalledWith(0, 200000);

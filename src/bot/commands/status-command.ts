@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { checkOpencodeHealth } from "../../opencode/server-health.js";
 import { getGitWorktreeDisplayContext } from "../../app/services/worktree-service.js";
@@ -17,7 +17,7 @@ import { getBotVersion } from "../../runtime/bot-version.js";
 export type StatusCommandDeps = Pick<AppContainer, "keyboardManager" | "sessionMetricsManager"> &
   Partial<Pick<AppContainer, "manualCompaction">>;
 
-export async function statusCommand(ctx: CommandContext<Context>, deps: StatusCommandDeps) {
+export async function statusCommand(ctx: CommandChatContext, deps: StatusCommandDeps) {
   try {
     const health = await checkOpencodeHealth();
 

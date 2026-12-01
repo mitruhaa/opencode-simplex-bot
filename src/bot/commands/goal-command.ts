@@ -1,5 +1,6 @@
+import type { ChatContext, CommandChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { randomUUID } from "node:crypto";
-import { CommandContext, Context, InlineKeyboard } from "grammy";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   formatGoalConfirmation,
@@ -16,7 +17,7 @@ import { logger } from "../../utils/logger.js";
 import { resolveGoalButton, type GoalButtonAction } from "../keyboards/goal-button.js";
 import { replyBusyBlocked } from "../messages/busy-blocked-renderer.js";
 import { sendGoalText } from "../messages/goal-delivery.js";
-import { convertRichMessage, getIncomingPrompt } from "../handlers/rich-message-handler.js";
+import { getIncomingPrompt } from "../handlers/incoming-prompt.js";
 
 export type GoalCommandDeps = Pick<
   AppContainer,
@@ -33,7 +34,7 @@ export const goalCancelData = (): string => "goal:cancel";
 export const goalDeleteData = (token: string): string => `goal:delete:${token}`;
 
 export async function replyGoalText(
-  ctx: Context,
+  ctx: ChatContext,
   deps: GoalCommandDeps,
   text: string,
 ): Promise<void> {
@@ -41,7 +42,7 @@ export async function replyGoalText(
 }
 
 export async function goalCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: GoalCommandDeps,
 ): Promise<void> {
   try {
@@ -86,7 +87,7 @@ export async function goalCommand(
   }
 }
 
-async function selectedSession(ctx: Context): Promise<{ id: string; directory: string } | null> {
+async function selectedSession(ctx: ChatContext): Promise<{ id: string; directory: string } | null> {
   const project = getCurrentProject();
   const session = getCurrentSession();
   const key = !project
@@ -104,7 +105,7 @@ async function selectedSession(ctx: Context): Promise<{ id: string; directory: s
 }
 
 async function openGoalInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: GoalCommandDeps,
   session: { id: string; directory: string },
 ): Promise<void> {
@@ -143,19 +144,15 @@ async function openGoalInput(
   }
 }
 
-export async function handleGoalTextInput(ctx: Context, deps: GoalCommandDeps): Promise<boolean> {
+export async function handleGoalTextInput(ctx: ChatContext, deps: GoalCommandDeps): Promise<boolean> {
   const state = deps.interactionManager.getSnapshot();
   if (state?.metadata.flow !== "goal" || state.metadata.stage !== "objective") return false;
   const message = ctx.message;
-  const richMedia =
-    message?.rich_message && convertRichMessage(message.rich_message.blocks).skippedMediaCount;
   if (
     message?.photo?.length ||
-    message?.voice ||
-    message?.audio ||
+    (message && ("voice" in message || "audio" in message)) ||
     message?.document ||
-    getIncomingPrompt(ctx)?.photos.length ||
-    richMedia
+    getIncomingPrompt(ctx)?.photos.length
   ) {
     await ctx.reply(t("interaction.blocked.expected_text"));
     return true;
@@ -216,7 +213,7 @@ export async function handleGoalTextInput(ctx: Context, deps: GoalCommandDeps): 
 }
 
 async function showGoalDetails(
-  ctx: Context,
+  ctx: ChatContext,
   deps: GoalCommandDeps,
   goal: GoalState,
 ): Promise<void> {
@@ -230,7 +227,7 @@ async function showGoalDetails(
   await sendGoalText(ctx.api, ctx.chat!.id, formatGoalStatusText(goal), markup);
 }
 
-export async function handleGoalButton(ctx: Context, deps: GoalCommandDeps): Promise<void> {
+export async function handleGoalButton(ctx: ChatContext, deps: GoalCommandDeps): Promise<void> {
   const label = ctx.message?.text ?? "";
   const action = resolveGoalButton(deps.goalManager, label);
   if (!action) {
@@ -241,7 +238,7 @@ export async function handleGoalButton(ctx: Context, deps: GoalCommandDeps): Pro
 }
 
 export async function handleGoalAction(
-  ctx: Context,
+  ctx: ChatContext,
   deps: GoalCommandDeps,
   action: GoalButtonAction,
   token: string,
@@ -366,7 +363,7 @@ export async function handleGoalAction(
 }
 
 async function openGoalConfirmation(
-  ctx: Context,
+  ctx: ChatContext,
   deps: GoalCommandDeps,
   session: { id: string; directory: string },
   action: "start" | "resume",

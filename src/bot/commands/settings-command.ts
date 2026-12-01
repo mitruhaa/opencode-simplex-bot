@@ -1,9 +1,9 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import { buildSettingsMenuView } from "../menus/settings-menu.js";
 import { replyWithInlineMenu, type InlineMenuDeps } from "../menus/inline-menu.js";
 
 export async function settingsCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: InlineMenuDeps,
 ): Promise<void> {
   const { text, keyboard } = buildSettingsMenuView();

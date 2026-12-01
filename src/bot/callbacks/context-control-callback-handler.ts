@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { getStoredModel } from "../../app/services/model-selection-service.js";
 import { fetchSessionTitle, getCurrentSession } from "../../app/services/session-service.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
@@ -16,7 +16,7 @@ import {
 import { buildCompactConfirmationMenu } from "../menus/context-control-menu.js";
 import { compactionResultText } from "../events/handlers/manual-compaction-handler.js";
 
-export async function handleCompactDetails(ctx: Context, deps: InlineMenuDeps): Promise<boolean> {
+export async function handleCompactDetails(ctx: ChatContext, deps: InlineMenuDeps): Promise<boolean> {
   if (ctx.callbackQuery?.data !== "compact:details") {
     return false;
   }
@@ -55,7 +55,7 @@ export async function handleCompactDetails(ctx: Context, deps: InlineMenuDeps): 
  * @param ctx grammY context
  */
 export async function handleCompactConfirm(
-  ctx: Context,
+  ctx: ChatContext,
   deps: InlineMenuDeps & Pick<AppContainer, "manualCompaction">,
 ): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;

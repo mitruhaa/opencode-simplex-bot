@@ -1,9 +1,10 @@
-import type { Api, InlineKeyboard, Keyboard } from "grammy";
+import type { ChatApi } from "../../chat/api.js";
+import type { InlineKeyboard, Keyboard } from "../../chat/keyboards.js";
 import { chunkPlainText } from "../render/chunker.js";
 
 /** Sends a goal reply through the existing plain-text chunker. */
 export async function sendGoalText(
-  api: Api,
+  api: ChatApi,
   chatId: number,
   text: string,
   replyMarkup?: Keyboard | InlineKeyboard,

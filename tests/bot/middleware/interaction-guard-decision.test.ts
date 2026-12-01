@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { resolveInteractionGuardDecision } from "../../../src/bot/middleware/interaction-guard-decision.js";
 import { startInteractionForTest } from "../../helpers/interaction.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
@@ -19,7 +19,7 @@ function createContext({
   voice?: boolean;
   audio?: boolean;
   photo?: boolean;
-}): Context {
+}): ChatContext {
   const message: Record<string, unknown> = {};
 
   if (text !== undefined) {
@@ -42,10 +42,10 @@ function createContext({
 
   return {
     message:
-      Object.keys(message).length > 0 ? (message as unknown as Context["message"]) : undefined,
+      Object.keys(message).length > 0 ? (message as unknown as ChatContext["message"]) : undefined,
     callbackQuery:
-      callbackData !== undefined ? ({ data: callbackData } as Context["callbackQuery"]) : undefined,
-  } as Context;
+      callbackData !== undefined ? ({ data: callbackData } as ChatContext["callbackQuery"]) : undefined,
+  } as ChatContext;
 }
 
 beforeEach(() => {

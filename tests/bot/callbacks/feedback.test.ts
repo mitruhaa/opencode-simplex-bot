@@ -1,5 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
+import type { Keyboard } from "../../../src/chat/keyboards.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context, Keyboard } from "grammy";
 import {
   alert,
   cancelMenu,
@@ -12,13 +13,13 @@ import { t } from "../../../src/i18n/index.js";
 import { logger } from "../../../src/utils/logger.js";
 import { defined } from "../../helpers/defined.js";
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("callback feedback helpers", () => {

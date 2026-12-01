@@ -26,6 +26,11 @@ RUN npm run build
 # Prune dev dependencies from the final image
 RUN npm prune --omit=dev
 
+# Download the SimpleX native libraries now, checked against the SHA-256 pins in the
+# simplex-chat package, so the running container never fetches them (onion mode refuses to).
+ENV XDG_CACHE_HOME=/opt/cache
+RUN npx --no-install simplex-chat install
+
 
 # Runtime stage
 FROM node:22-bookworm-slim AS runtime
@@ -42,7 +47,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV NODE_ENV=production
 
 # Set persistent home for the bot
-ENV OPENCODE_TELEGRAM_HOME=/app/data
+ENV OPENCODE_SIMPLEX_HOME=/app/data
+
+# Pre-installed SimpleX native libraries (see the build stage)
+ENV XDG_CACHE_HOME=/opt/cache
 
 # Create data directories with correct ownership for node user
 RUN mkdir -p /app/data/logs /app/data/run && \
@@ -52,6 +60,7 @@ RUN mkdir -p /app/data/logs /app/data/run && \
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/package.json ./package.json
+COPY --from=builder --chown=root:root /opt/cache /opt/cache
 
 # Run as non-root node user (uid 1000)
 USER node

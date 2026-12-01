@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   reloadOpencodeConfig,
@@ -26,7 +26,7 @@ function formatReloadResult(result: ConfigReloadResult): string {
 }
 
 async function reloadAndReport(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   statusMessageId: number,
   deps: ReloadCommandDeps,
 ): Promise<void> {
@@ -58,7 +58,7 @@ async function reloadAndReport(
  * Reloads the server configuration; the rebuild runs in the background so the bot keeps
  * answering while it lasts.
  */
-export async function reloadCommand(ctx: CommandContext<Context>, deps: ReloadCommandDeps) {
+export async function reloadCommand(ctx: CommandChatContext, deps: ReloadCommandDeps) {
   try {
     const statusMessage = await ctx.reply(t("reload.reloading"));
     safeBackgroundTask({

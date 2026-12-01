@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { getCurrentProject } from "../../app/stores/settings-store.js";
@@ -16,7 +16,7 @@ import { failure } from "./feedback.js";
 type RecentSelectDeps = SessionSelectDeps & Pick<AppContainer,
   "backgroundSessionTracker" | "resetAggregator" | "goalManager">;
 
-export async function handleRecentSelect(ctx: Context, deps: RecentSelectDeps): Promise<boolean> {
+export async function handleRecentSelect(ctx: ChatContext, deps: RecentSelectDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (!data?.startsWith(RECENT_CALLBACK_PREFIX)) return false;
   if (isForegroundBusy(deps)) {

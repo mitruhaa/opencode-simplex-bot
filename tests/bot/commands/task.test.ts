@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { handleTaskTextInput, taskCommand } from "../../../src/bot/commands/task-command.js";
 import { handleTaskCallback } from "../../../src/bot/callbacks/scheduled-task-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
@@ -90,14 +90,14 @@ vi.mock("../../../src/app/stores/scheduled-task-store.js", () => ({
   listScheduledTasks: mocked.listScheduledTasksMock,
 }));
 
-function createCommandContext(): Context {
+function createCommandContext(): ChatContext {
   return {
     chat: { id: 777 },
     reply: vi.fn().mockResolvedValue({ message_id: 100 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createTextContext(text: string, messageIds: number[]): Context {
+function createTextContext(text: string, messageIds: number[]): ChatContext {
   const reply = vi.fn();
   for (const messageId of messageIds) {
     reply.mockResolvedValueOnce({ message_id: messageId });
@@ -105,28 +105,28 @@ function createTextContext(text: string, messageIds: number[]): Context {
 
   return {
     chat: { id: 777 },
-    message: { text } as Context["message"],
+    message: { text } as ChatContext["message"],
     reply,
     api: {
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     callbackQuery: {
       data,
       message: { message_id: messageId },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue({ message_id: 500 }),
     api: {
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

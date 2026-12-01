@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { opencodeClient } from "../../opencode/client.js";
 import { getCurrentProject } from "../../app/stores/settings-store.js";
@@ -26,7 +26,7 @@ export type QuestionCallbackDeps = Pick<
   "interactionManager" | "questionManager" | "summaryAggregator"
 >;
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -42,7 +42,7 @@ function isLastQuestion(deps: QuestionCallbackDeps, questionIndex: number): bool
 }
 
 export async function handleQuestionCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -130,7 +130,7 @@ export async function handleQuestionCallback(
 }
 
 async function handleSelectOption(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
   questionIndex: number,
   optionIndex: number,
@@ -175,7 +175,7 @@ async function handleSelectOption(
 }
 
 async function handleSubmitAnswer(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
   questionIndex: number,
 ): Promise<void> {
@@ -212,7 +212,7 @@ async function handleSubmitAnswer(
  * while the tap was being acknowledged (settled outside Telegram, a reset) is left as it is.
  */
 async function answerStep(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
   questionIndex: number,
   requestID: string | null,
@@ -234,7 +234,7 @@ async function answerStep(
 }
 
 async function handleCustomAnswer(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
   questionIndex: number,
 ): Promise<void> {
@@ -253,7 +253,7 @@ async function handleCustomAnswer(
 }
 
 async function handleToggleCustomAnswer(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
   questionIndex: number,
 ): Promise<void> {
@@ -273,7 +273,7 @@ async function handleToggleCustomAnswer(
   await ctx.answerCallbackQuery();
 }
 
-async function handleCancelPoll(ctx: Context, deps: QuestionCallbackDeps): Promise<void> {
+async function handleCancelPoll(ctx: ChatContext, deps: QuestionCallbackDeps): Promise<void> {
   const { questionManager } = deps;
   const requestID = questionManager.getRequestID();
   const directory = getCurrentSession()?.directory ?? getCurrentProject()?.worktree;
@@ -331,7 +331,7 @@ async function handleCancelPoll(ctx: Context, deps: QuestionCallbackDeps): Promi
  * stays as it is.
  */
 async function finishDismissal(
-  api: Context["api"],
+  api: ChatContext["api"],
   chatId: number,
   deps: QuestionCallbackDeps,
   requestID: string,
@@ -362,7 +362,7 @@ async function finishDismissal(
 }
 
 export async function handleQuestionTextAnswer(
-  ctx: Context,
+  ctx: ChatContext,
   deps: QuestionCallbackDeps,
 ): Promise<void> {
   const text = ctx.message?.text;

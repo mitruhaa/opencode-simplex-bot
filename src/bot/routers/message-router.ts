@@ -1,4 +1,4 @@
-import type { Bot, Context } from "grammy";
+import type { ChatContext, ChatRouter } from "../../chat/context.js";
 import { config } from "../../config.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { t } from "../../i18n/index.js";
@@ -40,9 +40,8 @@ import { handlePhotoMessage } from "../handlers/photo-handler.js";
 import { queuePromptForMerging } from "../handlers/message-merger.js";
 import { tryEnqueuePromptIfBusy } from "../handlers/prompt-queue-dispatch.js";
 import { handleCatalogTextArguments } from "../handlers/text-message-handler.js";
-import { handleVoiceMessage } from "../handlers/voice-handler.js";
 import { unknownCommandMiddleware } from "../middleware/unknown-command.js";
-import { getIncomingPrompt } from "../handlers/rich-message-handler.js";
+import { getIncomingPrompt } from "../handlers/incoming-prompt.js";
 import { handleUnsupportedMessage } from "../handlers/unsupported-message-handler.js";
 import { isDashboardOpen } from "../middleware/interaction-guard-decision.js";
 
@@ -52,7 +51,7 @@ interface MessageRouterDeps {
 }
 
 async function blockMenuWhileInteractionActive(
-  ctx: Context,
+  ctx: ChatContext,
   interactionManager: AppContainer["interactionManager"],
 ): Promise<boolean> {
   const activeInteraction = interactionManager.getSnapshot();
@@ -67,7 +66,7 @@ async function blockMenuWhileInteractionActive(
   return true;
 }
 
-export function registerMessageRouter(bot: Bot<Context>, deps: MessageRouterDeps): void {
+export function registerMessageRouter(bot: ChatRouter, deps: MessageRouterDeps): void {
   const { container } = deps;
   bot.on("message:text", unknownCommandMiddleware);
 
@@ -148,7 +147,7 @@ export function registerMessageRouter(bot: Bot<Context>, deps: MessageRouterDeps
   });
 
   bot.hears(CONTEXT_BUTTON_TEXT_PATTERN, async (ctx) => {
-    logger.debug(`[Bot] Context button pressed: ${ctx.message?.text}`);
+    logger.debug(`[Bot] ChatContext button pressed: ${ctx.message?.text}`);
 
     try {
       if (await blockMenuWhileInteractionActive(ctx, container.interactionManager)) {
@@ -189,18 +188,6 @@ export function registerMessageRouter(bot: Bot<Context>, deps: MessageRouterDeps
   });
 
   const botDeps = { ...container, bot };
-
-  bot.on("message:voice", async (ctx) => {
-    logger.debug(`[Bot] Received voice message, chatId=${ctx.chat.id}`);
-    container.setTelegramContext(bot, ctx.chat.id);
-    await handleVoiceMessage(ctx, botDeps);
-  });
-
-  bot.on("message:audio", async (ctx) => {
-    logger.debug(`[Bot] Received audio message, chatId=${ctx.chat.id}`);
-    container.setTelegramContext(bot, ctx.chat.id);
-    await handleVoiceMessage(ctx, botDeps);
-  });
 
   bot.on(
     "message",

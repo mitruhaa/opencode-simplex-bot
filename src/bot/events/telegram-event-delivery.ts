@@ -1,22 +1,19 @@
-import { InputFile, type Bot, type Context } from "grammy";
+import { OutgoingFile, type ChatApi } from "../../chat/api.js";
 import type { CodeFileData } from "../../app/formatters/summary-formatter.js";
 import { logger } from "../../utils/logger.js";
 import {
   AGENT_TEXT_LINK_PREVIEW_OPTIONS,
-  completeDraftPart,
   editRenderedBotPart,
   getTelegramRenderedPartSignature,
-  sendDraftBotPart,
   sendRenderedBotPart,
 } from "../messages/telegram-text.js";
 import type { TelegramRenderedPart } from "../render/types.js";
 
-type TelegramApi = Bot<Context>["api"];
+type TelegramApi = ChatApi;
 type SendMessageOptions = Parameters<TelegramApi["sendMessage"]>[2];
 type SendDocumentOptions = Parameters<TelegramApi["sendDocument"]>[2];
 type RenderedSendOptions = Parameters<typeof sendRenderedBotPart>[0]["options"];
 type RenderedEditOptions = Parameters<typeof editRenderedBotPart>[0]["options"];
-type DraftCompleteOptions = Parameters<typeof completeDraftPart>[0]["options"];
 
 /** Where a session's messages go. */
 export interface TelegramDestination {
@@ -55,8 +52,6 @@ function isMessageToDeleteMissingError(error: unknown): boolean {
  * else (a 429 included) reaches the caller so the streamers can retry.
  */
 export class TelegramEventDelivery {
-  private nextDraftId = 1;
-
   async sendText(
     destination: TelegramDestination,
     text: string,
@@ -101,7 +96,7 @@ export class TelegramEventDelivery {
     // install directory to depend on and no name collisions between uploads.
     await destination.api.sendDocument(
       destination.chatId,
-      new InputFile(fileData.buffer, fileData.filename),
+      new OutgoingFile(fileData.buffer, fileData.filename),
       {
         caption: fileData.caption,
         ...options,
@@ -148,37 +143,4 @@ export class TelegramEventDelivery {
     }
   }
 
-  /** Starts a new draft; its id is the stream's message id from then on. */
-  async sendDraftPart(destination: TelegramDestination, part: TelegramRenderedPart) {
-    const draftId = this.nextDraftId;
-    this.nextDraftId += 1;
-    const result = await this.editDraftPart(destination, draftId, part);
-    return { messageId: draftId, deliveredSignature: result.deliveredSignature };
-  }
-
-  editDraftPart(destination: TelegramDestination, draftId: number, part: TelegramRenderedPart) {
-    return sendDraftBotPart({
-      api: destination.api,
-      chatId: destination.chatId,
-      draftId,
-      part,
-    });
-  }
-
-  completeDraftPart(
-    destination: TelegramDestination,
-    part: TelegramRenderedPart,
-    options?: DraftCompleteOptions,
-  ) {
-    return completeDraftPart({
-      api: destination.api,
-      chatId: destination.chatId,
-      part,
-      options: { ...options, ...AGENT_TEXT_LINK_PREVIEW_OPTIONS },
-    });
-  }
-
-  resetDraftIds(): void {
-    this.nextDraftId = 1;
-  }
 }

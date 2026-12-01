@@ -1,5 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
+import { OWNER_CHAT_ID } from "../../../src/chat/owner.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
 
 const mocked = vi.hoisted(() => ({
@@ -53,7 +54,6 @@ vi.mock("../../../src/bot/handlers/prompt.js", async (importOriginal) => ({
 
 import { promptHandover } from "../../../src/app/managers/prompt-handover-manager.js";
 import { promptQueue } from "../../../src/app/managers/prompt-queue-manager.js";
-import { config } from "../../../src/config.js";
 import { t } from "../../../src/i18n/index.js";
 import {
   __resetPromptHandoverForTests,
@@ -86,8 +86,8 @@ function sentTexts(): string[] {
   );
 }
 
-function makeContext(): Context {
-  return { chat: { id: 42 }, api: {}, reply: vi.fn() } as unknown as Context;
+function makeContext(): ChatContext {
+  return { chat: { id: 42 }, api: {}, reply: vi.fn() } as unknown as ChatContext;
 }
 
 describe("bot/handlers/prompt-handover", () => {
@@ -211,7 +211,7 @@ describe("bot/handlers/prompt-handover", () => {
 
       expect(sentTexts()).toEqual(["fails", "goes"]);
       expect(sendMessageMock).toHaveBeenCalledWith(
-        config.telegram.allowedUserId,
+        OWNER_CHAT_ID,
         t("bot.prompt_send_error"),
       );
     });

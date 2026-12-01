@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 
 const mocked = vi.hoisted(() => ({
@@ -74,26 +74,26 @@ function createDeps() {
   });
 }
 
-function createCommandContext(): Context {
+function createCommandContext(): ChatContext {
   return {
     chat: { id: 123 },
     reply: vi.fn().mockResolvedValue({ message_id: 42 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number = 42): Context {
+function createCallbackContext(data: string, messageId: number = 42): ChatContext {
   return {
     chat: { id: 123 },
     callbackQuery: {
       data,
       message: { message_id: messageId },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     editMessageText: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     api: {},
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 describe("bot/commands/worktree", () => {
@@ -120,7 +120,7 @@ describe("bot/commands/worktree", () => {
   });
 
   it("warns instead of loading git worktrees when running in a container", async () => {
-    vi.stubEnv("OPENCODE_TELEGRAM_CONTAINER", "1");
+    vi.stubEnv("OPENCODE_SIMPLEX_CONTAINER", "1");
     const ctx = createCommandContext();
     await worktreeCommand(ctx as never, createDeps());
 

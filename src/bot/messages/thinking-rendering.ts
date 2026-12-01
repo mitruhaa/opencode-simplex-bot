@@ -1,4 +1,4 @@
-import type { MessageEntity } from "grammy/types";
+import type { MessageEntity } from "../../chat/api.js";
 
 import { t } from "../../i18n/index.js";
 import { PLAIN_MAX_PART_CHARS } from "../render/limits.js";

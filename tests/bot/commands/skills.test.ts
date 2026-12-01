@@ -1,5 +1,6 @@
+import type { ChatBot } from "../../../src/chat/api.js";
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import { skillsCommand } from "../../../src/bot/commands/skills-catalog-command.js";
 import {
   handleSkillsCallback,
@@ -42,12 +43,11 @@ vi.mock("../../../src/opencode/client.js", () => ({
 }));
 
 vi.mock("../../../src/bot/handlers/prompt.js", () => ({
-  processUserPrompt: (ctx: Context, input: { text: string }, deps: ProcessPromptDeps) =>
+  processUserPrompt: (ctx: ChatContext, input: { text: string }, deps: ProcessPromptDeps) =>
     mocked.processUserPromptMock(ctx, input.text, deps),
-  clearPromptResponseMode: vi.fn(),
 }));
 
-function createCommandContext(messageId: number): Context {
+function createCommandContext(messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
@@ -58,10 +58,10 @@ function createCommandContext(messageId: number): Context {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 900 }),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     callbackQuery: {
@@ -69,7 +69,7 @@ function createCallbackContext(data: string, messageId: number): Context {
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     reply: vi.fn().mockResolvedValue({ message_id: 901 }),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
@@ -78,13 +78,13 @@ function createCallbackContext(data: string, messageId: number): Context {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 902 }),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createTextContext(text: string): Context {
+function createTextContext(text: string): ChatContext {
   return {
     chat: { id: 777 },
-    message: { text } as Context["message"],
+    message: { text } as ChatContext["message"],
     reply: vi.fn().mockResolvedValue({ message_id: 903 }),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
@@ -93,13 +93,13 @@ function createTextContext(text: string): Context {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 904 }),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps(): ExecuteCommandDeps {
   return {
     ...container, ensureEventSubscription: vi.fn(),
-    bot: {} as Bot<Context>,
+    bot: {} as ChatBot,
   };
 }
 

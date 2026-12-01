@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getDateLocale, t } from "../../i18n/index.js";
 import type { InteractionState } from "../../app/types/interaction.js";
@@ -38,7 +38,7 @@ interface TaskListDetailMetadata {
 
 type TaskListMetadata = TaskListListMetadata | TaskListDetailMetadata;
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -49,7 +49,7 @@ function getCallbackMessageId(ctx: Context): number | null {
 }
 
 async function deleteMessageIfPresent(
-  ctx: Context,
+  ctx: ChatContext,
   messageId: number | null | undefined,
 ): Promise<void> {
   if (!ctx.chat || typeof messageId !== "number") {
@@ -212,7 +212,7 @@ function formatTaskDetails(task: ScheduledTask): string {
   });
 }
 
-export async function handleTaskCallback(ctx: Context, deps: TaskCallbackDeps): Promise<boolean> {
+export async function handleTaskCallback(ctx: ChatContext, deps: TaskCallbackDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (data !== TASK_RETRY_SCHEDULE_CALLBACK && data !== TASK_CANCEL_CALLBACK) {
     return false;
@@ -276,7 +276,7 @@ export async function handleTaskCallback(ctx: Context, deps: TaskCallbackDeps): 
 }
 
 export async function handleTaskListCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: TaskCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

@@ -1,4 +1,4 @@
-import { GrammyError, type Api } from "grammy";
+import type { ChatApi } from "../../chat/api.js";
 import { createMainKeyboard } from "./main-reply-keyboard.js";
 import { getQueuedPromptButtonLabels } from "./queued-prompt-button.js";
 import { getStoredAgent } from "../../app/services/agent-selection-service.js";
@@ -15,6 +15,7 @@ import type { SessionInfo } from "../../app/types/session.js";
 import {
   getTelegramRetryAfterMs,
   isUnsentTelegramNetworkError,
+  isTelegramApiError,
 } from "../../utils/telegram-rate-limit-retry.js";
 
 function sessionTitle(session: SessionInfo): string {
@@ -54,7 +55,7 @@ export class KeyboardManager {
   }
   private state: KeyboardState | null = null;
 
-  private api: Api | null = null;
+  private api: ChatApi | null = null;
   private chatId: number | null = null;
   private updateQueue: Promise<void> = Promise.resolve();
   private dashboardTitleUpdate: ReturnType<typeof setTimeout> | undefined;
@@ -66,7 +67,7 @@ export class KeyboardManager {
    * Initialize the keyboard manager with Telegram API and chat ID
    * Loads initial state from settings/config
    */
-  public initialize(api: Api, chatId: number): void {
+  public initialize(api: ChatApi, chatId: number): void {
     this.api = api;
     this.chatId = chatId;
 
@@ -260,7 +261,7 @@ export class KeyboardManager {
   }
 
   /** Keep a rejected notice pending when it can safely be sent again. */
-  private async tryConnectionNotice(api: Api, chatId: number, text: string): Promise<boolean> {
+  private async tryConnectionNotice(api: ChatApi, chatId: number, text: string): Promise<boolean> {
     try {
       await api.sendMessage(chatId, text, { reply_markup: this.buildKeyboard() });
       return true;
@@ -269,7 +270,7 @@ export class KeyboardManager {
       // A transport failure after the request was sent could already have delivered it.
       return (
         !isUnsentTelegramNetworkError(error) &&
-        !(error instanceof GrammyError && getTelegramRetryAfterMs(error) !== null)
+        !(isTelegramApiError(error) && getTelegramRetryAfterMs(error) !== null)
       );
     }
   }
@@ -332,7 +333,7 @@ export class KeyboardManager {
 
   private enqueueKeyboardTask(
     chatId: number | undefined,
-    send: (api: Api, targetChatId: number) => Promise<void>,
+    send: (api: ChatApi, targetChatId: number) => Promise<void>,
   ): Promise<void> {
     const api = this.api;
     const targetChatId = chatId ?? this.chatId;

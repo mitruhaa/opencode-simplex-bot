@@ -29,7 +29,7 @@ import { t } from "../../../src/i18n/index.js";
 import { defined } from "../../helpers/defined.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
-import { setIncomingPrompt } from "../../../src/bot/handlers/rich-message-handler.js";
+import { setIncomingPrompt } from "../../../src/bot/handlers/incoming-prompt.js";
 import * as settingsStore from "../../../src/app/stores/settings-store.js";
 
 describe("bot/routers/message-router", () => {
@@ -50,8 +50,6 @@ describe("bot/routers/message-router", () => {
     expect(bot.on.mock.calls.map(([event]) => event)).toEqual([
       "message:text",
       "message:text",
-      "message:voice",
-      "message:audio",
       "message",
       "message:photo",
       "message:document",

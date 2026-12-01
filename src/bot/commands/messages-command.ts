@@ -1,4 +1,4 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import { getCurrentSession } from "../../app/services/session-service.js";
@@ -16,7 +16,7 @@ export type MessagesCommandDeps = Pick<
 >;
 
 export async function messagesCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: MessagesCommandDeps,
 ): Promise<void> {
   try {

@@ -1,6 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChildProcess } from "node:child_process";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 
 const mocked = vi.hoisted(() => ({
@@ -66,12 +66,12 @@ vi.mock("../../../src/utils/logger.js", () => ({
 import { opencodeStartCommand } from "../../../src/bot/commands/opencode-start-command.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 42, type: "private" },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: 10 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -121,7 +121,7 @@ describe("bot/commands/opencode-start-command", () => {
 
   it("warns when running in a container even if the API URL is local", async () => {
     const ctx = createContext();
-    vi.stubEnv("OPENCODE_TELEGRAM_CONTAINER", "1");
+    vi.stubEnv("OPENCODE_SIMPLEX_CONTAINER", "1");
 
     await opencodeStartCommand(ctx as never, createDeps());
 

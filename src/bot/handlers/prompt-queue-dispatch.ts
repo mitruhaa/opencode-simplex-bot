@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import {
   MAX_QUEUED_PROMPTS,
   MAX_QUEUED_MEDIA_BYTES,
@@ -35,7 +35,7 @@ let promptDeps: ProcessPromptDeps | null = null;
 
 // Live context of the last queued message, replayed when the queue drains.
 // Same approach as message-merger.ts.
-let queuedPromptContext: Context | null = null;
+let queuedPromptContext: ChatContext | null = null;
 
 // Both drain sites fire unawaited, and processUserPrompt only marks the session
 // busy after several network round-trips. Without this flag two overlapping
@@ -88,12 +88,12 @@ export function shouldSuggestPromptQueue(input: IncomingPrompt): boolean {
   return !isPromptQueueEnabled() && isQueueablePrompt(input);
 }
 
-export function canQueueMediaPrompt(ctx: Context): boolean {
+export function canQueueMediaPrompt(ctx: ChatContext): boolean {
   const message = ctx.message;
   return Boolean(
     isPromptQueueEnabled() &&
       message &&
-      (message.voice || message.audio || message.photo?.length || message.document),
+      (message.photo?.length || message.document),
   );
 }
 
@@ -101,7 +101,7 @@ export function canQueueMediaPrompt(ctx: Context): boolean {
  * Queues a prepared prompt that arrived while the session was busy.
  * Returns false when queueing does not apply, so the caller keeps its old behaviour.
  */
-export async function tryEnqueuePrompt(ctx: Context, input: QueuedPromptInput): Promise<boolean> {
+export async function tryEnqueuePrompt(ctx: ChatContext, input: QueuedPromptInput): Promise<boolean> {
   if (!promptDeps || !isPromptQueueEnabled() || !ctx.chat || !isQueueablePrompt(input)) {
     return false;
   }
@@ -145,7 +145,7 @@ export async function tryEnqueuePrompt(ctx: Context, input: QueuedPromptInput): 
  * whether the queue was cleared in the meantime.
  */
 async function sendPromptToInbox(
-  ctx: Context,
+  ctx: ChatContext,
   input: QueuedPromptInput,
   deps: ProcessPromptDeps,
 ): Promise<void> {
@@ -181,7 +181,7 @@ async function sendPromptToInbox(
     if (!deps.assistantRunState.hasBotRun(admitted.sessionId)) {
       const session = getCurrentSession();
       if (session?.id === admitted.sessionId) {
-        await startInboxPromptRun(session, deps, input.responseMode);
+        await startInboxPromptRun(session, deps);
       }
     }
     await replyInboxAdmission(ctx, delivery);
@@ -191,7 +191,6 @@ async function sendPromptToInbox(
   const item = promptQueue.confirmReservation(reservationId, {
     displayText: input.displayText ?? input.text,
     inbox,
-    ...(input.responseMode ? { responseMode: input.responseMode } : {}),
   });
   if (!item) {
     // Cleared by /abort or a session change while the prompt was on its way.
@@ -205,7 +204,7 @@ async function sendPromptToInbox(
   await replyInboxAdmission(ctx, delivery);
 }
 
-async function replyInboxAdmission(ctx: Context, delivery: "steer" | "queue"): Promise<void> {
+async function replyInboxAdmission(ctx: ChatContext, delivery: "steer" | "queue"): Promise<void> {
   const params = { count: String(promptQueue.size()), max: String(MAX_QUEUED_PROMPTS) };
   await replyWithKeyboard(
     ctx,
@@ -230,7 +229,7 @@ export function takeArrivalTicket(): ArrivalTicket | undefined {
  * outlived /detach goes to the session it arrived for, as one sent right before.
  */
 export async function tryEnqueuePromptIfBusy(
-  ctx: Context,
+  ctx: ChatContext,
   input: QueuedPromptInput,
   ticket?: ArrivalTicket,
 ): Promise<boolean> {
@@ -245,7 +244,7 @@ export async function tryEnqueuePromptIfBusy(
  * Media sizes are raw Telegram file_size values, not expanded data-URI bytes.
  */
 export async function rejectQueuedMediaBeforePreparation(
-  ctx: Context,
+  ctx: ChatContext,
   mediaBytes: number | undefined,
 ): Promise<boolean> {
   if (!isBusy() || !isPromptQueueEnabled() || !ctx.chat) {
@@ -333,9 +332,7 @@ export async function dispatchNextQueuedPrompt(): Promise<void> {
     );
 
     try {
-      const dispatched = await processUserPrompt(ctx, item, deps, {
-        ...(item.responseMode ? { responseMode: item.responseMode } : {}),
-      });
+      const dispatched = await processUserPrompt(ctx, item, deps);
       if (!dispatched) {
         logger.warn(`[PromptQueue] Queued prompt was not dispatched: id=${item.id}`);
       }
@@ -347,7 +344,7 @@ export async function dispatchNextQueuedPrompt(): Promise<void> {
   }
 }
 
-async function replyWithKeyboard(ctx: Context, text: string): Promise<void> {
+async function replyWithKeyboard(ctx: ChatContext, text: string): Promise<void> {
   const keyboard = promptDeps?.keyboardManager.getKeyboard();
   await ctx.reply(text, keyboard ? { reply_markup: keyboard } : {}).catch((err) => {
     logger.error("[PromptQueue] Failed to send queue reply:", err);

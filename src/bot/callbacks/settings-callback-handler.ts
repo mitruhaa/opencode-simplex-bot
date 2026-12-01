@@ -1,6 +1,5 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
-import { isTtsConfigured } from "../../app/services/tts-service.js";
 import {
   getDeleteCompactProgressOnFinish,
   getOutputMode,
@@ -10,7 +9,6 @@ import {
   getShowAssistantRunFooter,
   getShowBackgroundSessionNotifications,
   getShowThinkingContent,
-  getTtsMode,
   setDeleteCompactProgressOnFinish,
   setOutputMode,
   setPromptQueueMode,
@@ -19,10 +17,8 @@ import {
   setSendDiffFileAttachments,
   setShowAssistantRunFooter,
   setShowThinkingContent,
-  setTtsMode,
   type PromptQueueMode,
   type ResponseStreamingMode,
-  type TtsMode,
 } from "../../app/stores/settings-store.js";
 import { t } from "../../i18n/index.js";
 import { opencodeServerVersion } from "../../opencode/client.js";
@@ -39,32 +35,7 @@ import {
   SETTINGS_PROMPT_QUEUE_CALLBACK,
   SETTINGS_RESPONSE_STREAMING_CALLBACK,
   SETTINGS_THINKING_CONTENT_CALLBACK,
-  SETTINGS_TTS_CALLBACK,
 } from "../menus/settings-menu.js";
-
-function getTtsSavedMessageKey(mode: TtsMode): "tts.off" | "tts.all" | "tts.auto" {
-  if (mode === "all") {
-    return "tts.all";
-  }
-
-  if (mode === "auto") {
-    return "tts.auto";
-  }
-
-  return "tts.off";
-}
-
-function getNextTtsMode(mode: TtsMode): TtsMode {
-  if (mode === "off") {
-    return "all";
-  }
-
-  if (mode === "all") {
-    return "auto";
-  }
-
-  return "off";
-}
 
 /** V2 cycles Off → Queue → Steer; V1 toggles its own queue on and off. */
 function getNextPromptQueueMode(mode: PromptQueueMode): PromptQueueMode {
@@ -80,15 +51,13 @@ function getNextPromptQueueMode(mode: PromptQueueMode): PromptQueueMode {
 }
 
 function getNextResponseStreamingMode(mode: ResponseStreamingMode): ResponseStreamingMode {
-  if (mode === "edit") return "draft";
-  if (mode === "draft") return "off";
-  return "edit";
+  return mode === "edit" ? "off" : "edit";
 }
 
 export type SettingsCallbackDeps = Pick<AppContainer, "interactionManager">;
 
 export async function handleSettingsCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SettingsCallbackDeps,
 ): Promise<boolean> {
   const callbackData = ctx.callbackQuery?.data;
@@ -178,23 +147,6 @@ export async function handleSettingsCallback(
       setShowBackgroundSessionNotifications(!getShowBackgroundSessionNotifications());
       const { text, keyboard } = buildSettingsMenuView();
       await ctx.answerCallbackQuery({ text: t("settings.saved") });
-      await ctx.editMessageText(text, {
-        reply_markup: appendInlineMenuCancelButton(keyboard, "settings"),
-      });
-      return true;
-    }
-
-    if (callbackData === SETTINGS_TTS_CALLBACK) {
-      const nextMode = getNextTtsMode(getTtsMode());
-
-      if (nextMode !== "off" && !isTtsConfigured()) {
-        await ctx.answerCallbackQuery({ text: t("tts.not_configured"), show_alert: true });
-        return true;
-      }
-
-      setTtsMode(nextMode);
-      const { text, keyboard } = buildSettingsMenuView();
-      await ctx.answerCallbackQuery({ text: t(getTtsSavedMessageKey(nextMode)) });
       await ctx.editMessageText(text, {
         reply_markup: appendInlineMenuCancelButton(keyboard, "settings"),
       });

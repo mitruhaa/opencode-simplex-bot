@@ -40,4 +40,4 @@ settings.json.*
 npm-debug.log*
 
 # Local systemd service file
-opencode-telegram-bot.service
+opencode-simplex-bot.service

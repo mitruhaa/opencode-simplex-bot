@@ -1,4 +1,5 @@
-import { Bot, Context } from "grammy";
+import type { ChatBot } from "../../chat/api.js";
+import type { ChatContext } from "../../chat/context.js";
 import type { FilePartInput, TextPartInput } from "@opencode-ai/sdk/v2";
 import type { Model } from "@opencode-ai/sdk/v2";
 import { opencodeClient, opencodeV2Client } from "../../opencode/client.js";
@@ -9,7 +10,7 @@ import {
   setCurrentSession,
 } from "../../app/services/session-service.js";
 import { ingestSessionInfoForCache } from "../../app/services/session-cache-service.js";
-import { getCurrentProject, getTtsMode } from "../../app/stores/settings-store.js";
+import { getCurrentProject } from "../../app/stores/settings-store.js";
 import { getStoredAgent, resolveProjectAgent } from "../../app/services/agent-selection-service.js";
 import { getStoredModel } from "../../app/services/model-selection-service.js";
 import { formatVariantForButton } from "../../app/services/variant-selection-service.js";
@@ -34,7 +35,7 @@ import {
 import { resolvePendingAttachment } from "../../app/services/prompt-attachment-service.js";
 import { getMissingFolderNotice } from "../../app/services/missing-folder-notice-service.js";
 import {
-  downloadTelegramFile,
+  downloadChatFile,
   toDataUri,
 } from "../../app/services/file-download-service.js";
 import {
@@ -45,36 +46,20 @@ import type { IncomingPrompt } from "../../app/types/prompt.js";
 import type { HandoverSelection } from "../../app/managers/prompt-handover-manager.js";
 
 /** Module-level references for async callbacks that don't have ctx. */
-let botInstance: Bot<Context> | null = null;
+let botInstance: ChatBot | null = null;
 let chatIdInstance: number | null = null;
-const promptResponseModes = new Map<string, PromptResponseMode>();
-
-export type PromptResponseMode = "text_only" | "text_and_tts";
 
 type ProcessPromptOptions = {
-  responseMode?: PromptResponseMode;
   /** Sends even when the project folder is gone, leaving the failure to the send itself. */
   skipProjectFolderCheck?: boolean;
 };
 
-export function getPromptBotInstance(): Bot<Context> | null {
+export function getPromptBotInstance(): ChatBot | null {
   return botInstance;
 }
 
 export function getPromptChatId(): number | null {
   return chatIdInstance;
-}
-
-export function setPromptResponseMode(sessionId: string, responseMode: PromptResponseMode): void {
-  promptResponseModes.set(sessionId, responseMode);
-}
-
-export function clearPromptResponseMode(sessionId: string): void {
-  promptResponseModes.delete(sessionId);
-}
-
-export function getPromptResponseMode(sessionId: string): PromptResponseMode | null {
-  return promptResponseModes.get(sessionId) ?? null;
 }
 
 async function isSessionBusy(sessionId: string, directory: string): Promise<boolean> {
@@ -127,10 +112,10 @@ export interface ProcessPromptDeps
     | "resetInteractions"
     | "summaryAggregator"
   > {
-  bot: Bot<Context>;
+  bot: ChatBot;
   ensureEventSubscription: (directory: string) => Promise<void>;
   downloadFile?: (
-    api: Context["api"],
+    api: ChatContext["api"],
     fileId: string,
   ) => Promise<{ buffer: Buffer; filePath: string }>;
   getModelCapabilities?: (
@@ -146,7 +131,7 @@ export interface ProcessPromptDeps
  * The message text stays as a record of what went with the prompt.
  */
 async function retireAttachmentConfirmation(
-  ctx: Context,
+  ctx: ChatContext,
   messageId: number | undefined,
 ): Promise<void> {
   if (!messageId || !ctx.chat) {
@@ -160,7 +145,7 @@ async function retireAttachmentConfirmation(
 
 /**
  * Processes a user prompt: ensures project/session, subscribes to events, and sends
- * the prompt to OpenCode. Used by text, voice, and photo message handlers.
+ * the prompt to OpenCode. Used by text, photo, and document message handlers.
  *
  * @param ctx - Grammy context
  * @param input - Text and attachment content of the prompt
@@ -168,7 +153,7 @@ async function retireAttachmentConfirmation(
  * @returns true if the prompt was dispatched, false if it was blocked/failed early.
  */
 export async function processUserPrompt(
-  ctx: Context,
+  ctx: ChatContext,
   input: IncomingPrompt,
   deps: ProcessPromptDeps,
   options: ProcessPromptOptions = {},
@@ -182,8 +167,6 @@ export async function processUserPrompt(
     interactionManager,
     keyboardManager,
   } = deps;
-  const responseMode =
-    options.responseMode ?? (getTtsMode() === "all" ? "text_and_tts" : "text_only");
 
   if (
     input.text.trim().length === 0 &&
@@ -313,7 +296,6 @@ export async function processUserPrompt(
       agent: currentAgent,
       providerID: storedModel.providerID,
       modelID: storedModel.modelID,
-      responseMode,
     });
 
     if (preparedText.trim().length > 0) {
@@ -333,7 +315,6 @@ export async function processUserPrompt(
           foregroundSessionState.markIdle(currentSession.id);
           void markAttachedSessionIdle(currentSession.id, deps);
           assistantRunState.clearRun(currentSession.id, "session_prompt_api_error");
-          clearPromptResponseMode(currentSession.id);
           const details = formatErrorDetails(error, 6000);
           logger.error(
             "[Bot] OpenCode API returned an error for session.promptAsync",
@@ -355,7 +336,6 @@ export async function processUserPrompt(
         foregroundSessionState.markIdle(currentSession.id);
         void markAttachedSessionIdle(currentSession.id, deps);
         assistantRunState.clearRun(currentSession.id, "session_prompt_background_error");
-        clearPromptResponseMode(currentSession.id);
         const details = formatErrorDetails(error, 6000);
         logger.error("[Bot] session.promptAsync background task failed", promptErrorLogContext);
         logger.error("[Bot] session.promptAsync background failure details:", details);
@@ -400,7 +380,7 @@ interface PreparedPromptRequest {
 }
 
 async function consumePendingAttachment(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProcessPromptDeps,
   attachment: PendingAttachment,
 ): Promise<void> {
@@ -414,7 +394,7 @@ async function consumePendingAttachment(
  * sent then, and a file attached from /ls is dropped as after any failed send.
  */
 async function replyIfProjectFolderMissing(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProcessPromptDeps,
   folder: string,
 ): Promise<boolean> {
@@ -436,7 +416,7 @@ async function replyIfProjectFolderMissing(
  * Returns null when the prompt cannot be sent; the user has been told why.
  */
 async function preparePromptRequest(
-  ctx: Context,
+  ctx: ChatContext,
   input: IncomingPrompt,
   deps: ProcessPromptDeps,
   currentSession: { id: string; directory: string },
@@ -554,7 +534,6 @@ export async function startPromptRun(
     agent: string | undefined;
     providerID: string;
     modelID: string;
-    responseMode: PromptResponseMode;
   },
 ): Promise<void> {
   deps.foregroundSessionState.markBusy(session.id, session.directory);
@@ -565,14 +544,12 @@ export async function startPromptRun(
     configuredProviderID: run.providerID,
     configuredModelID: run.modelID,
   });
-  setPromptResponseMode(session.id, run.responseMode);
 }
 
 /** Opens a run for a prompt OpenCode picked up from its inbox, with the stored agent and model. */
 export async function startInboxPromptRun(
   session: { id: string; directory: string },
   deps: PromptRunDeps,
-  responseMode: PromptResponseMode | undefined,
 ): Promise<void> {
   const agent = await resolveProjectAgent(getStoredAgent());
   const model = getStoredModel();
@@ -580,7 +557,6 @@ export async function startInboxPromptRun(
     agent,
     providerID: model.providerID,
     modelID: model.modelID,
-    responseMode: responseMode ?? (getTtsMode() === "all" ? "text_and_tts" : "text_only"),
   });
 }
 
@@ -590,7 +566,7 @@ export async function startInboxPromptRun(
  * when it was not sent; the user has been told why.
  */
 export async function admitPromptToInbox(
-  ctx: Context,
+  ctx: ChatContext,
   input: IncomingPrompt,
   deps: ProcessPromptDeps,
   delivery: V2InboxDelivery,
@@ -660,7 +636,7 @@ type HandedOverPromptDeps = Pick<ProcessPromptDeps, "downloadFile" | "getModelCa
  * Returns null when nothing is left to send.
  */
 export async function prepareHandedOverPrompt(
-  api: Context["api"],
+  api: ChatContext["api"],
   input: IncomingPrompt,
   session: { id: string; directory: string },
   selection: HandoverSelection,
@@ -680,7 +656,7 @@ export async function prepareHandedOverPrompt(
  * the inbox id, or null when it was not sent; failures are logged, not posted.
  */
 export async function admitHandedOverPromptToInbox(
-  api: Context["api"],
+  api: ChatContext["api"],
   input: IncomingPrompt,
   session: { id: string; directory: string },
   selection: HandoverSelection,
@@ -707,7 +683,7 @@ export async function admitHandedOverPromptToInbox(
 type PromptPreparationReply = ((text: string) => Promise<unknown>) | null;
 
 async function prepareTelegramPhotos(
-  api: Context["api"],
+  api: ChatContext["api"],
   input: IncomingPrompt,
   deps: HandedOverPromptDeps,
   storedModel: { providerID: string; modelID: string },
@@ -741,7 +717,7 @@ async function prepareTelegramPhotos(
     isAlbum || input.photos.length > 1 ? t("bot.files_downloading") : t("bot.photo_downloading"),
   );
 
-  const downloadFile = deps.downloadFile ?? downloadTelegramFile;
+  const downloadFile = deps.downloadFile ?? downloadChatFile;
 
   try {
     const downloadedParts: FilePartInput[] = [];

@@ -1,5 +1,5 @@
-import { InputFile } from "grammy";
-import type { InputRichMessage } from "grammy/types";
+import { OutgoingFile } from "../../chat/api.js";
+import type { RichBlock } from "../../chat/rich-message.js";
 import {
   readAssistantImage,
   type AssistantImageFailure,
@@ -10,7 +10,7 @@ import { countRichMedia } from "../render/rich-blocks.js";
 import type { TelegramRenderedPart, TelegramRichBlock } from "../render/types.js";
 import { isTelegramBadRequestError } from "./send-with-markdown-fallback.js";
 
-type UploadBlock = NonNullable<InputRichMessage["blocks"]>[number];
+type UploadBlock = RichBlock;
 interface ResolvedPhoto {
   block: UploadBlock;
   name: string;
@@ -38,7 +38,7 @@ async function imageBlocks(
       } else {
         const photo: UploadBlock = {
           type: "photo",
-          photo: { type: "photo", media: new InputFile(result.bytes, result.filename) },
+          photo: { type: "photo", media: new OutgoingFile(result.bytes, result.filename) },
         };
         output.push(photo);
         photos.push({ block: photo, name: image.name });

@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { UserMessageItem } from "../../app/services/message-history-service.js";
 import { t } from "../../i18n/index.js";
 

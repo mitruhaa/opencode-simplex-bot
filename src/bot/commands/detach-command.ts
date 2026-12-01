@@ -1,4 +1,4 @@
-import { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getCurrentProject } from "../../app/stores/settings-store.js";
 import {
@@ -8,7 +8,6 @@ import {
 } from "../../app/services/session-service.js";
 import { formatSessionTitle } from "../../app/formatters/session-title-formatter.js";
 import { detachAttachedSession } from "../../app/services/attach-service.js";
-import { clearPromptResponseMode } from "../handlers/prompt.js";
 import { handOverPromptQueue } from "../handlers/prompt-handover.js";
 import { logger } from "../../utils/logger.js";
 import { t } from "../../i18n/index.js";
@@ -26,7 +25,7 @@ export type DetachCommandDeps = Pick<
 >;
 
 export async function detachCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: DetachCommandDeps,
 ): Promise<void> {
   try {
@@ -48,7 +47,6 @@ export async function detachCommand(
     // finds nothing to withdraw.
     await handOverPromptQueue(currentSession);
     detachAttachedSession("detach_command", deps);
-    clearPromptResponseMode(currentSession.id);
     deps.foregroundSessionState.markIdle(currentSession.id);
     deps.assistantRunState.clearRun(currentSession.id, "detach_command");
     deps.resetInteractions("detach_command");

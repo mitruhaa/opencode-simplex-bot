@@ -1,4 +1,4 @@
-import { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { t } from "../../i18n/index.js";
 import { getLocalizedBotCommands } from "./definitions.js";
 
@@ -9,6 +9,6 @@ function formatHelpText(): string {
   return `📖 ${t("cmd.description.help")}\n\n${lines.join("\n")}\n\n${t("help.keyboard_hint")}`;
 }
 
-export async function helpCommand(ctx: Context): Promise<void> {
+export async function helpCommand(ctx: ChatContext): Promise<void> {
   await ctx.reply(formatHelpText());
 }

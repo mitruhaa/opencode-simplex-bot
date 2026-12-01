@@ -1,11 +1,11 @@
-import type { Api, RawApi } from "grammy";
+import type { ChatApi } from "../../chat/api.js";
 import {
   buildExternalUserInputNotification,
   type ExternalUserInputNotification,
 } from "../../app/services/external-user-input-service.js";
 import { sendBotText } from "./telegram-text.js";
 
-type SendMessageApi = Pick<Api<RawApi>, "sendMessage">;
+type SendMessageApi = Pick<ChatApi, "sendMessage">;
 
 interface DeliverExternalUserInputParams {
   api: SendMessageApi;

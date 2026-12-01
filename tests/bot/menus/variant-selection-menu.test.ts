@@ -1,5 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
+import type { InlineKeyboard } from "../../../src/chat/keyboards.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context, InlineKeyboard } from "grammy";
 
 const mocked = vi.hoisted(() => ({
   getAvailableVariantsMock: vi.fn(),
@@ -36,7 +37,7 @@ function mockContext() {
   return {
     chat: { id: 123 },
     reply: vi.fn().mockResolvedValue({ message_id: 42 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 const model = { providerID: "openai", modelID: "gpt-5", variant: "default" };

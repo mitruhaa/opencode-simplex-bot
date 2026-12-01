@@ -10,9 +10,13 @@ export interface RuntimePaths {
   logsDirPath: string;
   runDirPath: string;
   localCommandsDirPath: string;
+  /** SimpleX database, pairing state and staged files; owner-only. */
+  simplexDirPath: string;
+  /** Data of the Tor instance the bot starts itself in onion mode. */
+  torDirPath: string;
 }
 
-const APP_DIR_NAME = "opencode-telegram-bot";
+const APP_DIR_NAME = "opencode-simplex-bot";
 
 function getInstalledAppHome(): string {
   if (process.platform === "win32") {
@@ -29,7 +33,7 @@ function getInstalledAppHome(): string {
 }
 
 function resolveAppHome(mode: RuntimeMode): string {
-  const homeOverride = process.env.OPENCODE_TELEGRAM_HOME;
+  const homeOverride = process.env.OPENCODE_SIMPLEX_HOME;
   if (homeOverride && homeOverride.trim().length > 0) {
     return path.resolve(homeOverride);
   }
@@ -53,5 +57,7 @@ export function getRuntimePaths(): RuntimePaths {
     logsDirPath: path.join(appHome, "logs"),
     runDirPath: path.join(appHome, "run"),
     localCommandsDirPath: path.join(appHome, "local-commands"),
+    simplexDirPath: path.join(appHome, "simplex"),
+    torDirPath: path.join(appHome, "tor"),
   };
 }

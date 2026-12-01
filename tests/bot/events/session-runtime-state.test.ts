@@ -6,7 +6,7 @@ vi.mock("../../../src/app/services/busy-reconciliation-service.js", () => ({
   setResponseStreamerForReconciliation: vi.fn(),
 }));
 
-const streamingMode = vi.hoisted(() => ({ value: "edit" as "edit" | "draft" }));
+const streamingMode = vi.hoisted(() => ({ value: "edit" as "edit" | "off" }));
 
 vi.mock("../../../src/app/stores/settings-store.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../src/app/stores/settings-store.js")>()),
@@ -252,7 +252,7 @@ describe("bot/events/session-runtime-state text sent early", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    streamingMode.value = "draft";
+    streamingMode.value = "edit";
     runtime = createRuntime();
   });
 
@@ -262,9 +262,9 @@ describe("bot/events/session-runtime-state text sent early", () => {
     vi.useRealTimers();
   });
 
-  it("selects only draft replies with text that was not sent yet", () => {
+  it("selects only replies held for their documents with text that was not sent yet", () => {
     streamText("message-1", "Analysis");
-    streamingMode.value = "edit";
+    runtime.holdReplyDocuments("session-1", "message-1");
     streamText("message-2", "Edited reply");
 
     expect(runtime.getUndeliveredAssistantDrafts("session-1")).toEqual([
@@ -308,13 +308,13 @@ describe("bot/events/session-runtime-state text sent early", () => {
     );
   });
 
-  it("keeps the records through an early draft completion and drops them at the real one", async () => {
+  it("keeps the records through an early completion and drops them at the real one", async () => {
     streamText("message-1", "Analysis");
     runtime.markAssistantTextDelivered("session-1", "message-1", "Analysis");
 
     await runtime.completeAssistantDraftEarly("session-1", "message-1");
-    streamingMode.value = "edit";
-    expect(runtime.getAssistantStreamMode("session-1", "message-1")).toBe("draft");
+    streamingMode.value = "off";
+    expect(runtime.getAssistantStreamMode("session-1", "message-1")).toBe("edit");
     expect(runtime.stripDeliveredAssistantText("session-1", "message-1", "Analysis")).toBe("");
 
     await runtime.completeAssistantResponse("session-1", "message-1");

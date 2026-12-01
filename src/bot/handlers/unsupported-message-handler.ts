@@ -1,8 +1,10 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import { t } from "../../i18n/index.js";
 import { logger } from "../../utils/logger.js";
 
 const UNSUPPORTED_CONTENT_FIELDS = [
+  "voice",
+  "audio",
   "video",
   "sticker",
   "animation",
@@ -12,11 +14,11 @@ const UNSUPPORTED_CONTENT_FIELDS = [
   "poll",
 ] as const;
 
-export async function handleUnsupportedMessage(ctx: Context): Promise<boolean> {
+export async function handleUnsupportedMessage(ctx: ChatContext): Promise<boolean> {
   return handleUnsupportedMessages([ctx]);
 }
 
-export async function handleUnsupportedMessages(contexts: Context[]): Promise<boolean> {
+export async function handleUnsupportedMessages(contexts: ChatContext[]): Promise<boolean> {
   const unsupportedContexts = contexts.filter((ctx) => getUnsupportedFields(ctx).length > 0);
   const replyContext = unsupportedContexts[0];
   if (!replyContext) {
@@ -41,7 +43,7 @@ export async function handleUnsupportedMessages(contexts: Context[]): Promise<bo
   return true;
 }
 
-function getUnsupportedFields(ctx: Context): string[] {
+function getUnsupportedFields(ctx: ChatContext): string[] {
   const message = ctx.message;
   if (!message) {
     return [];

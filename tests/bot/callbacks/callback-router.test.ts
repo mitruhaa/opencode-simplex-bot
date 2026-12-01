@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { defined } from "../../helpers/defined.js";
 
 const mocked = vi.hoisted(() => ({
@@ -306,14 +306,14 @@ function registerAndGetCallback() {
       resetInteractionError: mocked.resetInteractionError,
     }),
   });
-  return defined(bot.on.mock.calls[0]?.[1]) as (ctx: Context) => Promise<void>;
+  return defined(bot.on.mock.calls[0]?.[1]) as (ctx: ChatContext) => Promise<void>;
 }
 
-function createCallbackContext(data = "unknown"): Context {
+function createCallbackContext(data = "unknown"): ChatContext {
   return {
     callbackQuery: { data },
     from: { id: 1 },
     chat: { id: 2 },
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }

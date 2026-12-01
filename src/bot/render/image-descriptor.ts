@@ -8,8 +8,9 @@ export function imageDescriptorMedia(image: ImageDescriptor): string {
 }
 
 export function getImageDescriptor(block: TelegramRichBlock): ImageDescriptor | undefined {
-  if (block.type !== "photo" || !block.photo.media.startsWith(PREFIX)) {
+  const media = block.type === "photo" ? block.photo.media : undefined;
+  if (typeof media !== "string" || !media.startsWith(PREFIX)) {
     return undefined;
   }
-  return JSON.parse(block.photo.media.slice(PREFIX.length)) as ImageDescriptor;
+  return JSON.parse(media.slice(PREFIX.length)) as ImageDescriptor;
 }

@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { defined } from "../../helpers/defined.js";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
 
@@ -57,15 +57,15 @@ const KEYBOARD = { keyboard: [] };
 
 let replyMock: ReturnType<typeof vi.fn>;
 
-function makeContext(): Context {
+function makeContext(): ChatContext {
   return {
     chat: { id: 42 },
     api: { sendMessage: vi.fn() },
     reply: replyMock,
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function tryEnqueuePrompt(ctx: Context, text: string): Promise<boolean> {
+function tryEnqueuePrompt(ctx: ChatContext, text: string): Promise<boolean> {
   return tryEnqueueInput(ctx, createIncomingPrompt(text));
 }
 
@@ -304,7 +304,6 @@ describe("bot/handlers/prompt-queue-dispatch", () => {
           mediaBytes: 0,
         },
         DEPS,
-        {},
       );
       expect(defined(sendBotTextMock.mock.calls[0]?.[0]).rawFallbackText).toContain(
         "release screenshot",

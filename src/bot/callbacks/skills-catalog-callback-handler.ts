@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import { loadSkillsCatalog, type SkillCatalogItem } from "../../app/services/skills-catalog-service.js";
@@ -54,7 +54,7 @@ export interface ExecuteSkillParams {
   argumentsText: string;
 }
 
-function getCallbackMessageId(ctx: Context): number | null {
+function getCallbackMessageId(ctx: ChatContext): number | null {
   const message = ctx.callbackQuery?.message;
   if (!message || !("message_id" in message)) {
     return null;
@@ -156,7 +156,7 @@ export function clearSkillsInteraction(
 }
 
 export async function executeSkill(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProcessPromptDeps,
   params: ExecuteSkillParams,
 ): Promise<void> {
@@ -184,7 +184,7 @@ export async function executeSkill(
 }
 
 export async function handleSkillsCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SkillsCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -333,7 +333,7 @@ function startSkillsSearch(deps: SkillsSearchDeps): void {
 }
 
 export async function handleSkillsSearchTextInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SkillsSearchDeps,
 ): Promise<boolean> {
   const state = skillsSearchState(deps);
@@ -374,7 +374,7 @@ export async function handleSkillsSearchTextInput(
 }
 
 async function handleSkillsSearchCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: SkillsCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

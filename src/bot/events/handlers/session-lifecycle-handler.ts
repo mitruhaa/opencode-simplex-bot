@@ -3,7 +3,6 @@ import { logger } from "../../../utils/logger.js";
 import { markAttachedSessionIdle } from "../../../app/services/attach-service.js";
 import { getCurrentSession } from "../../../app/services/session-service.js";
 import { shouldSuppressUserAbortSessionError } from "../../../app/managers/abort-suppression-manager.js";
-import { clearPromptResponseMode } from "../../handlers/prompt.js";
 import { dispatchNextQueuedPrompt } from "../../handlers/prompt-queue-dispatch.js";
 import { wakePromptHandover } from "../../handlers/prompt-handover.js";
 import { resetStreamThrottle } from "../../streaming/stream-throttle.js";
@@ -100,7 +99,6 @@ export function registerSessionLifecycleHandlers(deps: SessionLifecycleDeps): vo
     const completedRun = deps.assistantRunState.isResponseCompleted(sessionId)
       ? deps.assistantRunState.finishRun(sessionId, "session_idle")
       : null;
-    clearPromptResponseMode(sessionId);
 
     const destination = policy.getDestination(sessionId);
     if (!destination) {
@@ -152,7 +150,6 @@ export function registerSessionLifecycleHandlers(deps: SessionLifecycleDeps): vo
     runtime.clearToolTracking(sessionId, "session_error", keepBackground);
 
     if (!destination) {
-      clearPromptResponseMode(sessionId);
       runtime.compactProgressStreamer.clearSession(sessionId, "session_error_no_bot_context");
       deps.assistantRunState.clearRun(sessionId, "session_error_no_bot_context");
       deps.foregroundSessionState.markIdle(sessionId);
@@ -160,7 +157,6 @@ export function registerSessionLifecycleHandlers(deps: SessionLifecycleDeps): vo
     }
 
     if (!policy.isForegroundSession(sessionId)) {
-      clearPromptResponseMode(sessionId);
       runtime.clearAssistantResponseSession(sessionId, "session_error_not_current");
       runtime.toolCallStreamer.clearSession(sessionId, "session_error_not_current");
       runtime.compactProgressStreamer.clearSession(sessionId, "session_error_not_current");
@@ -173,7 +169,6 @@ export function registerSessionLifecycleHandlers(deps: SessionLifecycleDeps): vo
     runtime.clearAssistantResponseSession(sessionId, "session_error");
     // Parked cards keep counting their background operations, as their full-mode lines do.
     runtime.compactProgressStreamer.discardOpenCard(sessionId, "session_error");
-    clearPromptResponseMode(sessionId);
     deps.assistantRunState.clearRun(sessionId, "session_error");
     await Promise.all([
       runtime.toolMessageBatcher.flushSession(sessionId, "session_error"),

@@ -20,7 +20,6 @@ import {
   getShowBackgroundSessionNotifications,
   getShowThinkingContent,
   getScheduledTasks,
-  getTtsMode,
   loadSettings,
   setCurrentProject,
   setCurrentSession,
@@ -43,8 +42,8 @@ describe("app/stores/settings-store", () => {
 
   beforeEach(async () => {
     delete process.env.INITIAL_SETTINGS_PRESET;
-    tempHome = await createTestHome("opencode-telegram-settings-store-");
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", tempHome);
+    tempHome = await createTestHome("opencode-simplex-settings-store-");
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", tempHome);
     setRuntimeMode("installed");
     __resetSettingsForTests();
   });
@@ -56,23 +55,19 @@ describe("app/stores/settings-store", () => {
     await rm(tempHome, { recursive: true, force: true });
   });
 
-  it.each([
-    { oldValue: true, expectedMode: "all" },
-    { oldValue: false, expectedMode: "off" },
-  ] as const)(
-    "migrates ttsEnabled=$oldValue to $expectedMode mode",
-    async ({ oldValue, expectedMode }) => {
-      await writeFile(
-        path.join(tempHome, "settings.json"),
-        JSON.stringify({ ttsEnabled: oldValue }, null, 2),
-      );
+  it("drops stored speech preferences", async () => {
+    await writeFile(
+      path.join(tempHome, "settings.json"),
+      JSON.stringify({ ttsEnabled: true, ttsMode: "all" }, null, 2),
+    );
 
-      await loadSettings();
+    await loadSettings();
+    await flushSettings();
 
-      expect(getTtsMode()).toBe(expectedMode);
-      await flushSettings();
-    },
-  );
+    const stored = JSON.parse(await readFile(path.join(tempHome, "settings.json"), "utf-8"));
+    expect(stored).not.toHaveProperty("ttsEnabled");
+    expect(stored).not.toHaveProperty("ttsMode");
+  });
 
   it("uses full output mode by default", async () => {
     await loadSettings();
@@ -217,7 +212,7 @@ describe("app/stores/settings-store", () => {
     vi.resetModules();
     vi.stubEnv(
       "INITIAL_SETTINGS_PRESET",
-      '{"showAssistantRunFooter":false,"compactOutputMode":true,"deleteCompactProgressOnFinish":true,"ttsMode":"auto","responseStreamingMode":"draft","sendDiffFileAttachments":false,"showThinkingContent":false,"promptQueueEnabled":true,"pinnedDashboardEnabled":false,"showBackgroundSessionNotifications":false}',
+      '{"showAssistantRunFooter":false,"compactOutputMode":true,"deleteCompactProgressOnFinish":true,"responseStreamingMode":"draft","sendDiffFileAttachments":false,"showThinkingContent":false,"promptQueueEnabled":true,"pinnedDashboardEnabled":false,"showBackgroundSessionNotifications":false}',
     );
 
     const store = await import("../../../src/app/stores/settings-store.js");
@@ -226,8 +221,7 @@ describe("app/stores/settings-store", () => {
     expect(store.getShowAssistantRunFooter()).toBe(false);
     expect(store.getOutputMode()).toBe("compact");
     expect(store.getDeleteCompactProgressOnFinish()).toBe(true);
-    expect(store.getTtsMode()).toBe("auto");
-    expect(store.getResponseStreamingMode()).toBe("draft");
+    expect(store.getResponseStreamingMode()).toBe("edit");
     expect(store.getSendDiffFileAttachments()).toBe(false);
     expect(store.getShowThinkingContent()).toBe(false);
     expect(store.getPromptQueueMode()).toBe("queue");
@@ -249,7 +243,7 @@ describe("app/stores/settings-store", () => {
     );
     vi.resetModules();
     vi.stubEnv("INITIAL_SETTINGS_PRESET", '{"showAssistantRunFooter":false}');
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", tempHome);
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", tempHome);
 
     const store = await import("../../../src/app/stores/settings-store.js");
     await store.loadSettings();
@@ -314,12 +308,13 @@ describe("app/stores/settings-store", () => {
       );
       vi.resetModules();
       vi.stubEnv("INITIAL_SETTINGS_PRESET", '{"responseStreamingMode":"off"}');
-      vi.stubEnv("OPENCODE_TELEGRAM_HOME", tempHome);
+      vi.stubEnv("OPENCODE_SIMPLEX_HOME", tempHome);
 
       const store = await import("../../../src/app/stores/settings-store.js");
       await store.loadSettings();
 
-      expect(store.getResponseStreamingMode()).toBe(storedMode ?? "off");
+      // A stored "draft" is legacy and streams by editing.
+      expect(store.getResponseStreamingMode()).toBe(storedMode === undefined ? "off" : "edit");
       await store.flushSettings();
       vi.unstubAllEnvs();
       vi.resetModules();
@@ -333,7 +328,7 @@ describe("app/stores/settings-store", () => {
     );
     vi.resetModules();
     vi.stubEnv("INITIAL_SETTINGS_PRESET", '{"showBackgroundSessionNotifications":false}');
-    vi.stubEnv("OPENCODE_TELEGRAM_HOME", tempHome);
+    vi.stubEnv("OPENCODE_SIMPLEX_HOME", tempHome);
 
     const store = await import("../../../src/app/stores/settings-store.js");
     await store.loadSettings();
@@ -404,8 +399,11 @@ describe("app/stores/settings-store", () => {
     expect(getResponseStreamingMode()).toBe("edit");
   });
 
-  it.each(["draft", "off"] as const)("loads response streaming mode %s from settings.json", async (mode) => {
-    await writeFile(path.join(tempHome, "settings.json"), JSON.stringify({ responseStreamingMode: mode }));
+  it.each([
+    ["draft", "edit"],
+    ["off", "off"],
+  ] as const)("loads response streaming mode %s from settings.json as %s", async (stored, mode) => {
+    await writeFile(path.join(tempHome, "settings.json"), JSON.stringify({ responseStreamingMode: stored }));
 
     await loadSettings();
 
@@ -642,7 +640,7 @@ describe("app/stores/settings-store", () => {
         } else {
           void setScheduledTasksConfirmed([]);
         }
-        vi.stubEnv("OPENCODE_TELEGRAM_HOME", otherHome);
+        vi.stubEnv("OPENCODE_SIMPLEX_HOME", otherHome);
         __resetSettingsForTests();
         await flushSettings();
 
@@ -669,7 +667,7 @@ describe("app/stores/settings-store", () => {
       writeFile: async (...args: Parameters<typeof originalFs.writeFile>) => {
         await originalFs.writeFile(...args);
         if (args[0] === path.join(tempHome, "settings.json.tmp")) {
-          vi.stubEnv("OPENCODE_TELEGRAM_HOME", otherHome);
+          vi.stubEnv("OPENCODE_SIMPLEX_HOME", otherHome);
         }
       },
     }));
@@ -677,7 +675,7 @@ describe("app/stores/settings-store", () => {
       await loadSettings();
       setOutputMode("compact");
       await flushSettings();
-      expect(process.env.OPENCODE_TELEGRAM_HOME).toBe(otherHome);
+      expect(process.env.OPENCODE_SIMPLEX_HOME).toBe(otherHome);
       const rotated = JSON.parse(await readFile(path.join(tempHome, "settings.json.bak"), "utf8"));
       expect(rotated).not.toHaveProperty("currentAgent");
       expect(await readFile(path.join(otherHome, "settings.json.bak"), "utf8")).toBe(sentinel);

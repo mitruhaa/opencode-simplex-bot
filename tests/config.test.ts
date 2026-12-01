@@ -24,8 +24,6 @@ beforeEach(() => {
 
 describe("opencode server mode", () => {
   beforeEach(() => {
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-telegram-token");
-    vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
     vi.stubEnv("OPENCODE_SERVER_VERSION", "v2");
@@ -107,8 +105,6 @@ describe("opencode server mode", () => {
 
 describe("config boolean env parsing", () => {
   beforeEach(() => {
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-telegram-token");
-    vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
     vi.stubEnv("OPENCODE_AUTO_RESTART_ENABLED", "");
@@ -376,166 +372,62 @@ describe("config boolean env parsing", () => {
 
     expect(config.opencode.monitorIntervalSec).toBe(300);
   });
-
-  it("keeps TTS credentials unset when dedicated vars are missing", async () => {
-    vi.stubEnv("STT_API_URL", "https://api.openai.com/v1");
-    vi.stubEnv("STT_API_KEY", "sk-test-key");
-    vi.stubEnv("TTS_PROVIDER", "");
-    vi.stubEnv("TTS_API_URL", "");
-    vi.stubEnv("TTS_API_KEY", "");
-    vi.stubEnv("TTS_MODEL", "");
-    vi.stubEnv("TTS_VOICE", "");
-
-    const config = await loadConfig();
-
-    expect(config.tts.apiUrl).toBe("");
-    expect(config.tts.apiKey).toBe("");
-    expect(config.tts.model).toBe("gpt-4o-mini-tts");
-    expect(config.tts.voice).toBe("alloy");
-  });
-
-  it("accepts ElevenLabs as a TTS provider", async () => {
-    vi.stubEnv("TTS_PROVIDER", "elevenlabs");
-    vi.stubEnv("TTS_API_URL", "https://api.elevenlabs.io/v1");
-    vi.stubEnv("TTS_API_KEY", "xi-test-key");
-    vi.stubEnv("TTS_MODEL", "eleven_flash_v2_5");
-    vi.stubEnv("TTS_VOICE", "nPczCjzI2devNBz1zQrb");
-
-    const config = await loadConfig();
-
-    expect(config.tts.provider).toBe("elevenlabs");
-    expect(config.tts.apiUrl).toBe("https://api.elevenlabs.io/v1");
-    expect(config.tts.apiKey).toBe("xi-test-key");
-    expect(config.tts.model).toBe("eleven_flash_v2_5");
-    expect(config.tts.voice).toBe("nPczCjzI2devNBz1zQrb");
-  });
-
-  it("uses ElevenLabs defaults for ElevenLabs TTS", async () => {
-    vi.stubEnv("TTS_PROVIDER", "elevenlabs");
-    vi.stubEnv("TTS_MODEL", "");
-    vi.stubEnv("TTS_VOICE", "");
-
-    const config = await loadConfig();
-
-    expect(config.tts.model).toBe("eleven_flash_v2_5");
-    expect(config.tts.voice).toBe("21m00Tcm4TlvDq8ikWAM");
-  });
 });
 
-describe("config telegram reverse-proxy", () => {
+describe("config simplex", () => {
   beforeEach(() => {
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-telegram-token");
-    vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
-    delete process.env.TELEGRAM_PROXY_URL;
-    delete process.env.TELEGRAM_API_ROOT;
-    delete process.env.TELEGRAM_PROXY_SECRET;
-    delete process.env.TELEGRAM_FORCE_IPV4;
   });
 
-  // Drive buildTelegramConfig directly: re-importing the whole config module to
-  // observe a top-level throw turned out to be flaky under vitest (the module
-  // evaluation error propagates through the module loader rather than as a
-  // simple promise rejection). The exported builder is the unit under test.
   async function loadBuilder() {
     const module = await import("../src/config.js");
-    return module.buildTelegramConfig;
+    return module.buildSimplexConfig;
   }
 
-  it("leaves apiRoot and proxySecret empty when neither env var is set", async () => {
-    const buildTelegramConfig = await loadBuilder();
-    const telegram = buildTelegramConfig();
+  it("uses private defaults", async () => {
+    for (const key of [
+      "SIMPLEX_BOT_NAME",
+      "ONION_MODE",
+      "TOR_SOCKS_PROXY",
+      "SIMPLEX_SMP_SERVERS",
+      "SIMPLEX_XFTP_SERVERS",
+      "SIMPLEX_MESSAGE_TTL_SECONDS",
+      "SIMPLEX_HISTORY_TTL_SECONDS",
+    ]) {
+      vi.stubEnv(key, "");
+    }
+    const simplex = (await loadBuilder())();
 
-    expect(telegram.apiRoot).toBe("");
-    expect(telegram.proxySecret).toBe("");
+    expect(simplex).toMatchObject({
+      botName: "OpenCode",
+      onionMode: false,
+      torSocksProxy: "127.0.0.1:9050",
+      smpServers: [],
+      xftpServers: [],
+      messageTtlSeconds: 0,
+      historyTtlSeconds: 86_400,
+      maxFileSizeMb: 20,
+      staleMessageSeconds: 300,
+    });
   });
 
-  it("disables forced IPv4 by default", async () => {
-    const buildTelegramConfig = await loadBuilder();
+  it("parses onion mode and relay lists", async () => {
+    vi.stubEnv("ONION_MODE", "true");
+    vi.stubEnv("SIMPLEX_SMP_SERVERS", "smp://a@x.onion, smp://b@y.onion");
+    vi.stubEnv("SIMPLEX_XFTP_SERVERS", "xftp://c@z.onion");
+    vi.stubEnv("SIMPLEX_MESSAGE_TTL_SECONDS", "3600");
+    const simplex = (await loadBuilder())();
 
-    expect(buildTelegramConfig().forceIpv4).toBe(false);
-  });
-
-  it("parses TELEGRAM_FORCE_IPV4 as a boolean", async () => {
-    vi.stubEnv("TELEGRAM_FORCE_IPV4", "true");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(buildTelegramConfig().forceIpv4).toBe(true);
-  });
-
-  it("allows TELEGRAM_FORCE_IPV4 together with reverse proxy settings", async () => {
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com");
-    vi.stubEnv("TELEGRAM_PROXY_SECRET", "shared-secret");
-    vi.stubEnv("TELEGRAM_FORCE_IPV4", "true");
-    const buildTelegramConfig = await loadBuilder();
-
-    const telegram = buildTelegramConfig();
-    expect(telegram.apiRoot).toBe("https://tg-proxy.example.com");
-    expect(telegram.proxySecret).toBe("shared-secret");
-    expect(telegram.forceIpv4).toBe(true);
-  });
-
-  it("strips a trailing slash from TELEGRAM_API_ROOT", async () => {
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com/");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(buildTelegramConfig().apiRoot).toBe("https://tg-proxy.example.com");
-  });
-
-  it("strips multiple trailing slashes from TELEGRAM_API_ROOT", async () => {
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com///");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(buildTelegramConfig().apiRoot).toBe("https://tg-proxy.example.com");
-  });
-
-  it("preserves TELEGRAM_API_ROOT that has no trailing slash", async () => {
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(buildTelegramConfig().apiRoot).toBe("https://tg-proxy.example.com");
-  });
-
-  it("accepts TELEGRAM_API_ROOT together with TELEGRAM_PROXY_SECRET", async () => {
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com");
-    vi.stubEnv("TELEGRAM_PROXY_SECRET", "shared-secret");
-    const buildTelegramConfig = await loadBuilder();
-
-    const telegram = buildTelegramConfig();
-    expect(telegram.apiRoot).toBe("https://tg-proxy.example.com");
-    expect(telegram.proxySecret).toBe("shared-secret");
-  });
-
-  it("allows TELEGRAM_PROXY_URL alone without TELEGRAM_API_ROOT", async () => {
-    vi.stubEnv("TELEGRAM_PROXY_URL", "socks5://forward.example.com:1080");
-    const buildTelegramConfig = await loadBuilder();
-
-    const telegram = buildTelegramConfig();
-    expect(telegram.proxyUrl).toBe("socks5://forward.example.com:1080");
-    expect(telegram.apiRoot).toBe("");
-  });
-
-  it("rejects TELEGRAM_PROXY_URL combined with TELEGRAM_API_ROOT", async () => {
-    vi.stubEnv("TELEGRAM_PROXY_URL", "socks5://forward.example.com:1080");
-    vi.stubEnv("TELEGRAM_API_ROOT", "https://tg-proxy.example.com");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(() => buildTelegramConfig()).toThrow(/cannot be used together/i);
-  });
-
-  it("rejects TELEGRAM_PROXY_SECRET without TELEGRAM_API_ROOT", async () => {
-    vi.stubEnv("TELEGRAM_PROXY_SECRET", "shared-secret");
-    const buildTelegramConfig = await loadBuilder();
-
-    expect(() => buildTelegramConfig()).toThrow(/TELEGRAM_PROXY_SECRET requires TELEGRAM_API_ROOT/);
+    expect(simplex.onionMode).toBe(true);
+    expect(simplex.smpServers).toEqual(["smp://a@x.onion", "smp://b@y.onion"]);
+    expect(simplex.xftpServers).toEqual(["xftp://c@z.onion"]);
+    expect(simplex.messageTtlSeconds).toBe(3600);
   });
 });
 
 describe("config OpenCode server version", () => {
   beforeEach(() => {
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-telegram-token");
-    vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
     vi.stubEnv("OPENCODE_API_URL", "");
@@ -580,8 +472,6 @@ describe("config health port", () => {
   const inContainer = vi.fn(() => false);
 
   beforeEach(() => {
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-telegram-token");
-    vi.stubEnv("TELEGRAM_ALLOWED_USER_ID", "123456789");
     vi.stubEnv("OPENCODE_MODEL_PROVIDER", "test-provider");
     vi.stubEnv("OPENCODE_MODEL_ID", "test-model");
     vi.stubEnv("BOT_HEALTH_PORT", "");

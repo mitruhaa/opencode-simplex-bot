@@ -3,7 +3,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const zh: I18nDictionary = {
   "assistant.image.unavailable": "图片不可用：{name}",
   "assistant.image.unsupported": "不支持的图片格式：{name}",
-  "assistant.image.too_large": "图片超出 Telegram 照片限制：{name}",
+  "assistant.image.too_large": "图片过大，无法发送：{name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 请输入项目名称：",
   "projects.search.results": "\"{query}\" 的搜索结果：",
@@ -50,13 +50,13 @@ export const zh: I18nDictionary = {
   "error.generic": "🔴 出现了一些问题。",
 
   "interaction.blocked.expired": "⚠️ 此交互已过期。请重新开始。",
-  "interaction.blocked.expected_callback": "⚠️ 此步骤请使用内联按钮，或点击取消。",
+  "interaction.blocked.expected_callback": "⚠️ 此步骤请点按上方的一个选项，或点按取消。",
   "interaction.blocked.expected_text": "⚠️ 此步骤请发送一条文本消息。",
   "interaction.blocked.expected_command": "⚠️ 此步骤请发送一条命令。",
   "interaction.blocked.command_not_allowed": "⚠️ 当前步骤不可用此命令。",
   "interaction.blocked.finish_current": "⚠️ 请先完成当前交互（回答或取消），然后再打开其他菜单。",
 
-  "inline.blocked.expected_choice": "⚠️ 请使用内联按钮选择一个选项，或点击取消。",
+  "inline.blocked.expected_choice": "⚠️ 请点按上方的一个选项，或点按取消。",
   "inline.blocked.command_not_allowed": "⚠️ 内联菜单激活期间不可用此命令。",
 
   "question.blocked.expected_answer": "⚠️ 请使用按钮、自定义回答或取消来回答当前问题。",
@@ -71,8 +71,8 @@ export const zh: I18nDictionary = {
   "common.unknown_error": "未知错误",
 
   "start.welcome":
-    "👋 欢迎使用 OpenCode Telegram Bot！\n\n可用命令：\n/projects — 选择项目\n/sessions — 会话列表\n/new — 新建会话\n/commands — 自定义命令\n/skills — 技能目录\n/task — 定时任务\n/tasklist — 定时任务列表\n/status — 状态\n/help — 帮助\n\n请使用底部按钮选择 Agent、模型和变体。",
-  "help.keyboard_hint": "💡 Agent、模型、变体和上下文操作请使用底部键盘按钮。",
+    "👋 欢迎使用 OpenCode SimpleX Bot！\n\n可用命令：\n/projects — 选择项目\n/sessions — 会话列表\n/new — 新建会话\n/commands — 自定义命令\n/skills — 技能目录\n/task — 定时任务\n/tasklist — 定时任务列表\n/status — 状态\n/help — 帮助\n\n打开机器人菜单（/ 按钮）以选择代理、模型和变体。",
+  "help.keyboard_hint": "💡 打开机器人菜单（/ 按钮）以选择代理、模型、变体和上下文操作。",
   "help.text":
     "📖 **帮助**\n\n/status - 查看服务器状态\n/sessions - 会话列表\n/new - 创建新会话\n/help - 帮助",
 
@@ -105,8 +105,7 @@ export const zh: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode 返回错误：{message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 上一条助手回复未能送达。如果仍需要该回复，请重新发送你的消息。",
-  "bot.stale_messages_skipped":
-    "⚠️ Telegram 无法连接期间跳过了部分消息。请重新发送这些消息。",
+  "bot.stale_messages_skipped": "⚠️ 机器人离线期间收到的部分消息已被跳过，请重新发送。",
   "bot.session_retry": "🔁 {message}\n\n提供方在重复重试时持续返回同一错误。使用 /abort 可停止。",
   "bot.external_user_input": "外部用户输入",
   "background.assistant_response": "🔔 来自另一个会话的回复：\n[{project}] {session}",
@@ -144,10 +143,6 @@ export const zh: I18nDictionary = {
   "status.line.uptime_sec": "运行时间：{seconds} 秒",
   "status.line.mode": "Agent：{mode}",
   "status.line.model": "模型：{model}",
-  "status.line.tts": "语音回复：{tts}",
-  "status.tts.off": "关闭",
-  "status.tts.all": "全部",
-  "status.tts.auto": "自动",
   "status.agent_not_set": "未设置",
   "status.project_selected": "项目：{project}",
   "status.worktree_selected": "Worktree：{worktree}",
@@ -159,11 +154,6 @@ export const zh: I18nDictionary = {
   "status.header_unavailable": "🔴 OpenCode 服务器不可用",
   "status.unavailable_hint": "使用 /opencode_start 启动服务器。",
 
-  "tts.off": "🔇 语音回复已关闭。",
-  "tts.all": "🔊 已为所有消息启用语音回复。",
-  "tts.auto": "🎤 仅为语音消息启用语音回复。",
-  "tts.not_configured": "⚠️ 语音回复暂不可用。请先设置 `TTS_API_URL` 和 `TTS_API_KEY`。",
-  "tts.failed": "⚠️ 生成语音回复失败。",
 
   "settings.menu.title": "⚙️ 机器人设置\n点按设置项以切换其值：",
   "settings.output_mode": "输出模式",
@@ -174,13 +164,11 @@ export const zh: I18nDictionary = {
   "settings.thinking_content.label": "思考内容",
   "settings.response_streaming.label": "回复流式模式",
   "settings.response_streaming.edit": "edit",
-  "settings.response_streaming.draft": "draft (experimental)",
   "settings.response_streaming.off": "关闭",
   "settings.diff_files.label": "Diff 文件",
   "settings.assistant_footer.label": "回复页脚",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "其他会话的通知",
-  "settings.tts.label": "语音回复",
   "settings.prompt_queue.label": "消息队列",
   "settings.value.on": "开启",
   "settings.value.off": "关闭",
@@ -392,8 +380,8 @@ export const zh: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · 已在其他应用中回答",
+  "permission.outcome.settled_outside": "☑️ 已在其他应用中回答",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ 回答未送达 OpenCode — 请再次点击",
   "permission.name.bash": "Bash",
@@ -414,8 +402,8 @@ export const zh: I18nDictionary = {
   "question.select_one_required_callback": "请至少选择一个选项",
   "question.enter_custom_callback": "请发送你的自定义回答",
   "question.cancelled": "❌ 投票已取消",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ 已在其他应用中回答",
+  "question.settled_outside.cancelled": "❌ 已在其他应用中取消",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "已收到答案，请稍候...",
   "question.completed_no_answers": "✅ 投票完成（无答案）",
@@ -491,15 +479,10 @@ export const zh: I18nDictionary = {
   "tool.file_header.edit":
     "编辑文件/路径: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "请输入 Telegram 机器人 token（从 @BotFather 获取）。\n> ",
   "runtime.wizard.ask_language":
     "请选择界面语言。\n输入列表中的语言编号或 locale code。\n按 Enter 保持默认语言：{defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid": "请输入列表中的语言编号或受支持的 locale code。\n",
   "runtime.wizard.language_selected": "已选择语言：{language}\n",
-  "runtime.wizard.token_required": "必须提供 token。请重试。\n",
-  "runtime.wizard.token_invalid": "token 看起来无效（期望格式 <id>:<secret>）。请重试。\n",
-  "runtime.wizard.ask_user_id": "请输入你的 Telegram User ID（可从 @userinfobot 获取）。\n> ",
-  "runtime.wizard.user_id_invalid": "请输入一个正整数（> 0）。\n",
   "runtime.wizard.ask_api_url":
     "请输入 OpenCode API URL（可选）。\n按 Enter 使用默认值：{defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -516,11 +499,11 @@ export const zh: I18nDictionary = {
   "runtime.wizard.ask_server_password_keep":
     "请输入 OpenCode 服务器密码。\n按 Enter 保留已保存的密码。\n> ",
   "runtime.wizard.api_url_invalid": "请输入有效 URL（http/https），或按 Enter 使用默认值。\n",
-  "runtime.wizard.start": "OpenCode Telegram Bot 设置。\n",
+  "runtime.wizard.start": "OpenCode SimpleX Bot 设置。\n",
   "runtime.wizard.saved": "配置已保存：\n- {envPath}\n",
   "runtime.wizard.not_configured_starting": "应用尚未配置。正在启动向导...\n",
   "runtime.wizard.tty_required":
-    "交互式向导需要 TTY 终端。请在交互式 shell 中运行 `opencode-telegram config`。",
+    "交互式向导需要 TTY 终端。请在交互式 shell 中运行 `opencode-simplex config`。",
   "runtime.container.command_unavailable":
     "⚠️ Docker 镜像中无法使用此命令。",
 
@@ -672,12 +655,6 @@ export const zh: I18nDictionary = {
   "legacy.models.env_hint": "💡 在 .env 中使用该模型：\n",
   "legacy.models.error": "🔴 加载模型列表时发生错误。",
 
-  "stt.recognizing": "🎤 正在识别音频...",
-  "stt.recognized": "🎤 识别结果：",
-  "stt.not_configured":
-    "🎤 语音识别尚未配置。\n\n在 .env 中设置 STT_API_URL 和 STT_API_KEY 以启用。",
-  "stt.error": "🔴 识别音频失败：{error}",
-  "stt.empty_result": "🎤 音频消息中未检测到语音。",
 
   "cmd.description.open": "通过浏览目录添加项目",
   "worktree.branch_detached": "detached HEAD",
@@ -772,5 +749,20 @@ export const zh: I18nDictionary = {
   "goal.reason.no_paused": "没有可继续执行的已暂停目标。",
   "goal.reason.none_set": "尚未设置目标。",
   "goal.reason.objective_limit": "目标描述最多为 {limit} 个字符（当前为 {count} 个）。",
-
+  "simplex.menu.commands": "命令",
+  "simplex.pairing.welcome": "🔐 已与 {name} 配对。只有此聊天可以控制机器人。\n\n为了让进度消息更整洁，请为此联系人允许“为所有人删除”。你可以在联系人信息中用安全码验证连接。",
+  "simplex.pairing.terminal_scan": "用 SimpleX Chat 扫描此二维码，或将一次性链接粘贴到应用中，以与机器人配对：",
+  "simplex.pairing.terminal_file": "链接也保存在 {path}。可用 `opencode-simplex pair` 再次显示。",
+  "simplex.pairing.terminal_headless": "正在等待配对。用 `opencode-simplex pair` 显示一次性链接，或读取 {path}。",
+  "simplex.pairing.terminal_paired": "已与 {name} 配对。",
+  "simplex.pair.none": "没有等待中的配对链接：机器人已配对或尚未启动。",
+  "simplex.pair.reset_done": "配对已重置。重启机器人以获取新的一次性链接。",
+  "runtime.wizard.ask_onion_mode": "启用 onion 模式？所有 SimpleX 流量将经过 Tor，机器人使用你自己的 onion 中继；你的手机也需要 Tor。\ny - 是，n - 否\n按 Enter 使用默认值：{defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "请输入 y 或 n，或按 Enter 使用默认值。\n",
+  "runtime.wizard.ask_tor_proxy": "Tor SOCKS 代理（host:port）。若无响应，机器人会启动 PATH 中的 `tor`。\n按 Enter 使用默认值：{defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "请输入 host:port，或按 Enter 使用默认值。\n",
+  "runtime.wizard.ask_smp_servers": "你的 onion SMP 中继地址，以逗号分隔（smp://fingerprint:password@<address>.onion）。\n按 Enter 保留：{defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "你的 onion XFTP 中继地址，以逗号分隔（xftp://fingerprint:password@<address>.onion）。\n按 Enter 保留：{defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "请至少输入一个中继；每个地址都必须仅为 onion 且使用正确的协议。\n",
+  "runtime.wizard.pairing_hint": "下一步：启动机器人，并用 SimpleX Chat 扫描其配对二维码。\n",
 };

@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { t } from "../../i18n/index.js";
 
 export const RENAME_CANCEL_CALLBACK = "rename:cancel";

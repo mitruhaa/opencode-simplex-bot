@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { abortCommand, abortCurrentOperation } from "../../../src/bot/commands/abort-command.js";
 import { promptQueue } from "../../../src/app/managers/prompt-queue-manager.js";
 import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
@@ -23,7 +23,6 @@ const mocked = vi.hoisted(() => ({
   suppressFooterMock: vi.fn(),
   clearFooterSuppressionMock: vi.fn(),
   markAttachedSessionIdleMock: vi.fn(),
-  clearPromptResponseModeMock: vi.fn(),
   inboxCancelMock: vi.fn(),
   withdrawHandedOverPromptsMock: vi.fn(),
 }));
@@ -50,7 +49,6 @@ vi.mock("../../../src/app/services/attach-service.js", () => ({
 }));
 
 vi.mock("../../../src/bot/handlers/prompt.js", () => ({
-  clearPromptResponseMode: mocked.clearPromptResponseModeMock,
 }));
 
 vi.mock("../../../src/bot/handlers/prompt-handover.js", () => ({
@@ -108,7 +106,6 @@ describe("bot/commands/abort", () => {
     mocked.clearFooterSuppressionMock.mockReset();
     mocked.markAttachedSessionIdleMock.mockReset();
     mocked.markAttachedSessionIdleMock.mockResolvedValue(undefined);
-    mocked.clearPromptResponseModeMock.mockReset();
     mocked.withdrawHandedOverPromptsMock.mockReset().mockResolvedValue(undefined);
     __resetUserAbortErrorSuppressionForTests();
   });
@@ -166,7 +163,6 @@ describe("bot/commands/abort", () => {
     expect(container.foregroundSessionState.isBusy()).toBe(false);
     expect(mocked.clearRunMock).toHaveBeenCalledWith("session-1", reason);
     expect(mocked.markAttachedSessionIdleMock).toHaveBeenCalledWith("session-1", expect.anything());
-    expect(mocked.clearPromptResponseModeMock).toHaveBeenCalledWith("session-1");
   }
 
   it("clears interaction state even when there is no active session", async () => {
@@ -175,7 +171,7 @@ describe("bot/commands/abort", () => {
     const replyMock = vi.fn().mockResolvedValue(undefined);
     const ctx = {
       reply: replyMock,
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -231,7 +227,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -328,7 +324,7 @@ describe("bot/commands/abort", () => {
       chat: { id: 777 },
       reply: vi.fn().mockResolvedValue({ message_id: 88 }),
       api: { editMessageText: vi.fn().mockResolvedValue(undefined) },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -363,7 +359,7 @@ describe("bot/commands/abort", () => {
       chat: { id: 777 },
       reply: vi.fn().mockResolvedValue({ message_id: 88 }),
       api: { editMessageText: vi.fn().mockResolvedValue(undefined) },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -392,7 +388,7 @@ describe("bot/commands/abort", () => {
       chat: { id: 777 },
       reply: vi.fn().mockResolvedValue({ message_id: 88 }),
       api: { editMessageText: vi.fn().mockResolvedValue(undefined) },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -421,7 +417,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: vi.fn().mockResolvedValue(undefined),
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -444,7 +440,7 @@ describe("bot/commands/abort", () => {
         chat: { id: 777 },
         reply: vi.fn().mockResolvedValue({ message_id: 88 }),
         api: { editMessageText },
-      } as unknown as Context;
+      } as unknown as ChatContext;
     }
 
     beforeEach(() => {
@@ -571,7 +567,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCurrentOperation(ctx as never, createDeps(), { notifyUser: false });
 
@@ -609,7 +605,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -635,7 +631,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -662,7 +658,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 
@@ -687,7 +683,7 @@ describe("bot/commands/abort", () => {
       api: {
         editMessageText: editMessageTextMock,
       },
-    } as unknown as Context;
+    } as unknown as ChatContext;
 
     await abortCommand(ctx as never, createDeps());
 

@@ -1,5 +1,5 @@
+import type { ChatBot } from "../../../src/chat/api.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Context } from "grammy";
 import type { ScheduledTask } from "../../../src/app/types/scheduled-task.js";
 import { defined } from "../../helpers/defined.js";
 
@@ -202,7 +202,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
     foregroundSessionState.markBusy("session-1", "D:\\Projects\\Repo");
 
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
 
     expect(mocked.cleanupIgnoresMock).toHaveBeenCalledTimes(1);
     await vi.runAllTimersAsync();
@@ -265,7 +265,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
       let restarted: InstanceType<typeof ScheduledTaskRuntime> | undefined;
 
       try {
-        await runtime.initialize({ api: {} } as Bot<Context>, { send });
+        await runtime.initialize({ api: {} } as ChatBot, { send });
         await vi.advanceTimersByTimeAsync(0);
 
         expect(mocked.executeScheduledTaskMock).toHaveBeenCalledTimes(1);
@@ -288,7 +288,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
         runtime.shutdown();
 
         restarted = new ScheduledTaskRuntime(foreground);
-        await restarted.initialize({ api: {} } as Bot<Context>, { send });
+        await restarted.initialize({ api: {} } as ChatBot, { send });
         await restarted.flushDeferredDeliveries();
         expect(send).not.toHaveBeenCalled();
 
@@ -373,7 +373,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
       vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
 
       try {
-        await runtime.initialize({ api: {} } as Bot<Context>, { send });
+        await runtime.initialize({ api: {} } as ChatBot, { send });
         await vi.advanceTimersByTimeAsync(0);
         expect(mocked.tasks).toHaveLength(0);
         expect(opencodeClient.session.delete).toHaveBeenCalledWith({
@@ -411,7 +411,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
 
     try {
-      await runtime.initialize({ api: {} } as Bot<Context>, { send });
+      await runtime.initialize({ api: {} } as ChatBot, { send });
       await vi.advanceTimersByTimeAsync(0);
       expect(send).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
@@ -446,7 +446,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-16T17:00:00.000Z"));
 
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     await vi.runAllTimersAsync();
 
     expect(mocked.tasks).toHaveLength(1);
@@ -492,7 +492,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
 
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     await vi.runAllTimersAsync();
 
     expect(mocked.sendBotTextMock).toHaveBeenCalledWith(
@@ -521,7 +521,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
 
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     await Promise.resolve();
 
     (runtime as unknown as { startExecution(taskId: string): void }).startExecution("task-1");
@@ -543,7 +543,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
       createTask({ kind: "cron", enabled: false, nextRunAt: null } as Partial<ScheduledTask>),
     ];
     const runtime = new ScheduledTaskRuntimeClass(new ForegroundSessionStateClass());
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     await vi.advanceTimersByTimeAsync(86400000);
     expect(mocked.executeScheduledTaskMock).not.toHaveBeenCalled();
     expect(mocked.tasks[0]?.nextRunAt).toBeNull();
@@ -569,7 +569,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     ];
     mocked.executeScheduledTaskMock.mockReturnValue(new Promise(() => undefined));
     const runtime = new ScheduledTaskRuntimeClass(new ForegroundSessionStateClass());
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     await vi.advanceTimersByTimeAsync(0);
     expect(mocked.executeScheduledTaskMock).toHaveBeenCalledTimes(1);
     expect(mocked.executeScheduledTaskMock.mock.calls[0]?.[0].id).toBe("existing");
@@ -588,7 +588,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-16T10:00:00.000Z"));
     const runtime = new ScheduledTaskRuntimeClass(new ForegroundSessionStateClass());
-    await runtime.initialize({ api: {} } as Bot<Context>, await createDeliverySender());
+    await runtime.initialize({ api: {} } as ChatBot, await createDeliverySender());
     mocked.tasks = [
       createTask({
         kind: "cron",
@@ -619,7 +619,7 @@ describe("app/services/scheduled-task-runtime-service", () => {
     );
     const send = vi.fn().mockResolvedValue(true);
     const runtime = new ScheduledTaskRuntimeClass(new ForegroundSessionStateClass());
-    await runtime.initialize({ api: {} } as Bot<Context>, { send });
+    await runtime.initialize({ api: {} } as ChatBot, { send });
     await vi.advanceTimersByTimeAsync(0);
     mocked.tasks[0] = {
       ...defined(mocked.tasks[0]),

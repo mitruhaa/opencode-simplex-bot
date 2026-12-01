@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardCardManager } from "../../../src/app/managers/dashboard-card-manager.js";
 import type { InteractionState } from "../../../src/app/types/interaction.js";
@@ -40,13 +40,13 @@ function fixture(label = "📋 [Project] Full session title") {
     },
   };
   const reply = vi.fn();
-  const ctx = { chat: { id: 1 }, message: { text: label }, api, reply } as unknown as Context;
+  const ctx = { chat: { id: 1 }, message: { text: label }, api, reply } as unknown as ChatContext;
   const close = (id: number, chatId = 1) => {
     const answerCallbackQuery = vi.fn();
     const callback = {
       api, answerCallbackQuery,
       callbackQuery: { data: "dashboard:close", message: { chat: { id: chatId }, message_id: id } },
-    } as unknown as Context;
+    } as unknown as ChatContext;
     return { callback, answerCallbackQuery };
   };
   const open = () => handleDashboardOpen(ctx, deps as unknown as Parameters<typeof handleDashboardOpen>[1]);

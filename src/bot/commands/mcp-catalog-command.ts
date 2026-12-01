@@ -1,4 +1,4 @@
-import type { CommandContext, Context } from "grammy";
+import type { CommandChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { loadMcpCatalog } from "../../app/services/mcp-catalog-service.js";
 import { getCurrentProject } from "../../app/stores/settings-store.js";
@@ -9,7 +9,7 @@ import { buildMcpsListKeyboard } from "../menus/mcp-catalog-menu.js";
 export type McpsCommandDeps = Pick<AppContainer, "interactionManager">;
 
 export async function mcpsCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: McpsCommandDeps,
 ): Promise<void> {
   try {

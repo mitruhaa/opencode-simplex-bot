@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { IncomingPrompt } from "../../app/types/prompt.js";
 import { processUserPrompt, type ProcessPromptDeps } from "./prompt.js";
 import { logger } from "../../utils/logger.js";
@@ -7,7 +7,7 @@ const TELEGRAM_SPLIT_CHUNK_MIN_LENGTH = 4000;
 
 interface PendingPrompt {
   inputs: IncomingPrompt[];
-  ctx: Context;
+  ctx: ChatContext;
   deps: ProcessPromptDeps;
   timer: ReturnType<typeof setTimeout>;
 }
@@ -49,7 +49,7 @@ function flushPending(chatId: number): void {
  * immediately.
  */
 export function queuePromptForMerging(
-  ctx: Context,
+  ctx: ChatContext,
   input: IncomingPrompt,
   deps: ProcessPromptDeps,
   mergeWindowMs: number,

@@ -3,7 +3,7 @@ import { projectSearchFallback, type I18nDictionary } from "./en.js";
 export const tr: I18nDictionary = {
   "assistant.image.unavailable": "Görsel kullanılamıyor: {name}",
   "assistant.image.unsupported": "Desteklenmeyen görsel biçimi: {name}",
-  "assistant.image.too_large": "Görsel Telegram fotoğraf sınırlarını aşıyor: {name}",
+  "assistant.image.too_large": "Görsel gönderilemeyecek kadar büyük: {name}",
   ...projectSearchFallback,
   "projects.search.prompt": "🔍 Proje adını girin:",
   "projects.search.results": "\"{query}\" için arama sonuçları:",
@@ -50,16 +50,14 @@ export const tr: I18nDictionary = {
   "error.generic": "🔴 Bir şeyler ters gitti.",
 
   "interaction.blocked.expired": "⚠️ Bu etkileşimin süresi doldu. Lütfen yeniden başlatın.",
-  "interaction.blocked.expected_callback":
-    "⚠️ Bu adım için lütfen satır içi düğmeleri kullanın veya İptal'e dokunun.",
+  "interaction.blocked.expected_callback": "⚠️ Bu adımda yukarıdaki seçeneklerden birine veya İptal'e dokunun.",
   "interaction.blocked.expected_text": "⚠️ Bu adım için lütfen bir metin mesajı gönderin.",
   "interaction.blocked.expected_command": "⚠️ Bu adım için lütfen bir komut gönderin.",
   "interaction.blocked.command_not_allowed": "⚠️ Bu komut geçerli adımda kullanılamaz.",
   "interaction.blocked.finish_current":
     "⚠️ Başka bir menü açmadan önce geçerli etkileşimi tamamlayın (yanıtlayın veya iptal edin).",
 
-  "inline.blocked.expected_choice":
-    "⚠️ Satır içi düğmelerle bir seçenek seçin veya İptal'e dokunun.",
+  "inline.blocked.expected_choice": "⚠️ Yukarıdaki seçeneklerden birine veya İptal'e dokunun.",
   "inline.blocked.command_not_allowed": "⚠️ Satır içi menü etkinken bu komut kullanılamaz.",
 
   "question.blocked.expected_answer":
@@ -76,9 +74,8 @@ export const tr: I18nDictionary = {
   "common.unknown_error": "bilinmeyen hata",
 
   "start.welcome":
-    "👋 OpenCode Telegram Bot'a hoş geldiniz!\n\nKomutları kullanın:\n/projects — proje seç\n/sessions — oturum listesi\n/new — yeni oturum\n/commands — özel komutlar\n/skills — yetenek kataloğu\n/task — zamanlanmış görev\n/tasklist — zamanlanmış görevler\n/status — durum\n/help — yardım\n\nAjanı, modeli ve varyantı seçmek için alttaki düğmeleri kullanın.",
-  "help.keyboard_hint":
-    "💡 Ajan, model, varyant ve bağlam işlemleri için alttaki klavye düğmelerini kullanın.",
+    "👋 OpenCode SimpleX Bot'a hoş geldiniz!\n\nKomutları kullanın:\n/projects — proje seç\n/sessions — oturum listesi\n/new — yeni oturum\n/commands — özel komutlar\n/skills — yetenek kataloğu\n/task — zamanlanmış görev\n/tasklist — zamanlanmış görevler\n/status — durum\n/help — yardım\n\nAjanı, modeli ve varyantı seçmek için bot menüsünü (/ düğmesi) açın.",
+  "help.keyboard_hint": "💡 Ajan, model, varyant ve bağlam işlemleri için bot menüsünü (/ düğmesi) açın.",
   "help.text":
     "📖 **Yardım**\n\n/status - Sunucu durumunu kontrol et\n/sessions - Oturum listesi\n/new - Yeni oturum oluştur\n/help - Yardım",
 
@@ -113,8 +110,7 @@ export const tr: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode bir hata döndürdü: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ Asistanın son yanıtı iletilemedi. Hâlâ yanıta ihtiyacınız varsa mesajınızı yeniden gönderin.",
-  "bot.stale_messages_skipped":
-    "⚠️ Telegram'a erişilemediği sırada bazı mesajlar atlandı. Lütfen bunları yeniden gönderin.",
+  "bot.stale_messages_skipped": "⚠️ Bot çevrimdışıyken gelen bazı mesajlar atlandı. Lütfen tekrar gönderin.",
   "bot.session_retry":
     "🔁 {message}\n\nSağlayıcı tekrarlanan denemelerde aynı hatayı döndürmeye devam ediyor. Durdurmak için /abort kullanın.",
   "bot.external_user_input": "Harici kullanıcı girdisi",
@@ -157,10 +153,6 @@ export const tr: I18nDictionary = {
   "status.line.uptime_sec": "Çalışma süresi: {seconds} sn",
   "status.line.mode": "Ajan: {mode}",
   "status.line.model": "Model: {model}",
-  "status.line.tts": "Sesli yanıtlar: {tts}",
-  "status.tts.off": "Kapalı",
-  "status.tts.all": "Tümü",
-  "status.tts.auto": "Otomatik",
   "status.agent_not_set": "ayarlanmadı",
   "status.project_selected": "Proje: {project}",
   "status.worktree_selected": "Worktree: {worktree}",
@@ -172,12 +164,6 @@ export const tr: I18nDictionary = {
   "status.header_unavailable": "🔴 OpenCode Sunucusu kullanılamıyor",
   "status.unavailable_hint": "Sunucuyu başlatmak için /opencode_start kullanın.",
 
-  "tts.off": "🔇 Sesli yanıtlar kapatıldı.",
-  "tts.all": "🔊 Sesli yanıtlar tüm mesajlar için açıldı.",
-  "tts.auto": "🎤 Sesli yanıtlar yalnızca sesli/ses mesajları için açıldı.",
-  "tts.not_configured":
-    "⚠️ Sesli yanıtlar kullanılamıyor. Önce `TTS_API_URL` ve `TTS_API_KEY` ayarlayın.",
-  "tts.failed": "⚠️ Sesli yanıt oluşturulamadı.",
 
   "settings.menu.title": "⚙️ Bot ayarları\nDeğerini değiştirmek için bir ayara dokunun:",
   "settings.output_mode": "Çıktı modu",
@@ -188,13 +174,11 @@ export const tr: I18nDictionary = {
   "settings.thinking_content.label": "Düşünme içeriği",
   "settings.response_streaming.label": "Yanıt akışı",
   "settings.response_streaming.edit": "düzenleme",
-  "settings.response_streaming.draft": "taslak (deneysel)",
   "settings.response_streaming.off": "kapalı",
   "settings.diff_files.label": "Diff dosyaları",
   "settings.assistant_footer.label": "Asistan alt bilgisi",
   "assistant.footer.interrupted": "interrupted",
   "settings.background_notifications.label": "Diğer oturumlardan bildirimler",
-  "settings.tts.label": "Sesli yanıtlar",
   "settings.prompt_queue.label": "Mesaj kuyruğu",
   "settings.value.on": "Açık",
   "settings.value.off": "Kapalı",
@@ -424,8 +408,8 @@ export const tr: I18nDictionary = {
   "permission.outcome.once": "✅ Allowed once",
   "permission.outcome.always": "🔓 Allowed always",
   "permission.outcome.reject": "❌ Rejected",
-  "permission.outcome.outside_suffix": " · answered outside Telegram",
-  "permission.outcome.settled_outside": "☑️ Answered outside Telegram",
+  "permission.outcome.outside_suffix": " · başka bir uygulamada yanıtlandı",
+  "permission.outcome.settled_outside": "☑️ Başka bir uygulamada yanıtlandı",
   "permission.outcome.not_answered": "⏹ Not answered",
   "permission.delivery_failed": "⚠️ Yanıt OpenCode'a ulaşmadı — tekrar dokunun",
   "permission.name.bash": "Bash",
@@ -446,8 +430,8 @@ export const tr: I18nDictionary = {
   "question.select_one_required_callback": "En az bir seçenek seçin",
   "question.enter_custom_callback": "Özel yanıtınızı mesaj olarak gönderin",
   "question.cancelled": "❌ Anket iptal edildi",
-  "question.settled_outside.answered": "☑️ Answered outside Telegram",
-  "question.settled_outside.cancelled": "❌ Cancelled outside Telegram",
+  "question.settled_outside.answered": "☑️ Başka bir uygulamada yanıtlandı",
+  "question.settled_outside.cancelled": "❌ Başka bir uygulamada iptal edildi",
   "question.not_answered": "⏹ Not answered",
   "question.answer_already_received": "Yanıt zaten alındı, lütfen bekleyin...",
   "question.completed_no_answers": "✅ Anket tamamlandı (yanıt yok)",
@@ -526,18 +510,11 @@ export const tr: I18nDictionary = {
   "tool.file_header.edit":
     "Dosya/Yol düzenle: {path}\n============================================================\n\n",
 
-  "runtime.wizard.ask_token": "Telegram bot token'ını girin (@BotFather'dan alabilirsiniz).\n> ",
   "runtime.wizard.ask_language":
     "Arayüz dilini seçin.\nListeden dil numarasını veya yerel ayar kodunu girin.\nVarsayılan dili korumak için Enter'a basın: {defaultLocale}\n{options}\n> ",
   "runtime.wizard.language_invalid":
     "Listeden bir dil numarası veya desteklenen bir yerel ayar kodu girin.\n",
   "runtime.wizard.language_selected": "Seçilen dil: {language}\n",
-  "runtime.wizard.token_required": "Token gereklidir. Lütfen tekrar deneyin.\n",
-  "runtime.wizard.token_invalid":
-    "Token geçersiz görünüyor (beklenen biçim <id>:<secret>). Lütfen tekrar deneyin.\n",
-  "runtime.wizard.ask_user_id":
-    "Telegram Kullanıcı ID'nizi girin (@userinfobot'tan alabilirsiniz).\n> ",
-  "runtime.wizard.user_id_invalid": "Pozitif bir tam sayı girin (> 0).\n",
   "runtime.wizard.ask_api_url":
     "OpenCode API URL'sini girin (isteğe bağlı).\nVarsayılanı kullanmak için Enter'a basın: {defaultUrl}\n> ",
   "runtime.wizard.ask_server_username":
@@ -555,12 +532,12 @@ export const tr: I18nDictionary = {
     "OpenCode sunucu parolasını girin.\nKayıtlı parolayı korumak için Enter'a basın.\n> ",
   "runtime.wizard.api_url_invalid":
     "Geçerli bir URL (http/https) girin veya varsayılan için Enter'a basın.\n",
-  "runtime.wizard.start": "OpenCode Telegram Bot kurulumu.\n",
+  "runtime.wizard.start": "OpenCode SimpleX Bot kurulumu.\n",
   "runtime.wizard.saved": "Yapılandırma kaydedildi:\n- {envPath}\n",
   "runtime.wizard.not_configured_starting":
     "Uygulama henüz yapılandırılmadı. Sihirbaz başlatılıyor...\n",
   "runtime.wizard.tty_required":
-    "Etkileşimli sihirbaz bir TTY terminali gerektirir. `opencode-telegram config` komutunu etkileşimli bir kabukta çalıştırın.",
+    "Etkileşimli sihirbaz bir TTY terminali gerektirir. `opencode-simplex config` komutunu etkileşimli bir kabukta çalıştırın.",
   "runtime.container.command_unavailable": "⚠️ Bu komut Docker imajında kullanılamaz.",
 
   "rename.no_session": "⚠️ Etkin oturum yok. Önce bir oturum oluşturun veya seçin.",
@@ -723,12 +700,6 @@ export const tr: I18nDictionary = {
   "legacy.models.env_hint": "💡 Modeli .env içinde kullanmak için:\n",
   "legacy.models.error": "🔴 Model listesi yüklenirken bir hata oluştu.",
 
-  "stt.recognizing": "🎤 Ses tanınıyor...",
-  "stt.recognized": "🎤 Tanınan:",
-  "stt.not_configured":
-    "🎤 Ses tanıma yapılandırılmamış.\n\nEtkinleştirmek için .env içinde STT_API_URL ve STT_API_KEY ayarlayın.",
-  "stt.error": "🔴 Ses tanınamadı: {error}",
-  "stt.empty_result": "🎤 Ses mesajında konuşma algılanmadı.",
 
   "cmd.description.open": "Dizinlere göz atarak proje ekle",
   "worktree.branch_detached": "detached HEAD",
@@ -825,5 +796,20 @@ export const tr: I18nDictionary = {
   "goal.reason.no_paused": "Sürdürülecek duraklatılmış hedef yok.",
   "goal.reason.none_set": "Hedef belirlenmedi.",
   "goal.reason.objective_limit": "Hedef metni en fazla {limit} karakter olabilir (alınan: {count}).",
-
+  "simplex.menu.commands": "Komutlar",
+  "simplex.pairing.welcome": "🔐 {name} ile eşleştirildi. Botu yalnızca bu sohbet yönetebilir.\n\nİlerleme mesajlarının daha düzenli olması için bu kişi için \"Herkesten sil\" seçeneğine izin verin. Bağlantıyı kişi bilgilerindeki güvenlik koduyla doğrulayabilirsiniz.",
+  "simplex.pairing.terminal_scan": "Botla eşleştirmek için bu QR kodunu SimpleX Chat ile tarayın veya tek kullanımlık bağlantıyı uygulamaya yapıştırın:",
+  "simplex.pairing.terminal_file": "Bağlantı ayrıca {path} dosyasına kaydedildi. `opencode-simplex pair` ile tekrar gösterebilirsiniz.",
+  "simplex.pairing.terminal_headless": "Eşleştirme bekleniyor. Tek kullanımlık bağlantıyı `opencode-simplex pair` ile gösterin veya {path} dosyasını okuyun.",
+  "simplex.pairing.terminal_paired": "{name} ile eşleştirildi.",
+  "simplex.pair.none": "Bekleyen eşleştirme bağlantısı yok: bot zaten eşleştirilmiş veya henüz başlatılmamış.",
+  "simplex.pair.reset_done": "Eşleştirme sıfırlandı. Yeni bir tek kullanımlık bağlantı almak için botu yeniden başlatın.",
+  "runtime.wizard.ask_onion_mode": "Onion modu açılsın mı? Tüm SimpleX trafiği Tor üzerinden gider ve bot kendi onion aktarıcılarınızı kullanır; telefonunuzun da Tor'a ihtiyacı olur.\ny - evet, n - hayır\nVarsayılan için Enter'a basın: {defaultValue}\n> ",
+  "runtime.wizard.onion_mode_invalid": "y veya n girin ya da varsayılan için Enter'a basın.\n",
+  "runtime.wizard.ask_tor_proxy": "Tor SOCKS vekil sunucusu (host:port). Yanıt vermezse bot PATH'teki `tor`u başlatır.\nVarsayılan için Enter'a basın: {defaultValue}\n> ",
+  "runtime.wizard.tor_proxy_invalid": "host:port girin ya da varsayılan için Enter'a basın.\n",
+  "runtime.wizard.ask_smp_servers": "Kendi onion SMP aktarıcı adres(ler)iniz, virgülle ayrılmış (smp://fingerprint:password@<address>.onion).\nKorumak için Enter'a basın: {defaultValue}\n> ",
+  "runtime.wizard.ask_xftp_servers": "Kendi onion XFTP aktarıcı adres(ler)iniz, virgülle ayrılmış (xftp://fingerprint:password@<address>.onion).\nKorumak için Enter'a basın: {defaultValue}\n> ",
+  "runtime.wizard.relays_invalid": "En az bir aktarıcı girin; her adres yalnızca onion olmalı ve doğru protokolü kullanmalı.\n",
+  "runtime.wizard.pairing_hint": "Sonraki adım: botu başlatın ve eşleştirme QR kodunu SimpleX Chat ile tarayın.\n",
 };

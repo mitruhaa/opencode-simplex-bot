@@ -1,5 +1,5 @@
+import type { ChatContext, ChatNext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context, NextFunction } from "grammy";
 
 const flushPendingPromptMock = vi.hoisted(() => vi.fn());
 const serverVersion = vi.hoisted(() => ({ value: "v1" as "v1" | "v2" }));
@@ -21,7 +21,7 @@ import {
   type MediaGroupHandlerDeps,
 } from "../../../src/bot/handlers/media-group-handler.js";
 import { t } from "../../../src/i18n/index.js";
-import { MAX_FILE_SIZE_BYTES } from "../../../src/app/services/file-download-service.js";
+import { getMaxFileSizeBytes } from "../../../src/app/services/file-download-service.js";
 import { promptQueue } from "../../../src/app/managers/prompt-queue-manager.js";
 import { MAX_QUEUED_MEDIA_BYTES } from "../../../src/app/managers/prompt-queue-manager.js";
 import * as settingsStore from "../../../src/app/stores/settings-store.js";
@@ -32,7 +32,7 @@ import { createIncomingPrompt } from "../../../src/app/types/prompt.js";
 import { config } from "../../../src/config.js";
 
 function createBaseContext(message: Record<string, unknown>): {
-  ctx: Context;
+  ctx: ChatContext;
   replyMock: ReturnType<typeof vi.fn>;
 } {
   const replyMock = vi.fn().mockResolvedValue({ message_id: 100 });
@@ -46,7 +46,7 @@ function createBaseContext(message: Record<string, unknown>): {
     },
     reply: replyMock,
     api: {},
-  } as unknown as Context;
+  } as unknown as ChatContext;
 
   return { ctx, replyMock };
 }
@@ -58,7 +58,7 @@ function createDocumentContext(options: {
   mimeType: string;
   caption?: string;
   fileSize?: number;
-}): { ctx: Context; replyMock: ReturnType<typeof vi.fn> } {
+}): { ctx: ChatContext; replyMock: ReturnType<typeof vi.fn> } {
   return createBaseContext({
     message_id: options.messageId,
     caption: options.caption || "",
@@ -78,7 +78,7 @@ function createPhotoContext(options: {
   largeFileId: string;
   fileSize?: number;
   caption?: string;
-}): { ctx: Context; replyMock: ReturnType<typeof vi.fn> } {
+}): { ctx: ChatContext; replyMock: ReturnType<typeof vi.fn> } {
   return createBaseContext({
     message_id: options.messageId,
     caption: options.caption || "",
@@ -101,7 +101,7 @@ function createPhotoContext(options: {
 }
 
 function createUnsupportedMediaContext(messageId: number): {
-  ctx: Context;
+  ctx: ChatContext;
   replyMock: ReturnType<typeof vi.fn>;
 } {
   return createBaseContext({
@@ -124,7 +124,7 @@ function createDeps(overrides: Partial<MediaGroupHandlerDeps> = {}): {
   getCapabilitiesMock: ReturnType<typeof vi.fn>;
 } {
   const processPromptMock = vi.fn().mockResolvedValue(true);
-  const downloadMock = vi.fn(async (_api: Context["api"], fileId: string) => ({
+  const downloadMock = vi.fn(async (_api: ChatContext["api"], fileId: string) => ({
     buffer: Buffer.from(`content:${fileId}`),
     filePath: `documents/${fileId}`,
   }));
@@ -153,8 +153,8 @@ function createDeps(overrides: Partial<MediaGroupHandlerDeps> = {}): {
   return { deps, processPromptMock, downloadMock, saveFileMock, getCapabilitiesMock };
 }
 
-async function addToHandler(handler: MediaGroupAttachmentHandler, ctx: Context): Promise<void> {
-  const next = vi.fn() as unknown as NextFunction;
+async function addToHandler(handler: MediaGroupAttachmentHandler, ctx: ChatContext): Promise<void> {
+  const next = vi.fn() as unknown as ChatNext;
   await handler.handle(ctx, next);
   expect(next).not.toHaveBeenCalled();
 }
@@ -789,7 +789,7 @@ describe("bot/handlers/media-group", () => {
       fileId: "archive-file",
       filename: "huge.zip",
       mimeType: "application/zip",
-      fileSize: MAX_FILE_SIZE_BYTES + 1,
+      fileSize: getMaxFileSizeBytes() + 1,
     });
     const { deps, processPromptMock, downloadMock, saveFileMock } = createDeps();
     const handler = new MediaGroupAttachmentHandler(deps, { debounceMs: 10_000 });

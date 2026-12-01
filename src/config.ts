@@ -8,8 +8,6 @@ const runtimePaths = getRuntimePaths();
 dotenv.config({ path: runtimePaths.envFilePath, quiet: true });
 
 export type MessageFormatMode = "raw" | "markdown";
-export type TtsProvider = "openai" | "google" | "elevenlabs" | "edge";
-export type SttRequestFormat = "multipart" | "json";
 
 function getEnvVar(key: string, required: boolean = true): string {
   const value = process.env[key];
@@ -178,79 +176,42 @@ export function parseInitialSettingsPreset(): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
-const VALID_TTS_PROVIDERS: TtsProvider[] = ["openai", "google", "elevenlabs", "edge"];
-
-function getOptionalTtsProviderEnvVar(key: string, defaultValue: TtsProvider): TtsProvider {
-  const value = getEnvVar(key, false);
-
-  if (!value) {
-    return defaultValue;
-  }
-
-  const normalized = value.trim().toLowerCase();
-  if (VALID_TTS_PROVIDERS.includes(normalized as TtsProvider)) {
-    return normalized as TtsProvider;
-  }
-
-  return defaultValue;
+function getOptionalListEnvVar(key: string): string[] {
+  return getEnvVar(key, false)
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
 }
 
-const VALID_STT_REQUEST_FORMATS: SttRequestFormat[] = ["multipart", "json"];
-
-function getOptionalSttRequestFormatEnvVar(
-  key: string,
-  defaultValue: SttRequestFormat,
-): SttRequestFormat {
-  const value = getEnvVar(key, false);
-
-  if (!value) {
-    return defaultValue;
-  }
-
-  const normalized = value.trim().toLowerCase();
-  if (VALID_STT_REQUEST_FORMATS.includes(normalized as SttRequestFormat)) {
-    return normalized as SttRequestFormat;
-  }
-
-  return defaultValue;
-}
-
-export function buildTelegramConfig(): {
-  token: string;
-  allowedUserId: number;
-  proxyUrl: string;
-  apiRoot: string;
-  proxySecret: string;
-  forceIpv4: boolean;
+export function buildSimplexConfig(): {
+  botName: string;
+  botDescription: string;
+  dbKey: string;
+  onionMode: boolean;
+  torSocksProxy: string;
+  torBinary: string;
+  smpServers: string[];
+  xftpServers: string[];
+  relaysFile: string;
+  messageTtlSeconds: number;
+  historyTtlSeconds: number;
+  maxFileSizeMb: number;
+  staleMessageSeconds: number;
 } {
-  const proxyUrl = getEnvVar("TELEGRAM_PROXY_URL", false);
-  // grammY rejects an apiRoot ending with `/`, so normalize once at config
-  // load instead of leaking the concern into every consumer.
-  const apiRoot = getEnvVar("TELEGRAM_API_ROOT", false).replace(/\/+$/, "");
-  const proxySecret = getEnvVar("TELEGRAM_PROXY_SECRET", false);
-  const forceIpv4 = getOptionalBooleanEnvVar("TELEGRAM_FORCE_IPV4", false);
-
-  if (proxyUrl && apiRoot) {
-    throw new Error(
-      "TELEGRAM_PROXY_URL and TELEGRAM_API_ROOT are alternative connectivity modes and cannot be used together. " +
-        "TELEGRAM_PROXY_URL tunnels TCP through a SOCKS/HTTP forward proxy; " +
-        "TELEGRAM_API_ROOT routes API calls through an HTTPS reverse proxy. Pick one.",
-    );
-  }
-  if (proxySecret && !apiRoot) {
-    throw new Error(
-      "TELEGRAM_PROXY_SECRET requires TELEGRAM_API_ROOT to be set. " +
-        "Without a custom API root, the secret header would be sent to api.telegram.org.",
-    );
-  }
-
   return {
-    token: getEnvVar("TELEGRAM_BOT_TOKEN"),
-    allowedUserId: parseInt(getEnvVar("TELEGRAM_ALLOWED_USER_ID"), 10),
-    proxyUrl,
-    apiRoot,
-    proxySecret,
-    forceIpv4,
+    botName: getEnvVar("SIMPLEX_BOT_NAME", false).trim() || "OpenCode",
+    botDescription: getEnvVar("SIMPLEX_BOT_DESCRIPTION", false).trim(),
+    dbKey: getEnvVar("SIMPLEX_DB_KEY", false),
+    onionMode: getOptionalBooleanEnvVar("ONION_MODE", false),
+    torSocksProxy: getEnvVar("TOR_SOCKS_PROXY", false).trim() || "127.0.0.1:9050",
+    torBinary: getEnvVar("TOR_BINARY", false).trim(),
+    smpServers: getOptionalListEnvVar("SIMPLEX_SMP_SERVERS"),
+    xftpServers: getOptionalListEnvVar("SIMPLEX_XFTP_SERVERS"),
+    relaysFile: getEnvVar("SIMPLEX_RELAYS_FILE", false).trim(),
+    messageTtlSeconds: getOptionalNonNegativeIntEnvVar("SIMPLEX_MESSAGE_TTL_SECONDS", 0),
+    historyTtlSeconds: getOptionalNonNegativeIntEnvVar("SIMPLEX_HISTORY_TTL_SECONDS", 86_400),
+    maxFileSizeMb: getOptionalPositiveIntEnvVar("SIMPLEX_MAX_FILE_MB", 20),
+    staleMessageSeconds: getOptionalPositiveIntEnvVar("SIMPLEX_STALE_MESSAGE_SECONDS", 300),
   };
 }
 
@@ -258,7 +219,7 @@ const opencodeServerVersion = getOptionalOpencodeServerVersionEnvVar("OPENCODE_S
 const opencodeServerMode = resolveOpencodeServerMode(opencodeServerVersion);
 
 export const config = {
-  telegram: buildTelegramConfig(),
+  simplex: buildSimplexConfig(),
   opencode: {
     serverVersion: opencodeServerVersion,
     serverMode: opencodeServerMode,
@@ -317,38 +278,8 @@ export const config = {
   open: {
     browserRoots: getEnvVar("OPEN_BROWSER_ROOTS", false),
   },
-  stt: {
-    apiUrl: getEnvVar("STT_API_URL", false),
-    apiKey: getEnvVar("STT_API_KEY", false),
-    model: getEnvVar("STT_MODEL", false) || "whisper-large-v3-turbo",
-    language: getEnvVar("STT_LANGUAGE", false),
-    notePrompt: getEnvVar("STT_NOTE_PROMPT", false),
-    // "multipart" (default) = standard OpenAI/Groq Whisper form-data upload.
-    // "json" = base64 audio in an `input_audio` JSON body (e.g. OpenRouter).
-    requestFormat: getOptionalSttRequestFormatEnvVar("STT_REQUEST_FORMAT", "multipart"),
-  },
   docExtractor: {
     apiUrl: getEnvVar("DOC_EXTRACTOR_URL", false),
     apiKey: getEnvVar("DOC_EXTRACTOR_API_KEY", false),
   },
-  tts: (() => {
-    const provider = getOptionalTtsProviderEnvVar("TTS_PROVIDER", "openai");
-    const defaultVoice =
-      provider === "google"
-        ? "en-US-Studio-O"
-        : provider === "elevenlabs"
-          ? "21m00Tcm4TlvDq8ikWAM"
-          : provider === "edge"
-            ? "en-US-EmmaMultilingualNeural"
-            : "alloy";
-    const defaultModel =
-      provider === "elevenlabs" ? "eleven_flash_v2_5" : "gpt-4o-mini-tts";
-    return {
-      apiUrl: getEnvVar("TTS_API_URL", false),
-      apiKey: getEnvVar("TTS_API_KEY", false),
-      provider,
-      model: getEnvVar("TTS_MODEL", false) || defaultModel,
-      voice: getEnvVar("TTS_VOICE", false) || defaultVoice,
-    };
-  })(),
 };

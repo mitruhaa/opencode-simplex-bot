@@ -1,4 +1,4 @@
-import type { Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { getListedProjects, getProjects } from "../../app/services/project-service.js";
 import {
@@ -40,7 +40,7 @@ export type ProjectSelectDeps = Pick<AppContainer, "ensureEventSubscription"> &
   ProjectSwitchDeps &
   ProjectSwitchPresentationDeps;
 
-export async function handleProjectSelect(ctx: Context, deps: ProjectSelectDeps): Promise<boolean> {
+export async function handleProjectSelect(ctx: ChatContext, deps: ProjectSelectDeps): Promise<boolean> {
   const callbackQuery = ctx.callbackQuery;
   if (!callbackQuery?.data) {
     return false;
@@ -95,7 +95,7 @@ export async function handleProjectSelect(ctx: Context, deps: ProjectSelectDeps)
 }
 
 async function selectProject(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProjectSelectDeps,
   projectId: string,
   search?: Record<string, unknown>,
@@ -162,7 +162,7 @@ function isSameSearch(deps: ProjectSelectDeps, state: Record<string, unknown>): 
 }
 
 export async function handleProjectSearchTextInput(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProjectSelectDeps,
 ): Promise<boolean> {
   const state = searchState(deps);
@@ -196,7 +196,7 @@ export async function handleProjectSearchTextInput(
 }
 
 export async function handleProjectSearchCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: ProjectSelectDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;

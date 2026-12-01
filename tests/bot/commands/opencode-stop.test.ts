@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { t } from "../../../src/i18n/index.js";
 
 const mocked = vi.hoisted(() => ({
@@ -15,7 +15,6 @@ const mocked = vi.hoisted(() => ({
   clearAllForegroundMock: vi.fn(),
   attachGetSnapshotMock: vi.fn(),
   markAttachedSessionIdleMock: vi.fn(),
-  clearPromptResponseModeMock: vi.fn(),
   notifyUnavailableMock: vi.fn(),
   config: {
     opencode: {
@@ -53,7 +52,6 @@ vi.mock("../../../src/app/services/attach-service.js", () => ({
 }));
 
 vi.mock("../../../src/bot/handlers/prompt.js", () => ({
-  clearPromptResponseMode: mocked.clearPromptResponseModeMock,
 }));
 
 const withdrawPromptQueueMock = vi.hoisted(() => vi.fn());
@@ -78,12 +76,12 @@ import { startInteractionForTest } from "../../helpers/interaction.js";
 import { createTestAppContainer } from "../../helpers/app-container.js";
 import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
 
-function createContext(): Context {
+function createContext(): ChatContext {
   return {
     chat: { id: 42, type: "private" },
     api: {},
     reply: vi.fn().mockResolvedValue({ message_id: 11 }),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {
@@ -119,7 +117,6 @@ describe("bot/commands/opencode-stop-command", () => {
     mocked.clearAllForegroundMock.mockReset();
     mocked.attachGetSnapshotMock.mockReset();
     mocked.markAttachedSessionIdleMock.mockReset();
-    mocked.clearPromptResponseModeMock.mockReset();
     mocked.notifyUnavailableMock.mockReset();
     promptQueue.__resetForTests();
     __resetOpencodeServerTargetForTests();
@@ -139,7 +136,7 @@ describe("bot/commands/opencode-stop-command", () => {
 
   it("warns when running in a container even if the API URL is local", async () => {
     const ctx = createContext();
-    vi.stubEnv("OPENCODE_TELEGRAM_CONTAINER", "1");
+    vi.stubEnv("OPENCODE_SIMPLEX_CONTAINER", "1");
 
     await opencodeStopCommand(ctx as never, createDeps());
 
@@ -273,8 +270,6 @@ describe("bot/commands/opencode-stop-command", () => {
     expect(container.interactionManager.isActive()).toBe(false);
 
     expect(mocked.markAttachedSessionIdleMock).toHaveBeenCalledWith("session-1", expect.anything());
-    expect(mocked.clearPromptResponseModeMock).toHaveBeenCalledWith("session-1");
-    expect(mocked.clearPromptResponseModeMock).toHaveBeenCalledWith("session-2");
   });
 
   it("reports stop_error and skips cleanup when process termination fails", async () => {

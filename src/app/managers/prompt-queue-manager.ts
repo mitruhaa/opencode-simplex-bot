@@ -18,7 +18,6 @@ export interface QueuedPromptInbox {
 export interface QueuedPrompt extends IncomingPrompt {
   id: string;
   displayText: string;
-  responseMode?: "text_only" | "text_and_tts";
   mediaBytes: number;
   /** Set when the prompt waits in OpenCode rather than in the bot: this item only mirrors it. */
   inbox?: QueuedPromptInbox;
@@ -26,13 +25,11 @@ export interface QueuedPrompt extends IncomingPrompt {
 
 export interface InboxPromptInput {
   displayText: string;
-  responseMode?: "text_only" | "text_and_tts";
   inbox: QueuedPromptInbox;
 }
 
 export interface QueuedPromptInput extends IncomingPrompt {
   displayText?: string;
-  responseMode?: "text_only" | "text_and_tts";
   /** Raw media bytes from Telegram file_size metadata, before base64 encoding. */
   mediaBytes?: number;
 }
@@ -75,7 +72,6 @@ class PromptQueueManager {
       photos: [...input.photos],
       displayText,
       mediaBytes,
-      ...(input.responseMode ? { responseMode: input.responseMode } : {}),
     };
     this.items.push(item);
     this.queuedMediaBytes += mediaBytes;
@@ -110,7 +106,6 @@ class PromptQueueManager {
       displayText: input.displayText.trim() || "[Attachment]",
       mediaBytes: 0,
       inbox: { ...input.inbox },
-      ...(input.responseMode ? { responseMode: input.responseMode } : {}),
     };
     this.items.push(item);
     logger.debug(

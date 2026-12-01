@@ -1,5 +1,6 @@
+import type { ChatContext } from "../../../src/chat/context.js";
+import { InlineKeyboard } from "../../../src/chat/keyboards.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Context, InlineKeyboard } from "grammy";
 import {
   appendInlineMenuCancelButton,
   ensureActiveInlineMenu,
@@ -13,27 +14,27 @@ import type { AppContainer } from "../../../src/app/bootstrap/app-container.js";
 
 let deps: AppContainer;
 
-function createReplyContext(messageId: number = 1): Context {
+function createReplyContext(messageId: number = 1): ChatContext {
   return {
     chat: { id: 100 },
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     callbackQuery: {
       data,
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
     reply: vi.fn().mockResolvedValue(undefined),
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function getCallbackData(button: unknown): string | undefined {
@@ -127,7 +128,7 @@ describe("bot/menus/inline-menu", () => {
     const ctx = createReplyContext(43);
     await replyWithInlineMenu(ctx, {
       menuKind: "context",
-      text: "Context details",
+      text: "ChatContext details",
       keyboard: new InlineKeyboard().text("Compact", "compact:details"),
       cancelButtonText: "Close",
     }, deps);

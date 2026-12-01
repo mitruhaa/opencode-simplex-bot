@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import {
   getDeleteCompactProgressOnFinish,
   getOutputMode,
@@ -8,10 +8,8 @@ import {
   getShowAssistantRunFooter,
   getShowBackgroundSessionNotifications,
   getShowThinkingContent,
-  getTtsMode,
   type PromptQueueMode,
   type ResponseStreamingMode,
-  type TtsMode,
 } from "../../app/stores/settings-store.js";
 import { t } from "../../i18n/index.js";
 import { opencodeServerVersion } from "../../opencode/client.js";
@@ -24,23 +22,10 @@ export const SETTINGS_RESPONSE_STREAMING_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}
 export const SETTINGS_DIFF_FILES_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}diff_files`;
 export const SETTINGS_ASSISTANT_FOOTER_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}assistant_footer`;
 export const SETTINGS_BACKGROUND_NOTIFICATIONS_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}background_notifications`;
-export const SETTINGS_TTS_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}tts`;
 export const SETTINGS_PROMPT_QUEUE_CALLBACK = `${SETTINGS_CALLBACK_PREFIX}prompt_queue`;
 
 export function formatBooleanSettingValue(enabled: boolean): string {
   return enabled ? t("settings.value.on") : t("settings.value.off");
-}
-
-export function formatTtsModeValue(mode: TtsMode): string {
-  if (mode === "all") {
-    return t("status.tts.all");
-  }
-
-  if (mode === "auto") {
-    return t("status.tts.auto");
-  }
-
-  return t("status.tts.off");
 }
 
 /** V2 names the three modes; V1 has only the bot's own queue, so it stays On/Off. */
@@ -72,7 +57,6 @@ export function buildSettingsMenuView(): { text: string; keyboard: InlineKeyboar
   const sendDiffFileAttachments = getSendDiffFileAttachments();
   const showAssistantRunFooter = getShowAssistantRunFooter();
   const showBackgroundSessionNotifications = getShowBackgroundSessionNotifications();
-  const ttsMode = getTtsMode();
   const promptQueueMode = getPromptQueueMode();
   const keyboard = new InlineKeyboard()
     .text(
@@ -113,8 +97,6 @@ export function buildSettingsMenuView(): { text: string; keyboard: InlineKeyboar
       `${t("settings.background_notifications.label")}: ${formatBooleanSettingValue(showBackgroundSessionNotifications)}`,
       SETTINGS_BACKGROUND_NOTIFICATIONS_CALLBACK,
     )
-    .row()
-    .text(`${t("settings.tts.label")}: ${formatTtsModeValue(ttsMode)}`, SETTINGS_TTS_CALLBACK)
     .row()
     .text(
       `${t("settings.prompt_queue.label")}: ${formatPromptQueueModeValue(promptQueueMode)}`,

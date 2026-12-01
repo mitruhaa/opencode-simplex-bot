@@ -4,7 +4,7 @@ import {
   getShowAssistantRunFooter,
   getShowThinkingContent,
 } from "../../../app/stores/settings-store.js";
-import { clearPromptResponseMode, startInboxPromptRun } from "../../handlers/prompt.js";
+import { startInboxPromptRun } from "../../handlers/prompt.js";
 import { promptQueue, type QueuedPrompt } from "../../../app/managers/prompt-queue-manager.js";
 import { promptHandover } from "../../../app/managers/prompt-handover-manager.js";
 import { buildExternalUserInputNotification } from "../../../app/services/external-user-input-service.js";
@@ -13,7 +13,6 @@ import { markSessionReplyRead } from "../../../app/services/session-reply-read-s
 import { sendBotText } from "../../messages/telegram-text.js";
 import { closeForegroundRun } from "./run-close.js";
 import { finalizeAssistantResponse } from "../../streaming/finalize-assistant-response.js";
-import { sendTtsResponseForSession } from "../../handlers/tts-response-handler.js";
 import { deliverThinkingMessage } from "../../messages/thinking-message.js";
 import {
   prepareAssistantFinalStreamingPayload,
@@ -79,14 +78,13 @@ async function pickUpInboxPrompt(
     if (item.inbox?.delivery === "queue" && deps.assistantRunState.hasRun(sessionId)) {
       deps.assistantRunState.sealRun(sessionId);
       const completedRun = deps.assistantRunState.finishRun(sessionId, "inbox_queue_pickup");
-      clearPromptResponseMode(sessionId);
       await closeForegroundRun(deps, sessionId, destination, completedRun, "inbox_queue_pickup");
     }
 
     if (!deps.assistantRunState.hasBotRun(sessionId)) {
       const session = getCurrentSession();
       if (session?.id === sessionId) {
-        await startInboxPromptRun(session, deps, item.responseMode);
+        await startInboxPromptRun(session, deps);
       }
     }
   } catch (err) {
@@ -447,7 +445,6 @@ export function registerAssistantResponseHandlers(deps: AssistantResponseDeps): 
 
     void runtime.enqueueCompletionTask(sessionId, async () => {
       const dropSessionOutput = (reason: string): void => {
-        clearPromptResponseMode(sessionId);
         runtime.clearAssistantResponse(sessionId, messageId, reason);
         runtime.clearThinking(sessionId, messageId, reason);
         runtime.toolCallStreamer.clearSession(sessionId, reason);
@@ -599,13 +596,6 @@ export function registerAssistantResponseHandlers(deps: AssistantResponseDeps): 
         if (completionInfo.completedAt !== undefined) {
           markSessionReplyRead(sessionId, completionInfo.completedAt);
         }
-
-        await sendTtsResponseForSession({
-          api: destination.api,
-          sessionId,
-          chatId: destination.chatId,
-          text: messageText,
-        });
       } catch (err) {
         dropSessionOutput("assistant_finalize_failed");
         logger.error("Failed to send message to Telegram:", err);

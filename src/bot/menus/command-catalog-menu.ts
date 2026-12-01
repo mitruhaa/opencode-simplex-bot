@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { CommandCatalogItem } from "../../app/services/command-catalog-service.js";
 import { t } from "../../i18n/index.js";
 

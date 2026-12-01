@@ -1,5 +1,5 @@
+import type { ChatContext, CommandChatContext } from "../../chat/context.js";
 import { randomUUID } from "node:crypto";
-import { CommandContext, Context } from "grammy";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import { config } from "../../config.js";
 import { getDateLocale, t } from "../../i18n/index.js";
@@ -242,7 +242,7 @@ function isTaskInteraction(state: InteractionState | null): boolean {
 }
 
 async function deleteMessageIfPresent(
-  ctx: Context,
+  ctx: ChatContext,
   messageId: number | null | undefined,
 ): Promise<void> {
   if (!ctx.chat || typeof messageId !== "number") {
@@ -296,7 +296,7 @@ function buildScheduledTask(
 }
 
 export async function taskCommand(
-  ctx: CommandContext<Context>,
+  ctx: CommandChatContext,
   deps: TaskCommandDeps,
 ): Promise<void> {
   const currentProject = getCurrentProject();
@@ -340,7 +340,7 @@ export async function taskCommand(
   deps.taskCreationManager.setScheduleRequestMessageId(message.message_id);
 }
 
-export async function handleTaskTextInput(ctx: Context, deps: TaskCommandDeps): Promise<boolean> {
+export async function handleTaskTextInput(ctx: ChatContext, deps: TaskCommandDeps): Promise<boolean> {
   const text = ctx.message?.text;
   if (text === undefined || text.startsWith("/")) {
     return false;

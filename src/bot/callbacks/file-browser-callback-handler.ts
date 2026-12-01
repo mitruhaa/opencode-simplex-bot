@@ -1,4 +1,5 @@
-import { InlineKeyboard, type Context } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   getProjectRoot,
@@ -94,7 +95,7 @@ export function rememberLsDirectory(userId: number | undefined, directory: strin
 }
 
 export async function handleOpenCallback(
-  ctx: Context,
+  ctx: ChatContext,
   deps: OpenCallbackDeps,
 ): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
@@ -156,12 +157,12 @@ export async function handleOpenCallback(
   }
 }
 
-async function showOpenRoots(ctx: Context): Promise<void> {
+async function showOpenRoots(ctx: ChatContext): Promise<void> {
   await ctx.answerCallbackQuery();
   await ctx.editMessageText(t("open.select_root"), { reply_markup: buildOpenRootsKeyboard() });
 }
 
-async function navigateOpenTo(ctx: Context, dirPath: string, page: number = 0): Promise<void> {
+async function navigateOpenTo(ctx: ChatContext, dirPath: string, page: number = 0): Promise<void> {
   const view = await renderOpenBrowseView(dirPath, page);
 
   if ("error" in view) {
@@ -174,7 +175,7 @@ async function navigateOpenTo(ctx: Context, dirPath: string, page: number = 0): 
 }
 
 async function selectDirectory(
-  ctx: Context,
+  ctx: ChatContext,
   directory: string,
   deps: OpenCallbackDeps,
 ): Promise<void> {
@@ -203,7 +204,7 @@ async function selectDirectory(
   }
 }
 
-export async function handleLsCallback(ctx: Context, deps: LsCallbackDeps): Promise<boolean> {
+export async function handleLsCallback(ctx: ChatContext, deps: LsCallbackDeps): Promise<boolean> {
   const data = ctx.callbackQuery?.data;
   if (!data || !data.startsWith(LS_CALLBACK_PREFIX)) {
     return false;
@@ -288,7 +289,7 @@ export async function handleLsCallback(ctx: Context, deps: LsCallbackDeps): Prom
   }
 }
 
-async function navigateLsTo(ctx: Context, dirPath: string, page: number = 0): Promise<void> {
+async function navigateLsTo(ctx: ChatContext, dirPath: string, page: number = 0): Promise<void> {
   const view = await renderLsBrowseView(dirPath, page);
   if ("error" in view) {
     await ctx.answerCallbackQuery({ text: view.error });
@@ -300,7 +301,7 @@ async function navigateLsTo(ctx: Context, dirPath: string, page: number = 0): Pr
   await ctx.editMessageText(view.text, { parse_mode: "HTML", reply_markup: view.keyboard });
 }
 
-async function showLsFileDetails(ctx: Context, filePath: string, page: number): Promise<void> {
+async function showLsFileDetails(ctx: ChatContext, filePath: string, page: number): Promise<void> {
   const view = await renderLsFileDetailsView(filePath, page);
   if ("error" in view) {
     await ctx.answerCallbackQuery({ text: view.error });
@@ -312,7 +313,7 @@ async function showLsFileDetails(ctx: Context, filePath: string, page: number): 
 }
 
 async function attachFileAndClose(
-  ctx: Context,
+  ctx: ChatContext,
   deps: LsCallbackDeps,
   filePath: string,
 ): Promise<void> {
@@ -347,7 +348,7 @@ async function attachFileAndClose(
 }
 
 async function downloadFileAndClose(
-  ctx: Context,
+  ctx: ChatContext,
   deps: LsCallbackDeps,
   filePath: string,
 ): Promise<void> {

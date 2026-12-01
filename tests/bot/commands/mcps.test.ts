@@ -1,5 +1,5 @@
+import type { ChatContext } from "../../../src/chat/context.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Context } from "grammy";
 import { mcpsCommand } from "../../../src/bot/commands/mcp-catalog-command.js";
 import { handleMcpsCallback } from "../../../src/bot/callbacks/mcp-catalog-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
@@ -31,7 +31,7 @@ vi.mock("../../../src/opencode/client.js", () => ({
   },
 }));
 
-function createCommandContext(messageId: number): Context {
+function createCommandContext(messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     reply: vi.fn().mockResolvedValue({ message_id: messageId }),
@@ -42,10 +42,10 @@ function createCommandContext(messageId: number): Context {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 900 }),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
-function createCallbackContext(data: string, messageId: number): Context {
+function createCallbackContext(data: string, messageId: number): ChatContext {
   return {
     chat: { id: 777 },
     callbackQuery: {
@@ -53,7 +53,7 @@ function createCallbackContext(data: string, messageId: number): Context {
       message: {
         message_id: messageId,
       },
-    } as Context["callbackQuery"],
+    } as ChatContext["callbackQuery"],
     reply: vi.fn().mockResolvedValue({ message_id: 901 }),
     answerCallbackQuery: vi.fn().mockResolvedValue(undefined),
     deleteMessage: vi.fn().mockResolvedValue(undefined),
@@ -62,7 +62,7 @@ function createCallbackContext(data: string, messageId: number): Context {
       sendMessage: vi.fn().mockResolvedValue({ message_id: 902 }),
       deleteMessage: vi.fn().mockResolvedValue(true),
     },
-  } as unknown as Context;
+  } as unknown as ChatContext;
 }
 
 function createDeps() {

@@ -1,4 +1,5 @@
-import { Context, InlineKeyboard } from "grammy";
+import type { ChatContext } from "../../chat/context.js";
+import { InlineKeyboard } from "../../chat/keyboards.js";
 import { getStoredModel } from "../../app/services/model-selection-service.js";
 import {
   formatVariantForDisplay,
@@ -57,7 +58,7 @@ export async function buildVariantSelectionMenu(
  * @param ctx grammY context
  */
 export async function showVariantSelectionMenu(
-  ctx: Context,
+  ctx: ChatContext,
   deps: InlineMenuDeps,
 ): Promise<void> {
   try {
@@ -102,7 +103,7 @@ export async function showVariantSelectionMenu(
  * @param model Model that was just applied
  */
 export async function showVariantSelectionMenuAfterModelChange(
-  ctx: Context,
+  ctx: ChatContext,
   model: ModelInfo,
   deps: InlineMenuDeps,
 ): Promise<void> {

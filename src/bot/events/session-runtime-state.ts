@@ -88,7 +88,6 @@ export class SessionRuntimeState {
   readonly delivery = new TelegramEventDelivery();
   readonly minimalProgress = new MinimalProgress(this.delivery);
   readonly assistantEditStreamer: ResponseStreamer;
-  readonly assistantDraftStreamer: ResponseStreamer;
   readonly thinkingStreamer: ResponseStreamer;
   readonly toolCallStreamer: ToolCallStreamer;
   readonly todoSnapshots: TodoSnapshotManager;
@@ -169,7 +168,6 @@ export class SessionRuntimeState {
     });
 
     this.assistantEditStreamer = this.createEditResponseStreamer(true);
-    this.assistantDraftStreamer = this.createDraftResponseStreamer();
     this.thinkingStreamer = this.createEditResponseStreamer();
     setResponseStreamerForReconciliation({
       hasActiveStream: (sessionId) => this.hasActiveAssistantResponse(sessionId),
@@ -317,7 +315,7 @@ export class SessionRuntimeState {
   ): void {
     this.captureAssistantStreamMode(sessionId, messageId);
     const mode = this.getAssistantStreamMode(sessionId, messageId);
-    if (mode !== "off") this.getAssistantStreamer(mode).enqueue(sessionId, messageId, payload);
+    if (mode !== "off") this.getAssistantStreamer().enqueue(sessionId, messageId, payload);
   }
 
   async completeAssistantResponse(
@@ -330,7 +328,7 @@ export class SessionRuntimeState {
     const result =
       mode === "off"
         ? { streamed: false, telegramMessageIds: [] }
-        : await this.getAssistantStreamer(mode).complete(sessionId, messageId, payload, options);
+        : await this.getAssistantStreamer().complete(sessionId, messageId, payload, options);
     this.deleteAssistantResponseRecords(sessionId, messageId);
     return result;
   }
@@ -349,7 +347,7 @@ export class SessionRuntimeState {
     this.captureAssistantStreamMode(sessionId, messageId);
     const mode = this.getAssistantStreamMode(sessionId, messageId);
     if (mode === "off") return { streamed: false, telegramMessageIds: [] };
-    return this.getAssistantStreamer(mode).complete(sessionId, messageId, payload, options);
+    return this.getAssistantStreamer().complete(sessionId, messageId, payload, options);
   }
 
   recordAssistantText(sessionId: string, messageId: string, text: string): void {
@@ -422,7 +420,7 @@ export class SessionRuntimeState {
     await Promise.all(pending);
   }
 
-  /** Draft-mode replies of a session with text that has not been sent yet. */
+  /** Replies of a session held for documents, with text that has not been sent yet. */
   getUndeliveredAssistantDrafts(sessionId: string): UndeliveredAssistantDraft[] {
     const sessionPrefix = `${sessionId}:`;
     const drafts: UndeliveredAssistantDraft[] = [];
@@ -433,7 +431,7 @@ export class SessionRuntimeState {
 
       const messageId = key.slice(sessionPrefix.length);
       const mode = this.getAssistantStreamMode(sessionId, messageId);
-      if (mode === "off" || (mode !== "draft" && !this.replyDocumentGates.has(key))) {
+      if (mode === "off" || !this.replyDocumentGates.has(key)) {
         continue;
       }
 
@@ -470,7 +468,6 @@ export class SessionRuntimeState {
     this.clearAssistantDocuments(sessionId, messageId);
     this.deleteAssistantResponseRecords(sessionId, messageId);
     this.assistantEditStreamer.clearMessage(sessionId, messageId, reason);
-    this.assistantDraftStreamer.clearMessage(sessionId, messageId, reason);
   }
 
   clearAssistantResponseSession(sessionId: string, reason: string): void {
@@ -496,13 +493,11 @@ export class SessionRuntimeState {
     this.replyEnqueueDeferrals.delete(sessionId);
     this.compactCloseDue.delete(sessionId);
     this.assistantEditStreamer.clearSession(sessionId, reason);
-    this.assistantDraftStreamer.clearSession(sessionId, reason);
   }
 
   hasActiveAssistantResponse(sessionId: string): boolean {
     return (
       this.assistantEditStreamer.hasActiveStream(sessionId) ||
-      this.assistantDraftStreamer.hasActiveStream(sessionId) ||
       this.hasOffAssistantResponse(sessionId)
     );
   }
@@ -838,7 +833,6 @@ export class SessionRuntimeState {
     this.compactCloseDue.clear();
     this.compactClosedReplies.clear();
     this.assistantEditStreamer.clearAll(reason);
-    this.assistantDraftStreamer.clearAll(reason);
     this.thinkingStreamer.clearAll(reason);
     this.compactProgressStreamer.clearAll(reason);
     this.thinkingSections.clear();
@@ -849,9 +843,8 @@ export class SessionRuntimeState {
     this.subagentSnapshots.clear();
   }
 
-  /** Full reset: all output, queued completion work and draft numbering. */
+  /** Full reset: all output and queued completion work. */
   reset(reason: string): void {
-    this.delivery.resetDraftIds();
     this.clearAllOutput(reason);
     this.completionTasks.clear();
   }
@@ -864,8 +857,8 @@ export class SessionRuntimeState {
     this.begunReplies.delete(key);
   }
 
-  private getAssistantStreamer(mode: Exclude<ResponseStreamingMode, "off">): ResponseStreamer {
-    return mode === "draft" ? this.assistantDraftStreamer : this.assistantEditStreamer;
+  private getAssistantStreamer(): ResponseStreamer {
+    return this.assistantEditStreamer;
   }
 
   private getForegroundDestination(sessionId: string): TelegramDestination | null {
@@ -927,27 +920,6 @@ export class SessionRuntimeState {
     });
   }
 
-  private createDraftResponseStreamer(): ResponseStreamer {
-    return new ResponseStreamer({
-      throttleMs: getSessionStreamThrottleMs,
-      beforeSend: (sessionId, messageId) => this.minimalProgress.beforeReply(sessionId, messageId),
-      sendPart: (part, _options, sessionId) =>
-        this.delivery.sendDraftPart(this.requireDestination(sessionId, "draft send"), part),
-      editPart: (messageId, part, _options, sessionId) =>
-        this.delivery.editDraftPart(
-          this.requireDestination(sessionId, "draft edit"),
-          messageId,
-          part,
-        ),
-      deleteText: async () => {},
-      completePart: (part, options, sessionId) =>
-        this.delivery.completeDraftPart(
-          this.requireDestination(sessionId, "draft complete"),
-          part,
-          options,
-        ),
-    });
-  }
 }
 
 export function getThinkingStreamId(messageId: string): string {

@@ -1,10 +1,11 @@
-import type { InputRichMessageWithoutUpload, MessageEntity } from "grammy/types";
+import type { RichBlock } from "../../chat/rich-message.js";
+import type { MessageEntity } from "../../chat/api.js";
 
 /**
  * Serializable rich blocks. Final assistant photos carry deferred source
  * descriptors; only the delivery boundary turns them into file uploads.
  */
-export type TelegramRichBlock = NonNullable<InputRichMessageWithoutUpload["blocks"]>[number];
+export type TelegramRichBlock = RichBlock;
 
 /**
  * A message ready to be delivered to Telegram.

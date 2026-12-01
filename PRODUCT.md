@@ -1,18 +1,20 @@
-# OpenCode Telegram Bot
+# OpenCode SimpleX Bot
 
-Telegram bot client for OpenCode that lets you run and monitor coding tasks on your local machine from Telegram.
+SimpleX Chat bot client for OpenCode that lets you run and monitor coding tasks on your local machine from a private, end-to-end encrypted SimpleX chat, optionally entirely over Tor.
+
+> This is a port of OpenCode Telegram Bot to SimpleX. Requirements below that describe Telegram-specific behaviour (native rich messages, draft streaming, Bot API retries and outages, 4096/32768-character limits) were kept where the behaviour carries over; the SimpleX transport section lists what changed.
 
 > Project concept and boundaries are documented in [`CONCEPT.md`](./CONCEPT.md).
 > Proposed changes that alter the core interaction model should be discussed before implementation.
 
 ## Concept
 
-The app works as a bridge between Telegram and a locally running OpenCode server:
+The app works as a bridge between SimpleX Chat and a locally running OpenCode server:
 
-- You send prompts from Telegram
+- You send prompts from SimpleX Chat
 - The bot forwards them to OpenCode
 - The app listens to OpenCode SSE events
-- Results are aggregated and sent back in Telegram-friendly format
+- Results are aggregated and sent back as SimpleX messages
 
 No public inbound ports are required for normal usage.
 
@@ -20,7 +22,7 @@ No public inbound ports are required for normal usage.
 
 1. The user works on a project locally with OpenCode (Desktop/TUI).
 2. They finish the local session and leave the computer.
-3. Later, while away, they run this bridge service and connect via Telegram.
+3. Later, while away, they run this bridge service and connect via SimpleX Chat.
 4. They choose an existing session or create a new one.
 5. They send coding tasks and receive periodic progress updates.
 6. They receive completed assistant responses in chat and continue the workflow asynchronously.
@@ -58,21 +60,21 @@ No public inbound ports are required for normal usage.
 - Send text prompts to OpenCode
 - Accept voice/audio messages, transcribe via Whisper-compatible STT API, and forward recognized text as prompts
 - Interrupt current task (ESC equivalent)
-- Optionally accept text, transcribed voice, photos, rich formatted messages with photos, supported documents, and media groups sent while a task is running, at most `MAX_QUEUED_PROMPTS` (5) waiting at a time: on OpenCode V2 they wait in the session inbox and are steered into the running turn (Steer, the V2 default) or start their own run after it (Queue); on V1 the bot holds them, with at most 20 MiB of raw Telegram media bytes checked from reliable `file_size` before downloads; the V1 On/Off choice and the V2 mode are kept separately, so switching versions changes neither; `/detach` leaves waiting messages to the detached session, where they are sent as if the bot had stayed attached, with the agent and model selected at `/detach`
+- Optionally accept text, photos, rich formatted messages with photos, supported documents, and media groups sent while a task is running, at most `MAX_QUEUED_PROMPTS` (5) waiting at a time: on OpenCode V2 they wait in the session inbox and are steered into the running turn (Steer, the V2 default) or start their own run after it (Queue); on V1 the bot holds them, with at most 20 MiB of raw Telegram media bytes checked from reliable `file_size` before downloads; the V1 On/Off choice and the V2 mode are kept separately, so switching versions changes neither; `/detach` leaves waiting messages to the detached session, where they are sent as if the bot had stayed attached, with the agent and model selected at `/detach`
 - On OpenCode V2 the waiting-message buttons follow the session inbox across an event-stream reconnect: a message picked up or withdrawn while the stream was down loses its button once it is back, without a quote; one still waiting keeps its button and its later pickup is quoted as usual
 - Handle OpenCode questions with inline options and custom text answers; the custom answer button is offered only when the question accepts a custom answer
 - Questions asked by a subagent of the followed session appear in the chat like the main agent's and are answered to that subagent
-- A question answered or cancelled outside Telegram (OpenCode TUI, web, another client) closes the poll on screen: its buttons go and a line says it was answered or cancelled outside Telegram
+- A question answered or cancelled outside the chat (OpenCode TUI, web, another client) closes the poll on screen: its buttons go and a line says it was answered or cancelled outside the chat
 - The poll's Cancel button dismisses the whole question request in OpenCode (`question.reject`), for the main agent and for a subagent alike: once OpenCode takes it the poll turns into `❌ Poll cancelled`, answers already chosen are not sent, and the agent's turn ends without a reply or footer; a Cancel that does not reach OpenCode leaves the poll answerable with a line saying so
 - In a multi-select question the custom text becomes one more tickable row next to the options, and Done sends it together with the ticked options
 - Send selected/custom answers back to OpenCode (`question.reply`); on V2 a tapped choice is sent as the value OpenCode expects, while the buttons and the summary show its label
-- The poll's last question stays on screen until OpenCode takes the answers, then gives way to the summary; answers that do not reach OpenCode, or that OpenCode rejects, leave the poll answerable with a warning line (a choice is tapped again, a custom answer typed again after a new Custom answer tap); answers to a question OpenCode already settled close the poll as answered or cancelled outside Telegram
-- A poll whose question ended before the poll reached the chat (answered or cancelled outside Telegram, `/abort`, the run ending) is not shown; one already on its way when that happened loses its buttons as it lands and gets the line of how the question ended
+- The poll's last question stays on screen until OpenCode takes the answers, then gives way to the summary; answers that do not reach OpenCode, or that OpenCode rejects, leave the poll answerable with a warning line (a choice is tapped again, a custom answer typed again after a new Custom answer tap); answers to a question OpenCode already settled close the poll as answered or cancelled outside the chat
+- A poll whose question ended before the poll reached the chat (answered or cancelled outside the chat, `/abort`, the run ending) is not shown; one already on its way when that happened loses its buttons as it lands and gets the line of how the question ended
 - A poll on screen dropped by `/abort`, `/detach`, `/opencode_stop`, `/new`, a session or project switch keeps its question text, loses its buttons and ends with `⏹ Not answered`
 - Handle permission requests interactively (`allow once` / `always` / `reject`), from the main agent and from subagents of the followed session
-- A permission prompt stays in the chat when it ends: its buttons go and a last line names the outcome — the decision tapped here, the decision made outside Telegram (or just that it was answered there, when OpenCode does not say how), or "not answered" when it was dropped by `/abort`, `/detach`, `/opencode_stop`, a restart of the OpenCode V2 server or the end of the run
+- A permission prompt stays in the chat when it ends: its buttons go and a last line names the outcome — the decision tapped here, the decision made outside the chat (or just that it was answered there, when OpenCode does not say how), or "not answered" when it was dropped by `/abort`, `/detach`, `/opencode_stop`, a restart of the OpenCode V2 server or the end of the run
 - An answer that does not reach OpenCode leaves the prompt answerable with a warning line; tapping again sends it again
-- After the event stream reconnects to the same server, prompts and polls on screen that OpenCode no longer has pending are closed as answered (or cancelled) outside Telegram; when the bot cannot tell whether the server restarted, the same line is used
+- After the event stream reconnects to the same server, prompts and polls on screen that OpenCode no longer has pending are closed as answered (or cancelled) outside the chat; when the bot cannot tell whether the server restarted, the same line is used
 - On OpenCode V2, a poll on screen when the server goes away — `/opencode_stop`, a restart outside the bot, a crash — keeps its question text, loses its buttons and ends with `⏹ Not answered`
 - Starting the bot, attaching, `/sessions` and an event-stream reconnect show one prompt per distinct pending permission request (identical ones grouped) and one poll per pending question, however many of them run at once
 
@@ -115,16 +117,16 @@ No public inbound ports are required for normal usage.
 
 ### Security
 
-- Whitelist by Telegram user ID (single-user mode)
-- Ignore messages from non-authorized users
-- Ignore updates queued while the bot was offline or unreachable, so they are not executed on startup
-- Mid-session, messages older than 60 seconds after an outage are still not executed; the chat gets one notice that messages were skipped while Telegram was unreachable
-- If Telegram is unreachable at startup (network error, 5xx, 429), keep retrying with a growing delay capped at 60 seconds until it answers, then start polling; a rejected or invalid token (401/404) or any other fatal startup error logs the cause and exits the process with code 1 so a supervisor can restart it
+- Single owner paired through a one-time SimpleX invitation (QR code / link); the owner is bound to the connection that used it; no public address
+- Messages, contact requests and group invitations from anyone else are ignored or rejected, and logged without content
+- Messages that waited longer than `SIMPLEX_STALE_MESSAGE_SECONDS` (default 300) while the bot was offline are not executed; the chat gets one notice that messages were skipped
+- Encrypted SimpleX database (SQLCipher) with a key from `SIMPLEX_DB_KEY` or a generated owner-only key file
+- Onion mode (`ONION_MODE`): all traffic through Tor, onion-only own relays, fail closed when Tor, onion relays or pre-installed native libraries are missing
+- Model output is escaped so it cannot carry tappable choice tokens
 
 ### Configuration
 
-- Telegram bot token
-- Allowed Telegram user ID
+- SimpleX bot profile name and description, database key, onion mode, Tor proxy, own relays, message and history timers, file size and stale-message limits (`SIMPLEX_*`, `ONION_MODE`, `TOR_*`)
 - Default model provider and model ID
 - OpenCode server API version (`OPENCODE_SERVER_VERSION`: `v1` or `v2`) with a version-dependent default URL; the installed-mode setup wizard asks for it (V2 on a first setup, the saved choice on a re-run) and requires the server password for V2
 - Selected project persisted in `settings.json`
@@ -133,14 +135,11 @@ No public inbound ports are required for normal usage.
 - Configurable scheduled task limit (default: 10)
 - Configurable bot locale
 - Configurable visibility for thinking content and diff-file attachments
-- Output mode (`/settings`) cycles full (default), compact, and minimal; thinking content and diff files are Full-only, and deleting progress on finish is Compact-only. Assistant footer, notifications from other sessions, message queue and TTS remain configurable.
-- Assistant response streaming (`/settings`) cycles edit (default), draft (experimental), and off independently of output mode; changing the setting does not switch the mode of a reply already in progress
+- Output mode (`/settings`) cycles full (default), compact, and minimal; thinking content and diff files are Full-only, and deleting progress on finish is Compact-only. Assistant footer, notifications from other sessions and message queue remain configurable.
+- Assistant response streaming (`/settings`) cycles edit (default) and off independently of output mode; a stored `draft` streams by editing; changing the setting does not switch the mode of a reply already in progress
 - Configurable opt-in display of full thinking/reasoning content
 - Configurable max code file size in KB (default: 100)
 - Configurable outgoing project document limit (`OUTGOING_DOCUMENT_MAX_SIZE_MB`, default and maximum 50 MiB), shared by Markdown documents and `/ls` downloads, separate from code/diff, incoming text and attach-to-prompt limits
-- Optional STT settings for voice transcription (`STT_API_URL`, `STT_API_KEY`, `STT_MODEL`, `STT_LANGUAGE`)
-- Optional TTS settings for global audio replies (`TTS_PROVIDER`, `TTS_API_URL`, `TTS_API_KEY`, `TTS_MODEL`, `TTS_VOICE`); supported providers: OpenAI-compatible, ElevenLabs, Google Cloud TTS, and Microsoft Edge TTS (no API key required)
-- Optional IPv4-only mode for Telegram connectivity (`TELEGRAM_FORCE_IPV4`)
 - Optional loopback health endpoint for Docker and orchestrators (`BOT_HEALTH_PORT`; off by default, `3100` in the Docker image)
 
 ## Current Product Scope
@@ -173,7 +172,7 @@ Current command set:
 
 Project and session status, model, agent, variant, and context actions are available from the persistent bottom keyboard. The separate context button opens window usage and the latest assistant message's token breakdown and cost when a session is idle; its inline controls close the details or open a separate compaction confirmation.
 
-After confirming manual context compaction in Telegram, the bot remains responsive but refuses new prompts, media, commands and skills for that session without queueing them. `/detach`, `/abort`, `/status`, `/help` and `/opencode_stop` remain available. `/status` shows compaction, and `/abort` reports cancellation separately without claiming an unconfirmed result. `/detach` leaves compaction running and leaves its original progress message unchanged; returning before it ends shows fresh progress, and a successful result while detached uses the ordinary other-session notice and switch button. A V2 queue admission is not a successful result.
+After confirming manual context compaction in chat, the bot remains responsive but refuses new prompts, media, commands and skills for that session without queueing them. `/detach`, `/abort`, `/status`, `/help` and `/opencode_stop` remain available. `/status` shows compaction, and `/abort` reports cancellation separately without claiming an unconfirmed result. `/detach` leaves compaction running and leaves its original progress message unchanged; returning before it ends shows fresh progress, and a successful result while detached uses the ordinary other-session notice and switch button. A V2 queue admission is not a successful result.
 
 On OpenCode V2, sessions, projects and worktrees whose folder the server reports as no longer existing are left out of `/recent`, `/sessions`, `/projects` and `/worktree`. A current project in such a folder stays selected and named in `/status` and the bottom keyboard; a prompt, `/new` or `/task` there answers that the folder is gone and points to `/projects` (or to `/worktree` for a worktree whose main repository still exists, where `/worktree` then lists that repository's worktrees) instead of reaching OpenCode. A scheduled task in such a folder fails each run with that reason and stays in the list.
 
@@ -219,20 +218,20 @@ Agent picker behavior:
 
 ### Main features already implemented
 
-- [x] Single-user access control by allowed Telegram user ID
-- [x] OpenCode server control from Telegram (`/status`, `/opencode_start`, `/opencode_stop`)
+- [x] Single-user access control by one-time SimpleX pairing
+- [x] OpenCode server control from chat (`/status`, `/opencode_start`, `/opencode_stop`)
 - [x] OpenCode V1 and V2 servers, selected by `OPENCODE_SERVER_VERSION`; pending questions and permissions come back after the event stream reconnects
 - [x] OpenCode V2 set up and started out of the box: the setup wizard asks for the version and the V2 password, and `/opencode_start`, `/opencode_stop` and auto-restart manage the V2 background server unless `OPENCODE_SERVER_MODE=standalone`, which starts a separate server on an explicit URL and does not follow a registered one
-- [x] Project and session management from Telegram (`/projects`, `/worktree`, `/sessions`, `/new`)
+- [x] Project and session management from chat (`/projects`, `/worktree`, `/sessions`, `/new`)
 - [x] Search sessions by title or ID and mark the attached session in `/sessions`
 - [x] Cross-project recent sessions with status and direct attachment (`/recent`)
 - [x] Sessions, projects and worktrees from folders that no longer exist hidden from the lists, with a notice instead of a failed send there (OpenCode V2)
-- [x] Automatic tracking of the current OpenCode CLI session, including continuing it from Telegram, live updates, and external text input notifications
+- [x] Automatic tracking of the current OpenCode CLI session, including continuing it from chat, live updates, and external text input notifications
 - [x] Remote task execution, interruption, and local detachment support (`/abort`, `/detach`)
 - [x] Background notifications for detached/non-current sessions in the currently selected project/worktree, with an opt-out in `/settings` that defaults to on and does not cancel the request in OpenCode; notices for assistant replies, questions and permission requests show the session title and the label `/recent` uses for its own folder, with an unnamed session reading as `new session`; a notification's open button selects that session's own project and worktree, whichever project is selected by the time it is pressed, and follows the session there
 - [x] Only confirmed root sessions with a known directory send standalone background notices for assistant replies, questions and permissions. This does not affect output or requests in the followed session and does not prevent a detached manual compaction result notice from a child session
 - [x] `PROJECTS_EXCLUDED_PATHS` suppresses new background notices for replies, questions, permissions and successful manual compaction in matching session directories. With exclusions configured, no notice is sent if the session's own directory cannot be confirmed. Followed-session output and existing notice buttons stay available
-- [x] Telegram-friendly result delivery, including sending generated code/files when needed
+- [x] Chat-friendly result delivery, including sending generated code/files when needed
 - [x] Interactive question and permission handling directly in chat (buttons + custom answers)
 - [x] Current project and session on the bottom keyboard, with a closable on-demand dashboard for context usage, session cost, net file changes across the session on V2, and the OpenCode V2 goal when present
 - [x] In-chat controls for model, agent, variant, and context
@@ -242,24 +241,24 @@ Agent picker behavior:
 - [x] Skills catalog access (`/skills`)
 - [x] Search skills by full name or description in `/skills`, with paginated results and the existing confirmation
 - [x] Scheduled task creation flow (`/task`), remembering the agent selected at creation and showing it (alongside the model) in the task confirmation and task details
-- [x] Scheduled task runtime execution with deferred Telegram delivery and conditional `[SILENT]` result suppression
+- [x] Scheduled task runtime execution with deferred chat delivery and conditional `[SILENT]` result suppression
 - [x] Scheduled task list and deletion flow (`/tasklist`), with individual recurring tasks enabled or disabled without deleting them
 - [x] Persistent settings between restarts (`settings.json`)
 - [x] UI localization support via i18n files
 - [x] Service message visibility controls (thinking content and diff-file attachments)
 - [x] Sending code blocks as text files when needed
-- [x] Image attachments support (send photos/screenshots from Telegram to OpenCode, including multiple files in one Telegram album)
-- [x] PDF attachments support (send documents from Telegram to OpenCode)
-- [x] Text file attachments support (send code/config/log files from Telegram to OpenCode)
+- [x] Image attachments support (send photos/screenshots from chat to OpenCode, including several files sent together)
+- [x] PDF attachments support (send documents from chat to OpenCode)
+- [x] Text file attachments support (send code/config/log files from chat to OpenCode)
 - [x] Unsupported document fallback: files the model cannot ingest are saved unchanged to a local inbox and passed to the agent by absolute path, with clear size/save failures and retention-based cleanup
 - [x] Voice/audio transcription via Whisper-compatible APIs (OpenAI/Groq/Together and compatible providers)
 - [x] Optional audio replies with `/settings` modes via OpenAI-compatible APIs
 - [x] Dynamic subagent activity display during task execution
 - [x] Git worktree switching and main-project status display for git repositories (`/worktree`)
-- [x] Create new OpenCode projects directly from Telegram
+- [x] Create new OpenCode projects directly from chat
 - [x] `/mcps` command: browse available MCP servers
 - [x] Optional local OpenCode server monitoring with automatic restart
-- [x] Interactive project file browsing and file download from Telegram (`/ls`)
+- [x] Interactive project file browsing and file download from chat (`/ls`)
 - [x] Attaching a project file from `/ls` to the next prompt as a native OpenCode file part
 - [x] `/messages` command: browse session messages with revert and fork functionality
 - [x] Optional message queue for text, voice, photos, rich formatted messages with photos, documents, and media groups sent while the agent is busy, managed from the bottom keyboard
@@ -281,3 +280,19 @@ Open tasks for upcoming iterations:
 - [x] Docker runtime support and deployment guide
 - [x] Loopback health endpoint and Docker `HEALTHCHECK`
 - [x] Add a bot settings command with in-chat UI
+
+## SimpleX Port Status
+
+- [x] Speech (STT/TTS) removed; voice and audio messages get a "not supported" reply
+- [x] Transport-neutral chat seam (`src/chat`) with all handlers ported
+- [x] SimpleX transport: in-process chat core, pairing by one-time link and QR, owner guard, stale-message filter
+- [x] Inline keyboards as tappable `/'N label'` choices; reply keyboard as the per-contact bot menu (`/kN`)
+- [x] Telegram parse modes, entities and rich blocks converted to SimpleX markdown, with model output escaped
+- [x] Files in and out over XFTP; assistant images as image messages
+- [x] Onion mode: Tor via SOCKS or a bot-managed Tor, onion-only own relays, fail-closed checks
+- [x] Docker: pre-installed native libraries, hardened container, `onion` profile with Tor, SMP and XFTP relays
+- [x] AGPL-3.0 license (original code MIT)
+- [ ] End-to-end check of assistant reply streaming against a live OpenCode server over SimpleX
+- [ ] End-to-end file transfer through the own onion XFTP relay
+- [ ] Live-message streaming (SimpleX `live` updates) instead of plain edits
+
