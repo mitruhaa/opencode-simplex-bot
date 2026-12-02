@@ -41,6 +41,7 @@ vi.mock("../../src/utils/logger.js", () => ({
 import { OpencodeReadyLifecycle } from "../../src/opencode/ready-lifecycle.js";
 import {
   __resetReadyRefreshForTests,
+  notifyOpencodeReadyIfHealthy,
   refreshModelCatalogAfterConfigReload,
   refreshSessionCacheAfterOpencodeReady,
   refreshSessionCacheIfOpencodeReady,
@@ -133,6 +134,22 @@ describe("opencode/ready-refresh", () => {
     expect(mocked.loggerWarnMock).toHaveBeenCalledWith(
       "[OpenCodeReady] OpenCode server is not running; skipping session cache refresh: reason=startup",
     );
+  });
+
+  it("names the address and the network cause when OpenCode cannot be reached", async () => {
+    mocked.healthMock.mockRejectedValueOnce(
+      new TypeError("fetch failed", {
+        cause: Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:4096"), {
+          code: "ECONNREFUSED",
+        }),
+      }),
+    );
+
+    const ready = await notifyOpencodeReadyIfHealthy("startup", deps);
+
+    expect(ready).toBe(false);
+    const message = String(mocked.loggerWarnMock.mock.calls.at(-1)?.[0]);
+    expect(message).toMatch(/not reachable at http:\/\/\S+ \(ECONNREFUSED\): reason=startup$/);
   });
 
   it("refreshes cache when OpenCode server is healthy", async () => {

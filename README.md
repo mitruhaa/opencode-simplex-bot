@@ -102,7 +102,19 @@ The easiest way to run your own relays is the Docker profile below. If you run t
 
 ## Docker
 
-The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host.
+The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server:
+
+```bash
+opencode serve --port 4096      # OpenCode V1
+```
+
+Having the OpenCode TUI open is not enough unless it was started on that port (`opencode --port 4096`). For V2, set `OPENCODE_SERVER_VERSION=v2` and `OPENCODE_SERVER_PASSWORD` (from `opencode service get password`) in `.env`, plus `OPENCODE_API_URL` if the server is not on `http://127.0.0.1:49374`.
+
+Check it on the host, then start the bot:
+
+```bash
+curl http://127.0.0.1:4096/global/health      # V1: {"healthy":true,...}
+```
 
 ```bash
 cp .env.example .env    # set OPENCODE_MODEL_PROVIDER / OPENCODE_MODEL_ID at least
@@ -111,7 +123,13 @@ docker compose exec opencode-bot opencode-simplex pair    # shows the pairing QR
 docker compose logs -f opencode-bot
 ```
 
-The bot container runs as an unprivileged user with a read-only root filesystem, no Linux capabilities and `no-new-privileges`. Its state (SimpleX database, settings, logs) lives in the `opencode-bot-data` volume. Compose uses host networking so the bot can reach OpenCode on the host's loopback; on Docker Desktop (macOS/Windows) add `-f docker-compose.desktop.yml`.
+The bot container runs as an unprivileged user with a read-only root filesystem, no Linux capabilities and `no-new-privileges`. Its state (SimpleX database, settings, logs) lives in the `opencode-bot-data` volume. Compose uses host networking so the bot can reach OpenCode on the host's loopback; on Docker Desktop (macOS/Windows) that does not reach the host, so use the override, which talks to OpenCode through `host.docker.internal:4096`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
+```
+
+The override sets `OPENCODE_API_URL` itself; for V2, change the port in `docker-compose.desktop.yml`. With rootless Docker, host networking does not reach the host's loopback either: make OpenCode listen on an address the container can reach, with a password, and set `OPENCODE_API_URL` to it.
 
 ### Onion mode with your own relays (`--profile onion`)
 
@@ -387,7 +405,7 @@ The log names the reason: Tor not reachable at `TOR_SOCKS_PROXY` and no `tor` bi
 Your phone must use Tor too (Orbot, or SimpleX's SOCKS proxy setting); the bot's relays are reachable only as onion services.
 
 **"OpenCode server is not available"**
-Start OpenCode (`opencode serve`, or `/opencode_start`), check `OPENCODE_API_URL`, that `OPENCODE_SERVER_VERSION` matches your server, and on V2 the password.
+Start OpenCode (`opencode serve`, or `/opencode_start` outside Docker), check `OPENCODE_API_URL`, that `OPENCODE_SERVER_VERSION` matches your server, and on V2 the password. The log names the address the bot tried and the cause: `ECONNREFUSED` means nothing listens there as seen by the bot. In a container that is usually OpenCode not running as a server on the host, or Docker Desktop without the override (see [Docker](#docker)).
 
 ## License
 

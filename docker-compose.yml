@@ -17,7 +17,8 @@ services:
     pids_limit: 256
     environment:
       - NODE_ENV=production
-      - OPENCODE_API_URL=${OPENCODE_API_URL:-http://127.0.0.1:4096}
+      # OPENCODE_API_URL comes from .env; without it the bot uses the default address of
+      # OPENCODE_SERVER_VERSION (v1: localhost:4096, v2: 127.0.0.1:49374).
       - OPENCODE_SIMPLEX_HOME=/app/data
       - OPENCODE_SIMPLEX_CONTAINER=1
     env_file:

@@ -62,6 +62,9 @@ COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/package.json ./package.json
 COPY --from=builder --chown=root:root /opt/cache /opt/cache
 
+# `opencode-simplex` on PATH, e.g. for `docker compose exec opencode-bot opencode-simplex pair`
+RUN chmod +x /app/dist/cli.js && ln -s /app/dist/cli.js /usr/local/bin/opencode-simplex
+
 # Run as non-root node user (uid 1000)
 USER node
 

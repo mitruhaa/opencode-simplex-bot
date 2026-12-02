@@ -8,7 +8,8 @@ import { warmupSessionDirectoryCache } from "../app/services/session-cache-servi
 import { logger } from "../utils/logger.js";
 import { safeBackgroundTask } from "../utils/safe-background-task.js";
 import type { AppContainer } from "../app/bootstrap/app-container.js";
-import { checkOpencodeHealth } from "./server-health.js";
+import { describeUnavailableCause } from "../utils/opencode-error.js";
+import { checkOpencodeHealth, describeServerUrl } from "./server-health.js";
 
 export type ReadyRefreshDeps = Pick<AppContainer, "opencodeReadyLifecycle">;
 
@@ -267,9 +268,12 @@ export async function notifyOpencodeReadyIfHealthy(
   reason: string,
   deps: ReadyRefreshDeps,
 ): Promise<boolean> {
-  if (!(await isOpencodeServerHealthy())) {
+  const health = await checkOpencodeHealth();
+  if (!health.healthy) {
     deps.opencodeReadyLifecycle.notifyUnavailable(reason);
-    logger.warn(`[OpenCodeReady] OpenCode server is not running: reason=${reason}`);
+    logger.warn(
+      `[OpenCodeReady] OpenCode server is not reachable at ${describeServerUrl()} (${describeUnavailableCause(health.error)}): reason=${reason}`,
+    );
     return false;
   }
 

@@ -91,6 +91,19 @@ export function isServerUnavailableError(error: unknown): boolean {
   return false;
 }
 
+/** The network error code at the bottom of the `cause` chain (ECONNREFUSED, ...), else the message. */
+export function describeUnavailableCause(error: unknown): string {
+  const seen = new Set<unknown>();
+  let code: string | null = null;
+  for (let current = error; isRecord(current) && !seen.has(current); current = current.cause) {
+    seen.add(current);
+    if (typeof current.code === "string") {
+      code = current.code;
+    }
+  }
+  return code ?? extractErrorMessage(error) ?? "unknown error";
+}
+
 /**
  * Extracts a human-readable message from an unknown error value:
  * Error instance -> message, string -> itself, object -> data.message / message / name.
