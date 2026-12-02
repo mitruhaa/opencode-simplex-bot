@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import path from "node:path";
 import { CC, type ChatEvent, type T } from "@simplex-chat/types";
 import { t } from "../i18n/index.js";
@@ -10,7 +11,7 @@ import { SimplexFiles } from "./files.js";
 import { handleNewChatItems } from "./inbound.js";
 import type { CustomServers } from "./network.js";
 import { Pairing, type PairingOutput } from "./pairing.js";
-import { OWNER_CHAT, SimplexRouter } from "./router.js";
+import { OWNER_CHAT, SimplexRouter, type SimplexUpdate } from "./router.js";
 import { SimplexStateStore, type OwnerRecord } from "./state-store.js";
 import { provideTor, type TorHandle } from "./tor.js";
 
@@ -64,6 +65,7 @@ const CHOICE_TOKEN_SAVE_DELAY_MS = 2_000;
 
 export class SimplexTransport {
   private inbox: Promise<void> = Promise.resolve();
+  private mediaInbox: Promise<void> = Promise.resolve();
   private started = false;
   private tokenSaveTimer: NodeJS.Timeout | null = null;
   private readonly subscriptions: Array<[string, (event: ChatEvent) => void]> = [];
@@ -95,9 +97,13 @@ export class SimplexTransport {
       const store = new SimplexStateStore(path.join(options.simplexDir, "state.json"));
       const state = await store.load();
       const menu = new CommandMenu();
+      const tempDir = path.join(options.simplexDir, "tmp");
+      await fs.rm(tempDir, { recursive: true, force: true });
+      await fs.mkdir(tempDir, { recursive: true, mode: 0o700 });
       const client = await openSimplexClient({
         dbFilePrefix: path.join(options.simplexDir, "bot"),
         dbKey: options.dbKey,
+        tempDir,
         profile: { displayName: options.botName, description: options.botDescription },
         preferences: buildBotPreferences([], options.messageTtlSeconds),
         network: { onion: options.onion, socksProxy: tor?.socksProxy },
@@ -177,6 +183,17 @@ export class SimplexTransport {
     this.client.port.chat.on(event as never, listener as never);
   }
 
+  /** Downloads can take minutes, so messages with files must not hold up the others. */
+  private async dispatch(update: SimplexUpdate): Promise<void> {
+    if (!update.message?.photo && !update.message?.document) {
+      await this.router.handle(update);
+      return;
+    }
+    this.mediaInbox = this.mediaInbox
+      .then(() => this.router.handle(update))
+      .catch((error: unknown) => logger.error("[SimpleX] Failed to handle a file", error));
+  }
+
   /** Starts handling events. Register the bot's handlers on the router first. */
   async start(): Promise<void> {
     if (this.started) {
@@ -191,7 +208,7 @@ export class SimplexTransport {
         choices: this.choices,
         menu: this.menu,
         files: this.files,
-        dispatch: (update) => this.router.handle(update),
+        dispatch: (update) => this.dispatch(update),
         notifyStaleChoice: async () => {
           await this.api.sendMessage(OWNER_CHAT.id, t("inline.inactive_callback")).catch(() => {});
         },

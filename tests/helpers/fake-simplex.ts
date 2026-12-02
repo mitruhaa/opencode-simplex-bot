@@ -29,7 +29,6 @@ export interface FakeSimplex {
     apiSetContactPrefs: ReturnType<typeof vi.fn>;
     apiListContacts: ReturnType<typeof vi.fn>;
     apiDeleteChat: ReturnType<typeof vi.fn>;
-    wait: ReturnType<typeof vi.fn>;
   };
   port: SimplexPort;
   /** The commands passed to `sendChatCmd`, in order. */
@@ -60,7 +59,6 @@ export function createFakeSimplex(): FakeSimplex {
     apiSetContactPrefs: vi.fn().mockResolvedValue(undefined),
     apiListContacts: vi.fn().mockResolvedValue([]),
     apiDeleteChat: vi.fn().mockResolvedValue(undefined),
-    wait: vi.fn().mockResolvedValue(undefined),
     on: vi.fn(),
     off: vi.fn(),
   };

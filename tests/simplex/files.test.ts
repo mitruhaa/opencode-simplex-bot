@@ -1,9 +1,26 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SimplexFiles } from "../../src/simplex/files.js";
 import { createFakeSimplex, type FakeSimplex } from "../helpers/fake-simplex.js";
+
+/** Delivers a transfer event to whoever listens for it now. */
+function emit(fake: FakeSimplex, type: string, fileId: number): void {
+  for (const [event, listener] of listeners(fake)) {
+    if (event === type) {
+      listener({ type, chatItem: { chatItem: { file: { fileId } } } });
+    }
+  }
+}
+
+type Listener = (event: object) => void;
+
+function listeners(fake: FakeSimplex): Array<[string, Listener]> {
+  const added = vi.mocked(fake.chat.on).mock.calls as unknown as Array<[string, Listener]>;
+  const removed = vi.mocked(fake.chat.off).mock.calls as unknown as Array<[string, Listener]>;
+  return added.filter(([, listener]) => !removed.some(([, other]) => other === listener));
+}
 
 describe("simplex/files", () => {
   let dir: string;
@@ -25,10 +42,9 @@ describe("simplex/files", () => {
     fake.chat.apiReceiveFile.mockImplementation(async (_id: number, filePath: string) => {
       written = filePath;
       fs.writeFileSync(filePath, "hello");
+      emit(fake, "rcvFileError", 99);
+      emit(fake, "rcvFileComplete", 4);
     });
-    fake.chat.wait.mockImplementation(async (event: string) =>
-      event === "rcvFileComplete" ? { type: event } : new Promise(() => {}),
-    );
 
     const result = await files.receive(4);
 
@@ -51,23 +67,32 @@ describe("simplex/files", () => {
   it("reports a failed transfer", async () => {
     const files = new SimplexFiles(fake.chat, dir, 1024);
     files.offer(6, { fileName: "a.txt", fileSize: 1 });
-    fake.chat.wait.mockImplementation(async (event: string) =>
-      event === "rcvFileError" ? { type: event } : new Promise(() => {}),
-    );
+    fake.chat.apiReceiveFile.mockImplementation(async () => emit(fake, "rcvFileError", 6));
 
     await expect(files.receive(6)).rejects.toThrow("File transfer failed");
   });
 
+  it("leaves no timer or listener behind, so a finished transfer cannot delay shutdown", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const files = new SimplexFiles(fake.chat, dir, 1024);
+      files.offer(7, { fileName: "a.txt", fileSize: 1 });
+      fake.chat.apiReceiveFile.mockImplementation(async (_id: number, filePath: string) => {
+        fs.writeFileSync(filePath, "a");
+        emit(fake, "rcvFileComplete", 7);
+      });
+
+      await files.receive(7);
+
+      expect(listeners(fake)).toEqual([]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stages outgoing files privately and removes them after the upload", async () => {
     const files = new SimplexFiles(fake.chat, path.join(dir, "out"), 1024);
-    let finishUpload: (value: unknown) => void = () => {};
-    fake.chat.wait.mockImplementation(
-      (event: string) =>
-        new Promise((resolve) => {
-          if (event === "sndFileCompleteXFTP") finishUpload = resolve;
-        }),
-    );
-
     const staged = await files.stage(Buffer.from("data"), "r.txt");
     if (process.platform !== "win32") {
       expect(fs.statSync(staged).mode & 0o777).toBe(0o600);
@@ -75,7 +100,7 @@ describe("simplex/files", () => {
     files.cleanupAfterSend(9, staged);
     expect(fs.existsSync(staged)).toBe(true);
 
-    finishUpload({ type: "sndFileCompleteXFTP" });
+    emit(fake, "sndFileCompleteXFTP", 9);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(fs.existsSync(staged)).toBe(false);
   });

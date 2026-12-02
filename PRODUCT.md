@@ -292,7 +292,8 @@ Open tasks for upcoming iterations:
 - [x] Onion mode: Tor via SOCKS or a bot-managed Tor, onion-only own relays, fail-closed checks
 - [x] Docker: pre-installed native libraries, hardened container, `onion` profile with Tor, SMP and XFTP relays
 - [x] AGPL-3.0 license (original code MIT)
-- [ ] End-to-end check of assistant reply streaming against a live OpenCode server over SimpleX
+- [x] End-to-end check against live OpenCode V1 and V2 servers over SimpleX (prompts, permissions, questions, incoming files)
+- [ ] End-to-end check of incremental reply streaming on long replies
 - [ ] End-to-end file transfer through the own onion XFTP relay
 - [ ] Live-message streaming (SimpleX `live` updates) instead of plain edits
 

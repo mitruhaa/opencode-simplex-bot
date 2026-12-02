@@ -21,6 +21,8 @@ export interface BotProfileOptions {
 export interface SimplexClientOptions {
   dbFilePrefix: string;
   dbKey: string;
+  /** Where the core assembles transfers; must be on the same filesystem as received files. */
+  tempDir: string;
   profile: BotProfileOptions;
   preferences: T.Preferences;
   network: SimplexNetworkOptions;
@@ -74,6 +76,10 @@ export async function openSimplexClient(options: SimplexClientOptions): Promise<
     // Applied before the chat starts, so no connection is ever made outside the proxy.
     const currentNetwork = await chat.apiGetNetworkConfig();
     await chat.apiSetNetworkConfig(buildNetworkConfig(currentNetwork, options.network));
+
+    // The core renames finished downloads into place, which fails across filesystems, and
+    // its default is the system temporary directory.
+    await chat.sendChatCmd(`/_temp_folder ${options.tempDir}`);
 
     await chat.startChat();
 

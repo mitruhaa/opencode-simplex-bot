@@ -102,7 +102,7 @@ The easiest way to run your own relays is the Docker profile below. If you run t
 
 ## Docker
 
-The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server:
+The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server. Check which version you have first (`opencode --version`): the bot assumes V1 (1.x) unless told otherwise, while `@opencode/cli` installs V2 (2.x).
 
 ```bash
 opencode serve --port 4096      # OpenCode V1
@@ -114,6 +114,7 @@ Check it on the host, then start the bot:
 
 ```bash
 curl http://127.0.0.1:4096/global/health      # V1: {"healthy":true,...}
+curl -u opencode:<password> http://127.0.0.1:49374/api/info      # V2: {"version":"2...",...}
 ```
 
 ```bash

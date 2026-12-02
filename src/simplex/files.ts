@@ -44,6 +44,36 @@ export class SimplexFiles {
     private readonly maxReceiveBytes: number,
   ) {}
 
+  /**
+   * The first of these events for the file, or null on timeout. Unlike the library's `wait`,
+   * it drops every listener and never keeps the process alive on its own.
+   */
+  private waitForFile(
+    fileId: number,
+    types: ChatEvent["type"][],
+    timeoutMs: number,
+  ): Promise<string | null> {
+    return new Promise((resolve) => {
+      const finish = (type: string | null) => {
+        clearTimeout(timer);
+        for (const eventType of types) {
+          this.chat.off(eventType as never, listener as never);
+        }
+        resolve(type);
+      };
+      const listener = (event: ChatEvent) => {
+        if (eventFileId(event) === fileId) {
+          finish(event.type);
+        }
+      };
+      const timer = setTimeout(() => finish(null), timeoutMs);
+      timer.unref();
+      for (const eventType of types) {
+        this.chat.on(eventType as never, listener as never);
+      }
+    });
+  }
+
   private async ensureDirectory(): Promise<void> {
     await fs.mkdir(this.directory, { recursive: true, mode: 0o700 });
   }
@@ -66,19 +96,18 @@ export class SimplexFiles {
 
     await this.ensureDirectory();
     const filePath = path.join(this.directory, `${randomUUID()}-${safeName(file.fileName)}`);
-    const matchesFile = (event: ChatEvent) => eventFileId(event) === fileId;
-    const completed = this.chat.wait("rcvFileComplete", matchesFile, RECEIVE_TIMEOUT_MS);
-    const failed = this.chat.wait("rcvFileError", matchesFile, RECEIVE_TIMEOUT_MS);
+    const finished = this.waitForFile(
+      fileId,
+      ["rcvFileComplete", "rcvFileError"],
+      RECEIVE_TIMEOUT_MS,
+    );
 
     try {
       // Files come only from the owner, so relays the bot does not know are accepted.
       await this.chat.apiReceiveFile(fileId, filePath, true);
-      const result = await Promise.race([
-        completed.then((event) => (event ? "complete" : "timeout")),
-        failed.then((event) => (event ? "error" : "timeout")),
-      ]);
-      if (result !== "complete") {
-        throw new Error(result === "error" ? "File transfer failed" : "File transfer timed out");
+      const result = await finished;
+      if (result !== "rcvFileComplete") {
+        throw new Error(result ? "File transfer failed" : "File transfer timed out");
       }
       const buffer = await fs.readFile(filePath);
       return { buffer, filePath: file.fileName };
@@ -107,11 +136,11 @@ export class SimplexFiles {
       remove();
       return;
     }
-    const matchesFile = (event: ChatEvent) => eventFileId(event) === fileId;
-    void Promise.race([
-      this.chat.wait("sndFileCompleteXFTP", matchesFile, SEND_CLEANUP_TIMEOUT_MS),
-      this.chat.wait("sndFileError", matchesFile, SEND_CLEANUP_TIMEOUT_MS),
-    ]).finally(remove);
+    void this.waitForFile(
+      fileId,
+      ["sndFileCompleteXFTP", "sndFileError"],
+      SEND_CLEANUP_TIMEOUT_MS,
+    ).finally(remove);
   }
 
   /** Removes staged files left behind by an earlier run. */

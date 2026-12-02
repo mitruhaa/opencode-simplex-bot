@@ -15,7 +15,6 @@ export type SimplexChat = Pick<
   | "apiSetContactPrefs"
   | "apiListContacts"
   | "apiDeleteChat"
-  | "wait"
   | "on"
   | "off"
 >;
