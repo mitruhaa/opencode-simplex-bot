@@ -2,15 +2,15 @@ import type { InlineKeyboardMarkup } from "../chat/keyboards.js";
 
 /**
  * Inline keyboards for SimpleX. SimpleX has no buttons, but a quoted bot command such as
- * `/'12 Claude Sonnet'` is shown tappable and sent back when tapped. Each button gets a
- * numeric token; the registry maps a sent token back to the button's callback data and
+ * `/'12 Claude Sonnet'` is shown tappable and sent back, without the quotes, when tapped.
+ * Each button gets a numeric token; the registry maps a sent token back to the button's callback data and
  * the message the buttons belong to.
  */
 
 const MAX_LABEL_LENGTH = 48;
 
-/** A tapped choice: `/'12 label'` as SimpleX sends it, or `/12` typed by hand. */
-const CHOICE_PATTERN = /^\/'(\d+)(?:\s[^']*)?'$|^\/(\d+)$/;
+/** A tapped choice: `/12 label` as the apps send it, `/12`, or `/'12 label'` copied by hand. */
+const CHOICE_PATTERN = /^\/'(\d+)(?:\s[^']*)?'$|^\/(\d+)(?:\s.*)?$/s;
 
 export interface RenderedChoices {
   /** Lines to append to the message text. */

@@ -286,7 +286,7 @@ Open tasks for upcoming iterations:
 - [x] Speech (STT/TTS) removed; voice and audio messages get a "not supported" reply
 - [x] Transport-neutral chat seam (`src/chat`) with all handlers ported
 - [x] SimpleX transport: in-process chat core, pairing by one-time link and QR, owner guard, stale-message filter
-- [x] Inline keyboards as tappable `/'N label'` choices; reply keyboard as the per-contact bot menu (`/kN`)
+- [x] Inline keyboards as tappable `/N label` choices; reply keyboard as the per-contact bot menu (`/kN`)
 - [x] Telegram parse modes, entities and rich blocks converted to SimpleX markdown, with model output escaped
 - [x] Files in and out over XFTP; assistant images as image messages
 - [x] Onion mode: Tor via SOCKS or a bot-managed Tor, onion-only own relays, fail-closed checks

@@ -38,7 +38,7 @@ SimpleX app on your phone ──(end-to-end encrypted, via SimpleX relays)──
 
 The bot embeds the SimpleX chat core (the `simplex-chat` Node.js library) and keeps its own encrypted SimpleX database in the app home directory. It is single-user by design: it serves the one contact it paired with.
 
-**Buttons in SimpleX.** SimpleX has no inline buttons. Wherever the bot offers choices, they appear as tappable commands such as `/'12 Allow once'`; tapping one sends it back to the bot. Options from a menu that is no longer active answer with *This menu is inactive*. The persistent status buttons (agent, model, variant, context, dashboard, queued messages) live in the bot menu — the **/** button next to the message field — together with all slash commands.
+**Buttons in SimpleX.** SimpleX has no inline buttons. Wherever the bot offers choices, they appear as tappable commands such as `/12 Allow once`; tapping one sends it back to the bot. Options from a menu that is no longer active answer with *This menu is inactive*. The persistent status buttons (agent, model, variant, context, dashboard, queued messages) live in the bot menu — the **/** button next to the message field — together with all slash commands.
 
 ## Requirements
 

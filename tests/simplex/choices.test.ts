@@ -31,6 +31,32 @@ describe("simplex/choices", () => {
     expect(registry.resolve("/status")).toEqual({ kind: "none" });
   });
 
+  it("resolves a tap as the SimpleX apps send it, without the quotes", () => {
+    const registry = new ChoiceRegistry(1);
+    const { tokens } = registry.render(
+      new InlineKeyboard()
+        .text("✅ Allow once", "once")
+        .text("📁 It's [/home/me/my app…", "dir")
+        .text("", "bare"),
+    );
+    registry.bind(77, tokens);
+    const tapped = (data: string) => ({ kind: "choice", data, messageId: 77 });
+
+    expect(registry.resolve("/1 ✅ Allow once")).toEqual(tapped("once"));
+    expect(registry.resolve("/2 📁 It’s [/home/me/my app…")).toEqual(tapped("dir"));
+    expect(registry.resolve("/3")).toEqual(tapped("bare"));
+    expect(registry.resolve("/99 Old option")).toEqual({ kind: "stale" });
+  });
+
+  it("does not mistake other text that starts with a slash for a tap", () => {
+    const registry = new ChoiceRegistry(1);
+    registry.bind(77, registry.render(new InlineKeyboard().text("A", "a")).tokens);
+
+    for (const text of ["/1a", "/1/2", "/k1", "/status 1", "1 A", "see /1 A", "/'1 A"]) {
+      expect(registry.resolve(text)).toEqual({ kind: "none" });
+    }
+  });
+
   it("treats buttons of an edited or deleted message as stale", () => {
     const registry = new ChoiceRegistry(1);
     const first = registry.render(new InlineKeyboard().text("Old", "old"));

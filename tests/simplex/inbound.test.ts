@@ -93,7 +93,7 @@ describe("simplex/inbound", () => {
     const { tokens } = deps.choices.render(new InlineKeyboard().text("Allow", "permission:once"));
     deps.choices.bind(50, tokens);
 
-    await handleNewChatItems([item({ type: "text", text: "/'1 Allow'" })], deps);
+    await handleNewChatItems([item({ type: "text", text: "/1 Allow" })], deps);
 
     expect(updates).toEqual([
       {
@@ -108,7 +108,7 @@ describe("simplex/inbound", () => {
   it("answers a tap on a menu that is gone", async () => {
     const { deps, updates } = setup();
 
-    await handleNewChatItems([item({ type: "text", text: "/'9 Old'" })], deps);
+    await handleNewChatItems([item({ type: "text", text: "/9 Old" })], deps);
 
     expect(updates).toEqual([]);
     expect(deps.notifyStaleChoice).toHaveBeenCalled();
