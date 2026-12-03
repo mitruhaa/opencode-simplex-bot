@@ -128,6 +128,9 @@ vi.mock("../../src/utils/logger.js", () => ({
 }));
 
 import { startBotApp } from "../../src/app/bootstrap/start-bot-app.js";
+import { telegramOutageNoticeService } from "../../src/app/services/telegram-outage-notice-service.js";
+import { OWNER_CHAT_ID } from "../../src/chat/owner.js";
+import { t } from "../../src/i18n/index.js";
 import { defined } from "../helpers/defined.js";
 
 function createTransport() {
@@ -179,6 +182,7 @@ describe("app/start-bot-app", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    telegramOutageNoticeService.__resetForTests();
     transport = createTransport();
     mocked.transportOpenMock.mockResolvedValue(transport);
     mocked.detectSystemSqliteLinkMock.mockReturnValue(false);
@@ -290,6 +294,22 @@ describe("app/start-bot-app", () => {
 
     expect(mocked.restoreFollowedSessionOnStartMock).toHaveBeenCalledWith(transport.router, container);
     expect(mocked.flushConnectionNoticesMock).toHaveBeenCalled();
+    releaseStart();
+    await appPromise;
+  });
+
+  it("tells the owner about a skipped message without waiting for a fresh one", async () => {
+    const { appPromise, releaseStart } = await startAppWithPendingBot();
+    const options = mocked.transportOpenMock.mock.calls[0]?.[0] as { onStaleMessage: () => void };
+
+    options.onStaleMessage();
+
+    await vi.waitFor(() =>
+      expect(transport.api.sendMessage).toHaveBeenCalledWith(
+        OWNER_CHAT_ID,
+        t("bot.stale_messages_skipped"),
+      ),
+    );
     releaseStart();
     await appPromise;
   });

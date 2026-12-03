@@ -169,7 +169,7 @@ On the first start the bot may restart a few times until `relay-init` has writte
 - **Short history.** The bot keeps its own copy of the chat for `SIMPLEX_HISTORY_TTL_SECONDS` (one day by default). With `SIMPLEX_MESSAGE_TTL_SECONDS` the messages also disappear from your phone.
 - **Files.** Received files are written to a private directory, read once and deleted; files the bot sends are staged there and deleted after the upload. Incoming files larger than `SIMPLEX_MAX_FILE_MB` are refused.
 - **No accidental commands.** Text from the model is escaped, so a reply can never contain a tappable option or keyboard command; only the bot's own command names stay tappable in the bot's own messages.
-- **Stale messages.** Messages that waited longer than `SIMPLEX_STALE_MESSAGE_SECONDS` while the bot was offline are skipped, so an old prompt does not start work you no longer expect.
+- **Stale messages.** Messages that waited longer than `SIMPLEX_STALE_MESSAGE_SECONDS` while the bot was offline are skipped, so an old prompt does not start work you no longer expect. The age is measured against the clock of the SimpleX relay. If the clock of the bot's machine runs ahead by more than this limit, the bot skips the first message, learns the difference from one sent at least 10 seconds later, and remembers it. If that clock is then corrected while messages are waiting, some of them may still run.
 - **No speech services, no telemetry.** Nothing leaves the machine except SimpleX traffic, the OpenCode connection and an optional document extractor you configure.
 
 ## Differences from the Telegram version

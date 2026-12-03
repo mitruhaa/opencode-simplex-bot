@@ -110,7 +110,7 @@ export const tr: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode bir hata döndürdü: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ Asistanın son yanıtı iletilemedi. Hâlâ yanıta ihtiyacınız varsa mesajınızı yeniden gönderin.",
-  "bot.stale_messages_skipped": "⚠️ Bot çevrimdışıyken gelen bazı mesajlar atlandı. Lütfen tekrar gönderin.",
+  "bot.stale_messages_skipped": "⚠️ Bot çevrimdışıyken gelen bazı mesajlar atlandı. Lütfen tekrar gönderin. Az önce gönderdiyseniz, botun çalıştığı bilgisayarın saatini kontrol edin.",
   "bot.session_retry":
     "🔁 {message}\n\nSağlayıcı tekrarlanan denemelerde aynı hatayı döndürmeye devam ediyor. Durdurmak için /abort kullanın.",
   "bot.external_user_input": "Harici kullanıcı girdisi",

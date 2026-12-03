@@ -5,6 +5,7 @@ import { logger } from "../utils/logger.js";
 import type { ChoiceRegistry } from "./choices.js";
 import type { CommandMenu } from "./command-menu.js";
 import type { SimplexFiles } from "./files.js";
+import type { RelayClock } from "./relay-clock.js";
 import { OWNER_CHAT, type SimplexUpdate } from "./router.js";
 
 /**
@@ -22,8 +23,9 @@ export interface InboundDeps {
   notifyStaleChoice: () => Promise<void>;
   onStaleMessage: (ageSeconds: number) => void;
   onFreshMessage: () => void;
-  maxMessageAgeSeconds: number;
-  now?: () => number;
+  relayClock: Pick<RelayClock, "isStale">;
+  /** When the event arrived, on the local clock. */
+  receivedAt: number;
 }
 
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -94,7 +96,6 @@ function toMessage(item: T.ChatItem, msgContent: T.MsgContent, files: SimplexFil
 /** Handles one `newChatItems` event. */
 export async function handleNewChatItems(items: T.AChatItem[], deps: InboundDeps): Promise<void> {
   const ownerContactId = deps.getOwnerContactId();
-  const now = deps.now ?? (() => Date.now());
   const fresh: Array<{ item: T.ChatItem; content: T.MsgContent }> = [];
 
   for (const { chatInfo, chatItem } of items) {
@@ -108,10 +109,14 @@ export async function handleNewChatItems(items: T.AChatItem[], deps: InboundDeps
       );
       continue;
     }
-    const ageSeconds = Math.floor((now() - Date.parse(chatItem.meta.itemTs)) / 1000);
-    if (ageSeconds > deps.maxMessageAgeSeconds) {
+    // itemTs is set by the SMP relay, not by this machine's clock.
+    const relayTime = Date.parse(chatItem.meta.itemTs);
+    if (deps.relayClock.isStale(relayTime, deps.receivedAt)) {
+      const ageSeconds = Math.floor((deps.receivedAt - relayTime) / 1000);
       logger.warn(
-        `[SimpleX] Ignored a stale message: ageSeconds=${ageSeconds}, itemId=${chatItem.meta.itemId}`,
+        `[SimpleX] Ignored a stale message: ageSeconds=${ageSeconds}, itemId=${chatItem.meta.itemId}, ` +
+          `relayTime=${chatItem.meta.itemTs}, localTime=${new Date(deps.receivedAt).toISOString()}. ` +
+          "If it was just sent, the clock of this machine is ahead.",
       );
       deps.onStaleMessage(ageSeconds);
       continue;

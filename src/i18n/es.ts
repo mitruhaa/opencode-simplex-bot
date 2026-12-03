@@ -113,7 +113,7 @@ export const es: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode devolvió un error: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ No se pudo entregar la última respuesta del asistente. Envía tu mensaje de nuevo si aún necesitas la respuesta.",
-  "bot.stale_messages_skipped": "⚠️ Algunos mensajes llegaron mientras el bot estaba desconectado y se omitieron. Envíalos de nuevo.",
+  "bot.stale_messages_skipped": "⚠️ Algunos mensajes llegaron mientras el bot estaba desconectado y se omitieron. Envíalos de nuevo. Si acabas de enviarlos, comprueba el reloj del ordenador donde se ejecuta el bot.",
   "bot.session_retry":
     "🔁 {message}\n\nEl proveedor devuelve el mismo error en intentos repetidos. Usa /abort para detenerlo.",
   "bot.external_user_input": "Entrada externa del usuario",

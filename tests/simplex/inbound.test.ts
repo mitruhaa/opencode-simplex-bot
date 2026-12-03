@@ -5,7 +5,9 @@ import { ChoiceRegistry } from "../../src/simplex/choices.js";
 import { CommandMenu } from "../../src/simplex/command-menu.js";
 import type { SimplexFiles } from "../../src/simplex/files.js";
 import { guessMimeType, handleNewChatItems, type InboundDeps } from "../../src/simplex/inbound.js";
+import { RelayClock } from "../../src/simplex/relay-clock.js";
 import type { SimplexUpdate } from "../../src/simplex/router.js";
+import { logger } from "../../src/utils/logger.js";
 
 const OWNER = 7;
 const NOW = Date.parse("2026-12-01T10:00:00Z");
@@ -42,8 +44,13 @@ function setup() {
     notifyStaleChoice: vi.fn().mockResolvedValue(undefined),
     onStaleMessage: vi.fn(),
     onFreshMessage: vi.fn(),
-    maxMessageAgeSeconds: 300,
-    now: () => NOW,
+    relayClock: new RelayClock({
+      aheadMs: 0,
+      maxWaitMs: 300_000,
+      pairedAt: () => NaN,
+      save: vi.fn(),
+    }),
+    receivedAt: NOW,
   };
   return { deps, updates, files };
 }
@@ -86,6 +93,20 @@ describe("simplex/inbound", () => {
 
     expect(updates).toEqual([]);
     expect(deps.onStaleMessage).toHaveBeenCalledWith(301);
+  });
+
+  it("logs both clocks for a skipped message, so a wrong local clock can be told apart", async () => {
+    const { deps } = setup();
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+
+    await handleNewChatItems([item({ type: "text", text: "hi" }, { ageSeconds: 3600 })], deps);
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "relayTime=2026-12-01T09:00:00.000Z, localTime=2026-12-01T10:00:00.000Z",
+      ),
+    );
+    warn.mockRestore();
   });
 
   it("turns a tapped choice into a callback query on the menu message", async () => {

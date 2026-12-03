@@ -118,7 +118,7 @@ export const pl: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode zwrócił błąd: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ Nie udało się dostarczyć ostatniej odpowiedzi asystenta. Wyślij swoją wiadomość ponownie, jeśli nadal jej potrzebujesz.",
-  "bot.stale_messages_skipped": "⚠️ Niektóre wiadomości dotarły, gdy bot był offline, i zostały pominięte. Wyślij je ponownie.",
+  "bot.stale_messages_skipped": "⚠️ Niektóre wiadomości dotarły, gdy bot był offline, i zostały pominięte. Wyślij je ponownie. Jeśli dopiero je wysłano, sprawdź zegar na komputerze, na którym działa bot.",
   "bot.session_retry":
     "🔁 {message}\n\nDostawca nadal zwraca ten sam błąd przy kolejnych ponowieniach. Użyj /abort, aby przerwać.",
   "bot.external_user_input": "Zewnętrzna wiadomość użytkownika",

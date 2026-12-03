@@ -104,7 +104,7 @@ export const en = {
   "bot.session_error": "🔴 OpenCode returned an error: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ The last assistant reply could not be delivered. Send your message again if you still need it.",
-  "bot.stale_messages_skipped": "⚠️ Some messages arrived while the bot was offline and were skipped. Please send them again.",
+  "bot.stale_messages_skipped": "⚠️ Some messages arrived while the bot was offline and were skipped. Please send them again. If you only just sent them, check the clock on the computer running the bot.",
   "bot.session_retry":
     "🔁 {message}\n\nProvider keeps returning the same error on repeated retries. Use /abort to abort.",
   "bot.external_user_input": "External user input",

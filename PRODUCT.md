@@ -119,7 +119,7 @@ No public inbound ports are required for normal usage.
 
 - Single owner paired through a one-time SimpleX invitation (QR code / link); the owner is bound to the connection that used it; no public address
 - Messages, contact requests and group invitations from anyone else are ignored or rejected, and logged without content
-- Messages that waited longer than `SIMPLEX_STALE_MESSAGE_SECONDS` (default 300) while the bot was offline are not executed; the chat gets one notice that messages were skipped
+- Messages that waited longer than `SIMPLEX_STALE_MESSAGE_SECONDS` (default 300) while the bot was offline are not executed; the chat gets one notice that messages were skipped, even when no newer message arrives. A local clock that is ahead of the relay's is detected, remembered and allowed for
 - Encrypted SimpleX database (SQLCipher) with a key from `SIMPLEX_DB_KEY` or a generated owner-only key file
 - Onion mode (`ONION_MODE`): all traffic through Tor, onion-only own relays, fail closed when Tor, onion relays or pre-installed native libraries are missing
 - Model output is escaped so it cannot carry tappable choice tokens

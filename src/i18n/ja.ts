@@ -113,7 +113,7 @@ export const ja: I18nDictionary = {
   "bot.session_error": "🔴 OpenCodeでエラーが発生しました：{message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 直前のアシスタントの返信を届けられませんでした。必要な場合はメッセージをもう一度送信してください。",
-  "bot.stale_messages_skipped": "⚠️ ボットがオフラインの間に届いたメッセージはスキップされました。もう一度送信してください。",
+  "bot.stale_messages_skipped": "⚠️ ボットがオフラインの間に届いたメッセージはスキップされました。もう一度送信してください。送信した直後の場合は、ボットを実行しているコンピューターの時計を確認してください。",
   "bot.session_retry":
     "🔁 {message}\n\n再試行を繰り返してもプロバイダーが同じエラーを返し続けています。/abort で中断してください。",
   "bot.external_user_input": "外部からのユーザー入力",

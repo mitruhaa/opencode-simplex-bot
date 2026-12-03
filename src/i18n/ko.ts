@@ -120,7 +120,7 @@ export const ko: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode 오류가 발생했습니다: {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 마지막 어시스턴트 답변을 전달하지 못했습니다. 답변이 여전히 필요하면 메시지를 다시 보내주세요.",
-  "bot.stale_messages_skipped": "⚠️ 봇이 오프라인일 때 도착한 메시지는 건너뛰었습니다. 다시 보내 주세요.",
+  "bot.stale_messages_skipped": "⚠️ 봇이 오프라인일 때 도착한 메시지는 건너뛰었습니다. 다시 보내 주세요. 방금 보낸 메시지라면 봇이 실행 중인 컴퓨터의 시계를 확인해 주세요.",
   "bot.session_retry":
     "🔁 {message}\n\n재시도할 때마다 동일한 오류가 반복됩니다. /abort로 중단하세요.",
   "bot.external_user_input": "외부 사용자 입력",

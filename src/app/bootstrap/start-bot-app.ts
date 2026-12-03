@@ -182,7 +182,11 @@ export async function startBotApp(): Promise<void> {
       restoreFollowedSessionOnStart(router, container);
       void container.keyboardManager.flushConnectionNotices(OWNER_CHAT_ID);
     },
-    onStaleMessage: () => telegramOutageNoticeService.markMessagesSkipped(),
+    onStaleMessage: () => {
+      telegramOutageNoticeService.markMessagesSkipped();
+      // Not left for the next fresh message: with a wrong clock there never is one.
+      void flushTelegramOutageNotices({ api: transport.api, chatId: OWNER_CHAT_ID });
+    },
     onFreshMessage: () => {
       telegramOutageNoticeService.closeBurst();
       void flushTelegramOutageNotices({ api: transport.api, chatId: OWNER_CHAT_ID });

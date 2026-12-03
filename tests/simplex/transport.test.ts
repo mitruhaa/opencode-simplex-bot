@@ -110,4 +110,48 @@ describe("simplex/transport", () => {
     finishDownload();
     await vi.waitFor(() => expect(handled.at(-1)).toBe("document done"));
   });
+
+  it("keeps working, also after a restart, when the local clock is ahead of the relay's", async () => {
+    const HOUR = 3_600_000;
+    const trueNow = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(trueNow + HOUR);
+    const handled: string[] = [];
+    let itemId = 0;
+
+    async function startTransport() {
+      fake.chat.on = vi.fn() as never;
+      const transport = await openTransport();
+      transport.router.command("status", async () => void handled.push("status"));
+      await transport.start();
+      const listener = vi
+        .mocked(fake.chat.on)
+        .mock.calls.find(
+          ([event]) => (event as unknown as string) === "newChatItems",
+        )?.[1] as unknown as (event: object) => void;
+      const send = (sentAt: number) => {
+        const item = ownerItem(++itemId, { type: "text", text: "/status" });
+        item.chatItem.meta.itemTs = new Date(sentAt).toISOString();
+        clock.mockReturnValue(sentAt + HOUR + 1000);
+        listener({ type: "newChatItems", chatItems: [item] });
+      };
+      return { transport, send };
+    }
+
+    const first = await startTransport();
+    first.send(trueNow);
+    first.send(trueNow + 15_000);
+    await vi.waitFor(() => expect(handled).toEqual(["status"]));
+    await vi.waitFor(async () =>
+      expect(
+        JSON.parse(await fs.readFile(path.join(simplexDir, "state.json"), "utf-8")),
+      ).toMatchObject({ clockAheadMs: HOUR + 1000 }),
+    );
+    await first.transport.stop();
+
+    const second = await startTransport();
+    second.send(trueNow + 60_000);
+    await vi.waitFor(() => expect(handled).toEqual(["status", "status"]));
+    await second.transport.stop();
+    clock.mockRestore();
+  });
 });

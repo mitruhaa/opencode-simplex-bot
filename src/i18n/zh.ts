@@ -105,7 +105,7 @@ export const zh: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode 返回错误：{message}",
   "bot.assistant_reply_undelivered":
     "⚠️ 上一条助手回复未能送达。如果仍需要该回复，请重新发送你的消息。",
-  "bot.stale_messages_skipped": "⚠️ 机器人离线期间收到的部分消息已被跳过，请重新发送。",
+  "bot.stale_messages_skipped": "⚠️ 机器人离线期间收到的部分消息已被跳过，请重新发送。如果消息是刚刚发送的，请检查运行机器人的电脑的时钟。",
   "bot.session_retry": "🔁 {message}\n\n提供方在重复重试时持续返回同一错误。使用 /abort 可停止。",
   "bot.external_user_input": "外部用户输入",
   "background.assistant_response": "🔔 来自另一个会话的回复：\n[{project}] {session}",

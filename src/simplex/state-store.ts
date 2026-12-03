@@ -4,7 +4,8 @@ import { logger } from "../utils/logger.js";
 
 /**
  * Transport state that must survive restarts: who the owner is, the invitation waiting
- * to be used, and the next free choice token. Stored with owner-only permissions.
+ * to be used, the next free choice token, and how far ahead of the relay's clock the local
+ * one is. Stored with owner-only permissions.
  */
 
 export interface OwnerRecord {
@@ -23,6 +24,7 @@ export interface SimplexState {
   owner?: OwnerRecord | undefined;
   pending?: PendingInvitation | undefined;
   nextChoiceToken: number;
+  clockAheadMs?: number | undefined;
 }
 
 const DEFAULT_STATE: SimplexState = { nextChoiceToken: 1 };
@@ -62,6 +64,9 @@ function parseState(raw: unknown): SimplexState {
       link: pending.link,
       createdAt: typeof pending.createdAt === "string" ? pending.createdAt : "",
     };
+  }
+  if (typeof raw.clockAheadMs === "number" && raw.clockAheadMs > 0) {
+    state.clockAheadMs = raw.clockAheadMs;
   }
   return state;
 }

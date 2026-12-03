@@ -113,7 +113,7 @@ export const fr: I18nDictionary = {
   "bot.session_error": "🔴 OpenCode a renvoyé une erreur : {message}",
   "bot.assistant_reply_undelivered":
     "⚠️ La dernière réponse de l'assistant n'a pas pu être envoyée. Renvoyez votre message si vous avez encore besoin de cette réponse.",
-  "bot.stale_messages_skipped": "⚠️ Certains messages sont arrivés pendant que le bot était hors ligne et ont été ignorés. Renvoyez-les.",
+  "bot.stale_messages_skipped": "⚠️ Certains messages sont arrivés pendant que le bot était hors ligne et ont été ignorés. Renvoyez-les. Si vous venez de les envoyer, vérifiez l'horloge de l'ordinateur où tourne le bot.",
   "bot.session_retry":
     "🔁 {message}\n\nLe fournisseur renvoie la même erreur à chaque nouvelle tentative. Utilisez /abort pour arrêter.",
   "bot.external_user_input": "Entrée utilisateur externe",

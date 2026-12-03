@@ -11,6 +11,7 @@ import { SimplexFiles } from "./files.js";
 import { handleNewChatItems } from "./inbound.js";
 import type { CustomServers } from "./network.js";
 import { Pairing, type PairingOutput } from "./pairing.js";
+import { RelayClock } from "./relay-clock.js";
 import { OWNER_CHAT, SimplexRouter, type SimplexUpdate } from "./router.js";
 import { SimplexStateStore, type OwnerRecord } from "./state-store.js";
 import { provideTor, type TorHandle } from "./tor.js";
@@ -81,6 +82,7 @@ export class SimplexTransport {
     readonly api: SimplexChatApi,
     readonly router: SimplexRouter,
     private readonly pairing: Pairing,
+    private readonly relayClock: RelayClock,
   ) {}
 
   static async open(options: SimplexTransportOptions): Promise<SimplexTransport> {
@@ -140,6 +142,12 @@ export class SimplexTransport {
         buildPreferences: (commands) => buildBotPreferences(commands, options.messageTtlSeconds),
       });
       const router = new SimplexRouter(api, shouldShowCallbackNotice);
+      const relayClock = new RelayClock({
+        aheadMs: state.clockAheadMs ?? 0,
+        maxWaitMs: options.maxMessageAgeSeconds * 1000,
+        pairedAt: () => Date.parse(store.get().owner?.pairedAt ?? ""),
+        save: (clockAheadMs) => void store.update({ clockAheadMs }),
+      });
       transport = new SimplexTransport(
         options,
         tor,
@@ -151,6 +159,7 @@ export class SimplexTransport {
         api,
         router,
         pairing,
+        relayClock,
       );
       return transport;
     } catch (error) {
@@ -173,10 +182,14 @@ export class SimplexTransport {
     }, CHOICE_TOKEN_SAVE_DELAY_MS);
   }
 
-  private subscribe(event: string, handler: (event: ChatEvent) => Promise<void>): void {
+  private subscribe(
+    event: string,
+    handler: (event: ChatEvent, receivedAt: number) => Promise<void>,
+  ): void {
     const listener = (payload: ChatEvent) => {
+      const receivedAt = Date.now();
       this.inbox = this.inbox
-        .then(() => handler(payload))
+        .then(() => handler(payload, receivedAt))
         .catch((error: unknown) => logger.error(`[SimpleX] Failed to handle ${event}`, error));
     };
     this.subscriptions.push([event, listener]);
@@ -201,7 +214,7 @@ export class SimplexTransport {
     }
     this.started = true;
 
-    this.subscribe("newChatItems", async (event) => {
+    this.subscribe("newChatItems", async (event, receivedAt) => {
       if (event.type !== "newChatItems") return;
       await handleNewChatItems(event.chatItems, {
         getOwnerContactId: () => this.pairing.ownerContactId(),
@@ -214,7 +227,8 @@ export class SimplexTransport {
         },
         onStaleMessage: () => this.options.onStaleMessage(),
         onFreshMessage: () => this.options.onFreshMessage(),
-        maxMessageAgeSeconds: this.options.maxMessageAgeSeconds,
+        relayClock: this.relayClock,
+        receivedAt,
       });
     });
 
