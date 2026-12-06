@@ -97,7 +97,7 @@ Tor: the bot uses `TOR_SOCKS_PROXY` (default `127.0.0.1:9050`) when it answers; 
 
 **Your phone needs Tor as well**, because the bot's relays are onion-only: on Android use [Orbot](https://orbot.app); in SimpleX Chat enable **Settings → Network & servers → SOCKS proxy** (or use Orbot's VPN mode). Messages from the phone then reach the bot's relays through Tor.
 
-The easiest way to run your own relays is the Docker profile below. If you run them yourself, see the SimpleX [SMP](https://simplex.chat/docs/server.html) and [XFTP](https://simplex.chat/docs/xftp-server.html) server guides; use a password for queue creation and uploads, and put the full addresses (`smp://<fingerprint>:<password>@<address>.onion`) in `.env`.
+The easiest way to run your own relays is the Docker override below. If you run them yourself, see the SimpleX [SMP](https://simplex.chat/docs/server.html) and [XFTP](https://simplex.chat/docs/xftp-server.html) server guides; use a password for queue creation and uploads, and put the full addresses (`smp://<fingerprint>:<password>@<address>.onion`) in `.env`.
 
 ## Docker
 
@@ -130,9 +130,9 @@ docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
 
 The override sets `OPENCODE_API_URL` itself; for V2, change the port in `docker-compose.desktop.yml`. With rootless Docker, host networking does not reach the host's loopback either: make OpenCode listen on an address the container can reach, with a password, and set `OPENCODE_API_URL` to it.
 
-### Onion mode with your own relays (`--profile onion`)
+### Onion mode with your own relays
 
-The `onion` profile adds:
+The optional `docker-compose.onion.yml` override adds:
 
 - `tor` — a Tor container: the bot's SOCKS proxy (published on `127.0.0.1:9052` only) and the onion services of both relays;
 - `smp-server` and `xftp-server` — official SimpleX relay images, reachable only through their onion addresses, protected by passwords;
@@ -151,10 +151,10 @@ XFTP_PASSWORD=<openssl rand -hex 24>
 Then:
 
 ```bash
-docker compose --profile onion up -d --build
+docker compose -f docker-compose.yml -f docker-compose.onion.yml up -d --build
 ```
 
-On the first start the bot may restart a few times until `relay-init` has written the relay list (Tor needs a minute to publish the onion services). On Docker Desktop, set `TOR_SOCKS_PROXY=host.docker.internal:9052` instead. The relays use the network `172.30.53.0/24`; change it in `docker-compose.yml` if it clashes with yours.
+On the first start the bot may restart a few times until `relay-init` has written the relay list (Tor needs a minute to publish the onion services). On Docker Desktop, set `TOR_SOCKS_PROXY=host.docker.internal:9052` instead. The relays use the network `172.30.53.0/24`; change it in `docker-compose.onion.yml` if it clashes with yours.
 
 ### Commands that are not available in Docker
 
@@ -342,7 +342,7 @@ Configuration comes from process environment variables or an `.env` file in the 
 | `TOR_SOCKS_PROXY` | Tor SOCKS proxy (`host:port`) for onion mode | `127.0.0.1:9050` |
 | `TOR_BINARY` | Tor executable to start when the proxy does not answer | `tor` from `PATH` |
 | `SIMPLEX_SMP_SERVERS` / `SIMPLEX_XFTP_SERVERS` | Your own relays, comma separated; required (and onion-only) in onion mode | preset SimpleX relays |
-| `SIMPLEX_RELAYS_FILE` | JSON file `{"smp": [...], "xftp": [...]}` with more relays (written by the Docker profile) | — |
+| `SIMPLEX_RELAYS_FILE` | JSON file `{"smp": [...], "xftp": [...]}` with more relays (written by the onion override) | — |
 | `SIMPLEX_MESSAGE_TTL_SECONDS` | Messages in the chat disappear after this many seconds; `0` keeps them | `0` |
 | `SIMPLEX_HISTORY_TTL_SECONDS` | How long the bot keeps its own copy of the chat; `0` keeps it | `86400` |
 | `SIMPLEX_MAX_FILE_MB` | Largest file accepted from you | `20` |

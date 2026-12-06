@@ -290,7 +290,7 @@ Open tasks for upcoming iterations:
 - [x] Telegram parse modes, entities and rich blocks converted to SimpleX markdown, with model output escaped
 - [x] Files in and out over XFTP; assistant images as image messages
 - [x] Onion mode: Tor via SOCKS or a bot-managed Tor, onion-only own relays, fail-closed checks
-- [x] Docker: pre-installed native libraries, hardened container, `onion` profile with Tor, SMP and XFTP relays
+- [x] Docker: pre-installed native libraries, hardened container, opt-in onion Compose file with Tor, SMP and XFTP relays
 - [x] AGPL-3.0 license (original code MIT)
 - [x] End-to-end check against live OpenCode V1 and V2 servers over SimpleX (prompts, permissions, questions, incoming files)
 - [ ] End-to-end check of incremental reply streaming on long replies
