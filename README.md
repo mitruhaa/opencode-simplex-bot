@@ -65,10 +65,9 @@ opencode serve            # OpenCode V1, http://localhost:4096
 
 For OpenCode V2 see [Old and New OpenCode Versions](#old-and-new-opencode-versions).
 
-Configure and start the bot. The wizard asks for the language, the OpenCode server and whether to use onion mode, and writes `.env`:
+Start the bot, pair, then open `/settings` in SimpleX to choose a model and agent (Plan or Work). No `.env` is required. For onion-only operation, configure Tor and relays **before** starting.
 
 ```bash
-node dist/cli.js config --mode sources   # or edit .env (see .env.example)
 node dist/cli.js start --mode sources
 ```
 
@@ -118,7 +117,6 @@ curl -u opencode:<password> http://127.0.0.1:49374/api/info      # V2: {"version
 ```
 
 ```bash
-cp .env.example .env    # set OPENCODE_MODEL_PROVIDER / OPENCODE_MODEL_ID at least
 docker compose up -d --build
 docker compose exec opencode-bot opencode-simplex pair    # shows the pairing QR code
 docker compose logs -f opencode-bot
@@ -350,7 +348,7 @@ Configuration comes from process environment variables or an `.env` file in the 
 | `SIMPLEX_MAX_FILE_MB` | Largest file accepted from you | `20` |
 | `SIMPLEX_STALE_MESSAGE_SECONDS` | Skip messages that waited longer than this while the bot was offline | `300` |
 
-Required for every setup: `OPENCODE_MODEL_PROVIDER` and `OPENCODE_MODEL_ID`. The OpenCode connection (`OPENCODE_SERVER_VERSION`, `OPENCODE_API_URL`, `OPENCODE_SERVER_USERNAME`, `OPENCODE_SERVER_PASSWORD`, `OPENCODE_SERVER_MODE`, `OPENCODE_BIN_PATH`, `OPENCODE_AUTO_RESTART_ENABLED`, `OPENCODE_MONITOR_INTERVAL_SEC`), list sizes, file limits, the document extractor, logging (`LOG_LEVEL`, `LOG_RETENTION`) and the health endpoint (`BOT_HEALTH_PORT`) work as described in `.env.example`.
+No model environment variables are required. Existing model variables are supported for migration. The OpenCode connection (`OPENCODE_SERVER_VERSION`, `OPENCODE_API_URL`, `OPENCODE_SERVER_USERNAME`, `OPENCODE_SERVER_PASSWORD`, `OPENCODE_SERVER_MODE`, `OPENCODE_BIN_PATH`, `OPENCODE_AUTO_RESTART_ENABLED`, `OPENCODE_MONITOR_INTERVAL_SEC`), list sizes, file limits, the document extractor, logging (`LOG_LEVEL`, `LOG_RETENTION`) and the health endpoint (`BOT_HEALTH_PORT`) work as described in `.env.example`.
 
 > **Keep your `.env` file private.** It can contain your database key and relay passwords.
 

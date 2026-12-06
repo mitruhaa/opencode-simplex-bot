@@ -35,8 +35,7 @@ export async function modelsCommand(ctx: CommandChatContext) {
       message += "\n";
     }
 
-    message += t("legacy.models.env_hint");
-    message += "OPENCODE_MODEL_PROVIDER=<provider.id>\nOPENCODE_MODEL_ID=<model.id>";
+    message += `${t("model.menu.select")} /settings`;
 
     await ctx.reply(message);
   } catch (error) {

@@ -512,6 +512,11 @@ export async function loadSettings(): Promise<void> {
   }
 
   currentSettings = loadedSettings;
+  const legacyModel = config.opencode.model;
+  if (!currentSettings.currentModel && legacyModel.provider && legacyModel.modelId) {
+    currentSettings.currentModel = { providerID: legacyModel.provider, modelID: legacyModel.modelId, variant: "default" };
+    requiresRewrite = true;
+  }
   currentSettings.scheduledTasks = cloneScheduledTasks(loadedSettings.scheduledTasks) ?? [];
   currentSettings.scheduledTaskSessionIgnores =
     cloneScheduledTaskSessionIgnores(loadedSettings.scheduledTaskSessionIgnores) ?? [];

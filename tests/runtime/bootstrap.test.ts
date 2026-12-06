@@ -25,12 +25,11 @@ describe("runtime/bootstrap", () => {
     expect(result).toEqual({ isValid: true });
   });
 
-  it("fails validation when required model values are missing", () => {
+  it("accepts an empty environment", () => {
     const result = validateRuntimeEnvValues({
     });
 
-    expect(result.isValid).toBe(false);
-    expect(result.reason).toContain("OPENCODE_MODEL_PROVIDER");
+    expect(result.isValid).toBe(true);
   });
 
   it("falls back to flat updates when template is unavailable", () => {
@@ -261,7 +260,9 @@ describe("runtime/bootstrap installed configuration", () => {
     await rm(tempHome, { recursive: true, force: true });
   });
 
-  it("accepts required values from process.env without an .env file", async () => {
+  it("starts without a model or an .env file", async () => {
+    vi.stubEnv("OPENCODE_MODEL_PROVIDER", undefined);
+    vi.stubEnv("OPENCODE_MODEL_ID", undefined);
     await ensureRuntimeConfigForStart();
 
     expect(fs.existsSync(path.join(tempHome, ".env"))).toBe(false);

@@ -323,6 +323,7 @@ export const id: I18nDictionary = {
   "agent.changed_message": "✅ Agent diubah menjadi: {name}",
   "agent.change_error_callback": "Gagal mengubah agent",
   "agent.menu.current": "Agent saat ini: {name}\n\nPilih agent:",
+  "agent.mode.work": "🛠️ Kerja (build)",
   "agent.menu.select": "Pilih agent:",
   "agent.menu.empty": "⚠️ Tidak ada agent yang tersedia",
   "agent.menu.error": "🔴 Gagal memuat daftar agent",

@@ -423,6 +423,10 @@ async function preparePromptRequest(
 ): Promise<PreparedPromptRequest | null> {
   const currentAgent = await resolveProjectAgent(getStoredAgent());
   const storedModel = (deps.getStoredModel ?? getStoredModel)();
+  if (!storedModel.providerID || !storedModel.modelID) {
+    await ctx.reply(`${t("model.menu.select")} /settings`);
+    return null;
+  }
   const preparedInput = await prepareTelegramPhotos(ctx.api, input, deps, storedModel, (text) =>
     ctx.reply(text),
   );

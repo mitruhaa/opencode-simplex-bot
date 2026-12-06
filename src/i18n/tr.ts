@@ -321,6 +321,7 @@ export const tr: I18nDictionary = {
   "agent.changed_message": "✅ Ajan değiştirildi: {name}",
   "agent.change_error_callback": "Ajan değiştirilemedi",
   "agent.menu.current": "Geçerli ajan: {name}\n\nAjan seçin:",
+  "agent.mode.work": "🛠️ Çalış (build)",
   "agent.menu.select": "Ajan seçin:",
   "agent.menu.empty": "⚠️ Kullanılabilir ajan yok",
   "agent.menu.error": "🔴 Ajan listesi alınamadı",

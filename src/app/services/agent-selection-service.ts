@@ -68,6 +68,9 @@ export async function resolveProjectAgent(preferredAgent?: string): Promise<stri
   }
 
   const fallbackAgent = pickFallbackAgent(agents);
+  if (requestedAgent === "plan") {
+    return requestedAgent; // Never replace Plan with a write-capable agent.
+  }
   logger.warn(
     `[AgentManager] Agent "${requestedAgent}" is not available for project ${project.worktree}. Falling back to "${fallbackAgent}".`,
   );

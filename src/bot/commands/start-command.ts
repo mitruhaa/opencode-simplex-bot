@@ -54,5 +54,6 @@ export async function startCommand(ctx: ChatContext, deps: StartCommandDeps): Pr
     variantName,
   );
 
-  await ctx.reply(t("start.welcome"), { reply_markup: keyboard });
+  const welcome = currentModel.modelID ? t("start.welcome") : `${t("start.welcome")}\n\n${t("model.menu.select")} /settings`;
+  await ctx.reply(welcome, { reply_markup: keyboard });
 }

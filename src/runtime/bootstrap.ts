@@ -22,8 +22,8 @@ const DEFAULT_API_URLS: Record<OpencodeServerVersion, string> = {
 };
 const SERVER_VERSION_OPTIONS: ReadonlyArray<OpencodeServerVersion> = ["v1", "v2"];
 const DEFAULT_SERVER_USERNAME = "opencode";
-const FALLBACK_MODEL_PROVIDER = "opencode";
-const FALLBACK_MODEL_ID = "big-pickle";
+const FALLBACK_MODEL_PROVIDER = "";
+const FALLBACK_MODEL_ID = "";
 
 interface ModelDefaults {
   provider: string;
@@ -92,14 +92,6 @@ function isValidHttpUrl(value: string): boolean {
 }
 
 export function validateRuntimeEnvValues(values: Record<string, string>): EnvValidationResult {
-  if (!values.OPENCODE_MODEL_PROVIDER || values.OPENCODE_MODEL_PROVIDER.trim().length === 0) {
-    return { isValid: false, reason: "Missing OPENCODE_MODEL_PROVIDER" };
-  }
-
-  if (!values.OPENCODE_MODEL_ID || values.OPENCODE_MODEL_ID.trim().length === 0) {
-    return { isValid: false, reason: "Missing OPENCODE_MODEL_ID" };
-  }
-
   const apiUrl = values.OPENCODE_API_URL?.trim();
   if (apiUrl && !isValidHttpUrl(apiUrl)) {
     return { isValid: false, reason: "Invalid OPENCODE_API_URL" };

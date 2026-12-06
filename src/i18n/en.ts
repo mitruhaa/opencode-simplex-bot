@@ -330,6 +330,7 @@ export const en = {
   "agent.changed_message": "✅ Agent changed to: {name}",
   "agent.change_error_callback": "Failed to change agent",
   "agent.menu.current": "Current agent: {name}\n\nSelect agent:",
+  "agent.mode.work": "🛠️ Work (build)",
   "agent.menu.select": "Select agent:",
   "agent.menu.empty": "⚠️ No available agents",
   "agent.menu.error": "🔴 Failed to get agents list",

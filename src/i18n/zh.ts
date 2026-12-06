@@ -296,6 +296,7 @@ export const zh: I18nDictionary = {
   "agent.changed_message": "✅ Agent 已切换为：{name}",
   "agent.change_error_callback": "切换 Agent 失败",
   "agent.menu.current": "当前 Agent：{name}\n\n请选择 Agent：",
+  "agent.mode.work": "🛠️ 执行 (build)",
   "agent.menu.select": "请选择 Agent：",
   "agent.menu.empty": "⚠️ 没有可用的代理",
   "agent.menu.error": "🔴 获取代理列表失败",

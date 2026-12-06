@@ -314,6 +314,7 @@ export const ar: I18nDictionary = {
   "agent.changed_message": "✅ تم تغيير الوكيل إلى: {name}",
   "agent.change_error_callback": "تعذر تغيير الوكيل",
   "agent.menu.current": "الوكيل الحالي: {name}\n\nاختر وكيلًا:",
+  "agent.mode.work": "🛠️ العمل (build)",
   "agent.menu.select": "اختر وكيلًا:",
   "agent.menu.empty": "⚠️ لا يوجد وكلاء متاحون",
   "agent.menu.error": "🔴 تعذر تحميل قائمة الوكلاء",

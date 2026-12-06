@@ -1,4 +1,6 @@
 import type { ChatContext } from "../../chat/context.js";
+import { showAgentSelectionMenu } from "../menus/agent-selection-menu.js";
+import { showModelSelectionMenu } from "../menus/model-selection-menu.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
 import {
   getDeleteCompactProgressOnFinish,
@@ -72,6 +74,12 @@ export async function handleSettingsCallback(
   }
 
   try {
+    if (callbackData === "settings:model" || callbackData === "settings:agent") {
+      await ctx.answerCallbackQuery();
+      const showMenu = callbackData === "settings:model" ? showModelSelectionMenu : showAgentSelectionMenu;
+      await showMenu(ctx, deps);
+      return true;
+    }
     if (callbackData === SETTINGS_COMPACT_OUTPUT_CALLBACK) {
       const mode = getOutputMode();
       setOutputMode(mode === "full" ? "compact" : mode === "compact" ? "minimal" : "full");

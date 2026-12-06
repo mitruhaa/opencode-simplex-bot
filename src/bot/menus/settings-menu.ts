@@ -101,7 +101,9 @@ export function buildSettingsMenuView(): { text: string; keyboard: InlineKeyboar
     .text(
       `${t("settings.prompt_queue.label")}: ${formatPromptQueueModeValue(promptQueueMode)}`,
       SETTINGS_PROMPT_QUEUE_CALLBACK,
-    );
+    )
+    .row().text(t("model.menu.select"), "settings:model")
+    .row().text(t("agent.menu.select"), "settings:agent");
 
   return {
     text: t("settings.menu.title"),

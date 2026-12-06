@@ -131,7 +131,7 @@ describe("bot agent selection", () => {
     const keyboard = await buildAgentSelectionMenu("reviewer");
 
     expect(keyboard.inline_keyboard[0]?.[0]?.text).toBe("✅ 🤖 Reviewer");
-    expect(keyboard.inline_keyboard[1]?.[0]?.text).toBe("🛠️ Build");
+    expect(keyboard.inline_keyboard[1]?.[0]?.text).toBe("🛠️ Work (build)");
   });
 
   it("applies configured settings, confirms with the existing line, and does not open the variant menu", async () => {

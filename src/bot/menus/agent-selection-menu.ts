@@ -23,9 +23,8 @@ export async function buildAgentSelectionMenu(currentAgent?: string): Promise<In
   // Add button for each agent
   agents.forEach((agent) => {
     const isActive = agent.name === currentAgent;
-    const label = isActive
-      ? `✅ ${getAgentDisplayName(agent.name)}`
-      : getAgentDisplayName(agent.name);
+    const name = agent.name === "build" ? t("agent.mode.work") : getAgentDisplayName(agent.name);
+    const label = isActive ? `✅ ${name}` : name;
 
     keyboard.text(label, `agent:${agent.name}`).row();
   });

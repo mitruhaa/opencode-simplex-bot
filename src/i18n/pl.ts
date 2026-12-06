@@ -324,6 +324,7 @@ export const pl: I18nDictionary = {
   "agent.changed_message": "✅ Agent zmieniony na: {name}",
   "agent.change_error_callback": "Nie udało się zmienić agenta",
   "agent.menu.current": "Bieżący agent: {name}\n\nWybierz agenta:",
+  "agent.mode.work": "🛠️ Praca (build)",
   "agent.menu.select": "Wybierz agenta:",
   "agent.menu.empty": "⚠️ Brak dostępnych agentów",
   "agent.menu.error": "🔴 Nie udało się pobrać listy agentów",

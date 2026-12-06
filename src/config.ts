@@ -229,8 +229,8 @@ export const config = {
     autoRestartEnabled: getOptionalBooleanEnvVar("OPENCODE_AUTO_RESTART_ENABLED", false),
     monitorIntervalSec: getOptionalPositiveIntEnvVar("OPENCODE_MONITOR_INTERVAL_SEC", 300),
     model: {
-      provider: getEnvVar("OPENCODE_MODEL_PROVIDER", true), // Required
-      modelId: getEnvVar("OPENCODE_MODEL_ID", true), // Required
+      provider: getEnvVar("OPENCODE_MODEL_PROVIDER", false),
+      modelId: getEnvVar("OPENCODE_MODEL_ID", false),
     },
   },
   server: {

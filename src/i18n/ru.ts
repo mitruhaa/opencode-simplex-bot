@@ -334,6 +334,7 @@ export const ru: I18nDictionary = {
   "agent.changed_message": "✅ Агент изменен на: {name}",
   "agent.change_error_callback": "Ошибка при смене агента",
   "agent.menu.current": "Текущий агент: {name}\n\nВыберите агента:",
+  "agent.mode.work": "🛠️ Работа (build)",
   "agent.menu.select": "Выберите агента:",
   "agent.menu.empty": "⚠️ Нет доступных агентов",
   "agent.menu.error": "🔴 Не удалось получить список агентов",

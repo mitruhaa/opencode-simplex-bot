@@ -150,7 +150,9 @@ describe("bot/commands/settings-command", () => {
     expect(opts.reply_markup.inline_keyboard[5][0].text).toBe(
       `${t("settings.prompt_queue.label")}: ${t("settings.value.off")}`,
     );
-    expect(opts.reply_markup.inline_keyboard[6][0].text).toBe(t("inline.button.close"));
+    expect(opts.reply_markup.inline_keyboard[6][0].callback_data).toBe("settings:model");
+    expect(opts.reply_markup.inline_keyboard[7][0].callback_data).toBe("settings:agent");
+    expect(opts.reply_markup.inline_keyboard[8][0].text).toBe(t("inline.button.close"));
     expect(JSON.stringify(opts.reply_markup)).not.toContain("pin_session_dashboard");
   });
 

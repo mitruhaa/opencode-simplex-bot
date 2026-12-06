@@ -22,7 +22,8 @@ services:
       - OPENCODE_SIMPLEX_HOME=/app/data
       - OPENCODE_SIMPLEX_CONTAINER=1
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes:
       - opencode-bot-data:/app/data
       # Relay list written by relay-init (profile "onion"); empty otherwise.

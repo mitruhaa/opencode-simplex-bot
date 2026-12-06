@@ -346,6 +346,7 @@ export const ja: I18nDictionary = {
   "agent.changed_message": "✅ エージェントを変更しました：{name}",
   "agent.change_error_callback": "エージェントを変更できませんでした",
   "agent.menu.current": "現在のエージェント：{name}\n\nエージェントを選択してください：",
+  "agent.mode.work": "🛠️ 作業 (build)",
   "agent.menu.select": "エージェントを選択してください：",
   "agent.menu.empty": "⚠️ 利用できるエージェントがありません",
   "agent.menu.error": "🔴 エージェント一覧を取得できませんでした",

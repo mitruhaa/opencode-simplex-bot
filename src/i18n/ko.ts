@@ -331,6 +331,7 @@ export const ko: I18nDictionary = {
   "agent.changed_message": "✅ 에이전트가 변경되었습니다: {name}",
   "agent.change_error_callback": "에이전트 변경 실패",
   "agent.menu.current": "현재 에이전트: {name}\n\n에이전트를 선택하세요:",
+  "agent.mode.work": "🛠️ 작업 (build)",
   "agent.menu.select": "에이전트를 선택하세요:",
   "agent.menu.empty": "⚠️ 사용 가능한 에이전트가 없습니다",
   "agent.menu.error": "🔴 에이전트 목록을 가져오지 못했습니다",
