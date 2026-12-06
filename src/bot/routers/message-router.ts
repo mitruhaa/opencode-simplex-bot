@@ -1,3 +1,4 @@
+import { runtimeText } from "../menus/runtime-settings.js";
 import type { ChatContext, ChatRouter } from "../../chat/context.js";
 import { config } from "../../config.js";
 import type { AppContainer } from "../../app/bootstrap/app-container.js";
@@ -68,6 +69,9 @@ async function blockMenuWhileInteractionActive(
 
 export function registerMessageRouter(bot: ChatRouter, deps: MessageRouterDeps): void {
   const { container } = deps;
+  bot.on("message:text", async (ctx, next) => {
+    if (!(await runtimeText(ctx, container))) await next();
+  });
   bot.on("message:text", unknownCommandMiddleware);
 
   bot.hears(GOAL_BUTTON_TEXT_PATTERN, async (ctx) => {

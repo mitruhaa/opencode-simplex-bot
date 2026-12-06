@@ -1,6 +1,7 @@
 import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settingsCommand } from "../../../src/bot/commands/settings-command.js";
+import { runtimeText, runtimeView } from "../../../src/bot/menus/runtime-settings.js";
 import { handleSettingsCallback } from "../../../src/bot/callbacks/settings-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
 import { ar } from "../../../src/i18n/ar.js";
@@ -152,8 +153,22 @@ describe("bot/commands/settings-command", () => {
     );
     expect(opts.reply_markup.inline_keyboard[6][0].callback_data).toBe("settings:model");
     expect(opts.reply_markup.inline_keyboard[7][0].callback_data).toBe("settings:agent");
-    expect(opts.reply_markup.inline_keyboard[8][0].text).toBe(t("inline.button.close"));
+    expect(opts.reply_markup.inline_keyboard[8][0].callback_data).toBe("settings:runtime");
+    expect(opts.reply_markup.inline_keyboard[9][0].text).toBe(t("inline.button.close"));
     expect(JSON.stringify(opts.reply_markup)).not.toContain("pin_session_dashboard");
+  });
+
+  it("consumes custom port input and holds the change for confirmation", async () => {
+    const message = { text: "65536" };
+    const reply = vi.fn().mockResolvedValue({ message_id: 12 });
+    const ctx = { reply, message } as unknown as ChatContext;
+    await runtimeView(ctx, container, "option", "OPENCODE_PORT");
+    await expect(runtimeText(ctx, container)).resolves.toBe(true);
+    expect(reply).toHaveBeenLastCalledWith(t("settings.runtime.invalid"));
+    message.text = "4567";
+    await expect(runtimeText(ctx, container)).resolves.toBe(true);
+    expect(container.interactionManager.getSnapshot()?.metadata).toMatchObject({ pendingKey: "OPENCODE_PORT", pendingValue: "4567" });
+    expect(container.interactionManager.getSnapshot()?.expectedInput).toBe("callback");
   });
 
   it("shows thinking content setting when compact output is disabled", async () => {

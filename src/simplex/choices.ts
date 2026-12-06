@@ -49,15 +49,12 @@ export class ChoiceRegistry {
     const tokens: number[] = [];
     const lines: string[] = [];
     for (const row of markup.inline_keyboard) {
-      const parts = row.map((button) => {
+      for (const button of row) {
         const token = this.nextToken++;
         tokens.push(token);
         this.entries.set(token, { data: button.callback_data, messageId: null });
         const label = sanitizeLabel(button.text);
-        return label ? `/'${token} ${label}'` : `/'${token}'`;
-      });
-      if (parts.length > 0) {
-        lines.push(parts.join("   "));
+        lines.push(label ? `/'${token} ${label}'` : `/'${token}'`);
       }
     }
     if (tokens.length > 0) {

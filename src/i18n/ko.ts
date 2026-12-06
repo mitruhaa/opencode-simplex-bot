@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
@@ -172,6 +173,10 @@ export const ko: I18nDictionary = {
   "status.unavailable_hint": "/opencode_start로 서버를 시작해 주세요.",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ 봇 설정\n항목을 탭하여 값을 전환하세요:",
   "settings.output_mode": "출력 모드",
   "settings.output_mode.full": "전체",

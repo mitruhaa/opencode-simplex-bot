@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
@@ -164,6 +165,10 @@ export const ar: I18nDictionary = {
   "status.unavailable_hint": "استخدم /opencode_start لتشغيل الخادم.",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ إعدادات البوت\nاضغط على إعداد لتبديل قيمته:",
   "settings.output_mode": "وضع الإخراج",
   "settings.output_mode.full": "كامل",

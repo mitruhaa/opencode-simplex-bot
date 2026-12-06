@@ -36,6 +36,7 @@ inbox/
 settings.json
 settings.json.bak
 settings.json.tmp
+chat-options.json*
 .tmp/
 e2e/output/
 

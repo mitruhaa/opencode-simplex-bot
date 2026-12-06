@@ -50,6 +50,7 @@ describe("bot/routers/message-router", () => {
     expect(bot.on.mock.calls.map(([event]) => event)).toEqual([
       "message:text",
       "message:text",
+      "message:text",
       "message",
       "message:photo",
       "message:document",

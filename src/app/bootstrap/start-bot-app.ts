@@ -229,7 +229,7 @@ export async function startBotApp(): Promise<void> {
       logger.warn(`[App] Shutdown did not finish in ${SHUTDOWN_TIMEOUT_MS}ms, forcing exit.`);
       void flushSettingsWithTimeout()
         .then(() => flushLoggerWithTimeout())
-        .finally(() => process.exit(0));
+        .finally(() => process.exit(process.exitCode === 75 ? 75 : 0));
     }, SHUTDOWN_TIMEOUT_MS);
     shutdownTimeout.unref?.();
 

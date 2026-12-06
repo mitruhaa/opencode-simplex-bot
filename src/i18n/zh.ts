@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 export const zh: I18nDictionary = {
@@ -155,6 +156,10 @@ export const zh: I18nDictionary = {
   "status.unavailable_hint": "使用 /opencode_start 启动服务器。",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ 机器人设置\n点按设置项以切换其值：",
   "settings.output_mode": "输出模式",
   "settings.output_mode.full": "完整",

@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import type { I18nDictionary } from "./en.js";
 
 export const ru: I18nDictionary = {
@@ -157,6 +158,10 @@ export const ru: I18nDictionary = {
   "status.unavailable_hint": "Используйте /opencode_start для запуска сервера.",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ Настройки бота\nНажмите на параметр, чтобы переключить его значение:",
   "settings.output_mode": "Режим вывода",
   "settings.output_mode.full": "полный",

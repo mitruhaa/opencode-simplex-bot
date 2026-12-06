@@ -103,7 +103,8 @@ export function buildSettingsMenuView(): { text: string; keyboard: InlineKeyboar
       SETTINGS_PROMPT_QUEUE_CALLBACK,
     )
     .row().text(t("model.menu.select"), "settings:model")
-    .row().text(t("agent.menu.select"), "settings:agent");
+    .row().text(t("agent.menu.select"), "settings:agent")
+    .row().text(t("settings.runtime.label"), "settings:runtime");
 
   return {
     text: t("settings.menu.title"),

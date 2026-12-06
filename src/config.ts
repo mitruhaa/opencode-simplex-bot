@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { readChatOptions } from "./runtime/chat-options.js";
 import { getRuntimePaths } from "./runtime/paths.js";
 import { isContainerRuntime } from "./runtime/container.js";
 import { BOT_HEALTH_PORT_ENV, resolveHealthPort } from "./runtime/health-port.js";
@@ -6,6 +7,9 @@ import { normalizeLocale, type Locale } from "./i18n/index.js";
 
 const runtimePaths = getRuntimePaths();
 dotenv.config({ path: runtimePaths.envFilePath, quiet: true });
+const { OPENCODE_PORT: chatPort, ...chatOverrides } =
+  process.env.SIMPLEX_WORKER_RELOAD === "1" ? readChatOptions() : {};
+Object.assign(process.env, chatOverrides);
 
 export type MessageFormatMode = "raw" | "markdown";
 
@@ -129,7 +133,11 @@ export function resolveOpencodeApiUrl(
         "Refusing to default to the V2 service port.",
     );
   }
-  return fromEnv || DEFAULT_OPENCODE_API_URLS[version];
+  const address = fromEnv || DEFAULT_OPENCODE_API_URLS[version];
+  if (!chatPort) return address;
+  const target = new URL(address);
+  target.port = chatPort;
+  return target.href.replace(/\/$/, "");
 }
 
 function getOptionalOpencodeServerVersionEnvVar(key: string): OpencodeServerVersion {

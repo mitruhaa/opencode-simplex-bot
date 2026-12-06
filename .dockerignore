@@ -33,6 +33,7 @@ Thumbs.db
 # Local settings and personal files
 settings.json
 settings.json.*
+chat-options.json*
 *.host
 
 # Logs

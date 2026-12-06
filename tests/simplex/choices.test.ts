@@ -4,7 +4,7 @@ import { ChoiceRegistry } from "../../src/simplex/choices.js";
 import { CommandMenu } from "../../src/simplex/command-menu.js";
 
 describe("simplex/choices", () => {
-  it("renders buttons as tappable quoted commands, one line per row", () => {
+  it("renders each tappable command on its own line even for shared keyboard rows", () => {
     const registry = new ChoiceRegistry(10);
     const keyboard = new InlineKeyboard()
       .text("Allow", "p:once")
@@ -14,7 +14,7 @@ describe("simplex/choices", () => {
 
     const rendered = registry.render(keyboard);
 
-    expect(rendered.text).toBe("/'10 Allow'   /'11 Deny'\n/'12 It’s fine'");
+    expect(rendered.text).toBe("/'10 Allow'\n/'11 Deny'\n/'12 It’s fine'");
     expect(rendered.tokens).toEqual([10, 11, 12]);
   });
 

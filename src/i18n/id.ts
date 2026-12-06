@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
@@ -172,6 +173,10 @@ export const id: I18nDictionary = {
   "status.unavailable_hint": "Gunakan /opencode_start untuk memulai server.",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ Pengaturan bot\nKetuk pengaturan untuk mengubah nilainya:",
   "settings.output_mode": "Mode keluaran",
   "settings.output_mode.full": "lengkap",

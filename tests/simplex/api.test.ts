@@ -83,7 +83,7 @@ describe("simplex/api", () => {
       reply_markup: new InlineKeyboard().text("Yes", "p:once").text("No", "p:reject"),
     });
 
-    expect(fake.sentMessages()[0]?.msgContent.text).toBe("Allow?\n\n/'1 Yes'   /'2 No'");
+    expect(fake.sentMessages()[0]?.msgContent.text).toBe("Allow?\n\n/'1 Yes'\n/'2 No'");
     expect(choices.resolve("/'2 No'")).toEqual({
       kind: "choice",
       data: "p:reject",

@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 export const tr: I18nDictionary = {
@@ -165,6 +166,10 @@ export const tr: I18nDictionary = {
   "status.unavailable_hint": "Sunucuyu başlatmak için /opencode_start kullanın.",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ Bot ayarları\nDeğerini değiştirmek için bir ayara dokunun:",
   "settings.output_mode": "Çıktı modu",
   "settings.output_mode.full": "tam",

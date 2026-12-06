@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import type { I18nDictionary } from "./en.js";
 
 /**
@@ -166,6 +167,10 @@ export const ja: I18nDictionary = {
   "status.unavailable_hint": "/opencode_start でサーバーを起動してください。",
 
 
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ ボットの設定\n設定をタップすると値を切り替えられます：",
   "settings.output_mode": "出力モード",
   "settings.output_mode.full": "フル",

@@ -1,3 +1,4 @@
+import { en as runtimeEnglish } from "./en.js";
 import { projectSearchFallback, type I18nDictionary } from "./en.js";
 
 /**
@@ -171,6 +172,10 @@ export const pl: I18nDictionary = {
   "status.session_hint": "Użyj /sessions, aby wybrać sesję, lub /new, aby utworzyć nową",
   "status.header_unavailable": "🔴 Serwer OpenCode jest niedostępny",
   "status.unavailable_hint": "Użyj /opencode_start, aby uruchomić serwer.",
+  "settings.runtime.label": runtimeEnglish["settings.runtime.label"],
+  "settings.runtime.help": runtimeEnglish["settings.runtime.help"],
+  "settings.runtime.invalid": runtimeEnglish["settings.runtime.invalid"],
+  "settings.runtime.applying": runtimeEnglish["settings.runtime.applying"],
   "settings.menu.title": "⚙️ Ustawienia bota\nDotknij ustawienia, aby zmienić jego wartość:",
   "settings.output_mode": "Tryb wyświetlania",
   "settings.output_mode.full": "pełny",

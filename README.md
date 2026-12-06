@@ -101,6 +101,8 @@ The easiest way to run your own relays is the Docker override below. If you run 
 
 ## Docker
 
+In the current image, open `/settings` → **Runtime settings** for the connection version, port and editable options. Choose **OpenCode → API version** or **Server port**. Tap a preset or send a custom port, then tap **Apply and reconnect**. The port changes the bot's destination, not the listener on the OpenCode server. Each change saves to the bot data volume and reconnects the worker inside the same container; finish active runs first. Docker networking, relay deployment, credentials and database encryption remain host-managed.
+
 The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server. Check which version you have first (`opencode --version`): the bot assumes V1 (1.x) unless told otherwise, while `@opencode/cli` installs V2 (2.x).
 
 ```bash

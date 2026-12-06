@@ -74,4 +74,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
 
 # Single dumb-init entrypoint
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "dist/index.js"]
+COPY docker/run-bot.sh /app/run-bot.sh
+CMD ["sh", "/app/run-bot.sh"]

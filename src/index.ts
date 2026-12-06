@@ -32,6 +32,7 @@ async function main(): Promise<void> {
 
   const { startBotApp } = await import("./app/bootstrap/start-bot-app.js");
   await startBotApp();
+  if (process.exitCode === 75) process.exit(75);
 }
 
 void main().catch(async (error: unknown) => {
