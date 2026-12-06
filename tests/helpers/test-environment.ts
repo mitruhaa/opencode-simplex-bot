@@ -38,6 +38,8 @@ export function isolateRuntimePaths(paths: RuntimePaths): RuntimePaths {
 }
 
 const TEST_ENV_DEFAULTS: Record<string, string> = {
+  // Legacy SDK fixtures use the V1 API; default-version tests clear this explicitly.
+  OPENCODE_SERVER_VERSION: "v1",
   OPENCODE_API_URL: "http://localhost:4096",
   OPENCODE_MODEL_PROVIDER: "test-provider",
   OPENCODE_MODEL_ID: "test-model",

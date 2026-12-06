@@ -445,8 +445,7 @@ async function askLocale(): Promise<Locale> {
 }
 
 /**
- * The version offered by default: the saved choice on a re-run (an `.env` without it runs
- * V1), V2 on a first setup.
+ * The version offered by default: the saved choice on a re-run, otherwise V2.
  */
 export function getWizardServerVersionDefault(
   existingEnvContent: string | null,
@@ -456,7 +455,8 @@ export function getWizardServerVersionDefault(
   }
 
   const savedVersion = dotenv.parse(existingEnvContent).OPENCODE_SERVER_VERSION;
-  return savedVersion?.trim().toLowerCase() === "v2" ? "v2" : "v1";
+  const normalized = savedVersion?.trim().toLowerCase();
+  return !normalized || normalized === "v2" ? "v2" : "v1";
 }
 
 /** An empty answer keeps the saved password. */

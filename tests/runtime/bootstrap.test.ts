@@ -101,7 +101,7 @@ describe("runtime/bootstrap", () => {
 
     expect(updated).toContain("# Onion mode (optional, default: false).");
     expect(updated).toContain("# SIMPLEX_SMP_SERVERS=");
-    expect(updated).toContain("# OPENCODE_API_URL=http://localhost:4096");
+    expect(updated).toContain("# OPENCODE_API_URL=http://127.0.0.1:49374");
     expect(updated).toContain("OPENCODE_SERVER_USERNAME=opencode");
     expect(updated).toContain("# OPENCODE_SERVER_PASSWORD=");
     expect(updated).toContain("BOT_LOCALE=ru");
@@ -164,7 +164,7 @@ describe("runtime/bootstrap", () => {
     expect(getWizardServerVersionDefault(null)).toBe("v2");
     expect(getWizardServerVersionDefault("OPENCODE_SERVER_VERSION=v2\n")).toBe("v2");
     expect(getWizardServerVersionDefault("OPENCODE_SERVER_VERSION=v1\n")).toBe("v1");
-    expect(getWizardServerVersionDefault("BOT_LOCALE=en\n")).toBe("v1");
+    expect(getWizardServerVersionDefault("BOT_LOCALE=en\n")).toBe("v2");
   });
 
   it("keeps the saved server password when the answer is empty", () => {
@@ -192,7 +192,7 @@ describe("runtime/bootstrap", () => {
       ENV_EXAMPLE_CONTENT,
     );
 
-    expect(updated).toContain("# OPENCODE_API_URL=http://localhost:4096");
+    expect(updated).toContain("# OPENCODE_API_URL=http://127.0.0.1:49374");
     expect(updated).toContain("# OPENCODE_SERVER_PASSWORD=");
     expect(updated).not.toContain("OPENCODE_API_URL=https://example.com");
     expect(updated).not.toContain("OPENCODE_SERVER_PASSWORD=old-password");

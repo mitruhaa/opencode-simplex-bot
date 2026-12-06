@@ -15,7 +15,7 @@ const groups = {
 };
 const options = Object.assign({}, ...Object.values(groups)) as Record<string, string>;
 const choices: Record<string, string[]> = {
-  OPENCODE_SERVER_VERSION: ["v1", "v2"], OPENCODE_PORT: ["4096", "49374"],
+  OPENCODE_SERVER_VERSION: ["v2", "v1"], OPENCODE_PORT: ["49374", "4096"],
   LOG_LEVEL: ["debug", "info", "warn", "error"], MESSAGE_FORMAT_MODE: ["markdown", "raw"],
   OPENCODE_AUTO_RESTART_ENABLED: ["true", "false"], TRACK_BACKGROUND_SESSIONS: ["true", "false"],
   BOT_LOCALE: getLocaleOptions().map(({ code }) => code),

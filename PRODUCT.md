@@ -130,7 +130,7 @@ No public inbound ports are required for normal usage.
 
 - SimpleX bot profile name and description, database key, onion mode, Tor proxy, own relays, message and history timers, file size and stale-message limits (`SIMPLEX_*`, `ONION_MODE`, `TOR_*`)
 - [x] First launch without `.env`; select the provider/model and Plan or Work (build) agent through `/settings`. Host secrets and onion routing remain local.
-- OpenCode server API version (`OPENCODE_SERVER_VERSION`: `v1` or `v2`) with a version-dependent default URL; the installed-mode setup wizard asks for it (V2 on a first setup, the saved choice on a re-run) and requires the server password for V2
+- OpenCode server API version (`OPENCODE_SERVER_VERSION`: `v1` or `v2`) with a version-dependent default URL (fresh installs connect to the local V2 service at 127.0.0.1:49374); the installed-mode setup wizard asks for it (V2 on a first setup, the saved choice on a re-run) and requires the server password for V2
 - Selected project persisted in `settings.json`
 - Configurable sessions list size (default: 10)
 - Configurable commands list size (default: 10)

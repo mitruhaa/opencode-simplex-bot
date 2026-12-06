@@ -60,10 +60,10 @@ npx simplex-chat install   # downloads the SimpleX native libraries (SHA-256 che
 Start OpenCode on the same machine:
 
 ```bash
-opencode serve            # OpenCode V1, http://localhost:4096
+opencode serve --service  # OpenCode V2, http://127.0.0.1:49374
 ```
 
-For OpenCode V2 see [Old and New OpenCode Versions](#old-and-new-opencode-versions).
+For V2 authentication and V1 setup see [Old and New OpenCode Versions](#old-and-new-opencode-versions).
 
 Start the bot, pair, then open `/settings` in SimpleX to choose a model and agent (Plan or Work). No `.env` is required. For onion-only operation, configure Tor and relays **before** starting.
 
@@ -103,13 +103,13 @@ The easiest way to run your own relays is the Docker override below. If you run 
 
 In the current image, open `/settings` → **Runtime settings** for the connection version, port and editable options. Choose **OpenCode → API version** or **Server port**. Tap a preset or send a custom port, then tap **Apply and reconnect**. The port changes the bot's destination, not the listener on the OpenCode server. Each change saves to the bot data volume and reconnects the worker inside the same container; finish active runs first. Docker networking, relay deployment, credentials and database encryption remain host-managed.
 
-The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server. Check which version you have first (`opencode --version`): the bot assumes V1 (1.x) unless told otherwise, while `@opencode/cli` installs V2 (2.x).
+The image contains only the bot, with the SimpleX native libraries pre-installed. OpenCode stays on the host and must already be running as a server. Check which version you have first (`opencode --version`): the bot defaults to V2 (`@opencode/cli`). For a V1 server, select V1 in the bot settings.
 
 ```bash
-opencode serve --port 4096      # OpenCode V1
+opencode serve --service        # OpenCode V2
 ```
 
-Having the OpenCode TUI open is not enough unless it was started on that port (`opencode --port 4096`). For V2, set `OPENCODE_SERVER_VERSION=v2` and `OPENCODE_SERVER_PASSWORD` (from `opencode service get password`) in `.env`, plus `OPENCODE_API_URL` if the server is not on `http://127.0.0.1:49374`.
+On startup the bot checks the local V2 service automatically. To authenticate, set `OPENCODE_SERVER_PASSWORD` (from `opencode service get password`) in `.env`, plus `OPENCODE_API_URL` if the server is not on `http://127.0.0.1:49374`.
 
 Check it on the host, then start the bot:
 
@@ -124,13 +124,13 @@ docker compose exec opencode-bot opencode-simplex pair    # shows the pairing QR
 docker compose logs -f opencode-bot
 ```
 
-The bot container runs as an unprivileged user with a read-only root filesystem, no Linux capabilities and `no-new-privileges`. Its state (SimpleX database, settings, logs) lives in the `opencode-bot-data` volume. Compose uses host networking so the bot can reach OpenCode on the host's loopback; on Docker Desktop (macOS/Windows) that does not reach the host, so use the override, which talks to OpenCode through `host.docker.internal:4096`:
+The bot container runs as an unprivileged user with a read-only root filesystem, no Linux capabilities and `no-new-privileges`. Its state (SimpleX database, settings, logs) lives in the `opencode-bot-data` volume. Compose uses host networking so the bot can reach OpenCode on the host's loopback; on Docker Desktop (macOS/Windows) that does not reach the host, so use the override, which talks to OpenCode through `host.docker.internal:49374`:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
 ```
 
-The override sets `OPENCODE_API_URL` itself; for V2, change the port in `docker-compose.desktop.yml`. With rootless Docker, host networking does not reach the host's loopback either: make OpenCode listen on an address the container can reach, with a password, and set `OPENCODE_API_URL` to it.
+For V1 on Docker Desktop, select V1 and set port 4096 in the bot settings. With rootless Docker, host networking does not reach the host's loopback either: make OpenCode listen on an address the container can reach, with a password, and set `OPENCODE_API_URL` to it.
 
 ### Onion mode with your own relays
 
@@ -266,7 +266,7 @@ With **OpenCode V1** the console OpenCode instance must be started on the same p
 
 ## Old and New OpenCode Versions
 
-The bot works with both the classic OpenCode V1 (`opencode-ai`) and the new OpenCode V2 (`@opencode/cli`). Their server APIs differ and the bot does not detect the version, so set `OPENCODE_SERVER_VERSION` (`v1` by default, or `v2`); changing it needs a bot restart.
+The bot works with both the classic OpenCode V1 (`opencode-ai`) and the new OpenCode V2 (`@opencode/cli`). Their server APIs differ and the bot does not detect the version, so fresh installs use V2. Select V1 explicitly if needed. In Docker, use `/settings` → Runtime settings → OpenCode; applying the change reconnects the bot worker.
 
 |             | V1                      | V2                                                                   |
 | ----------- | ----------------------- | -------------------------------------------------------------------- |

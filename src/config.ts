@@ -142,7 +142,7 @@ export function resolveOpencodeApiUrl(
 
 function getOptionalOpencodeServerVersionEnvVar(key: string): OpencodeServerVersion {
   const normalized = getEnvVar(key, false).trim().toLowerCase();
-  return normalized === "v2" ? "v2" : "v1";
+  return !normalized || normalized === "v2" ? "v2" : "v1";
 }
 
 function getOptionalMessageFormatModeEnvVar(

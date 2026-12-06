@@ -434,11 +434,11 @@ describe("config OpenCode server version", () => {
     vi.stubEnv("OPENCODE_SERVER_VERSION", "");
   });
 
-  it("uses V1 and the V1 default URL when the version is not set", async () => {
+  it("uses the local V2 service when the version is not set", async () => {
     const config = await loadConfig();
 
-    expect(config.opencode.serverVersion).toBe("v1");
-    expect(config.opencode.apiUrl).toBe("http://localhost:4096");
+    expect(config.opencode.serverVersion).toBe("v2");
+    expect(config.opencode.apiUrl).toBe("http://127.0.0.1:49374");
   });
 
   it("uses the V2 default URL when V2 is selected", async () => {
