@@ -14,7 +14,7 @@ describe("simplex/choices", () => {
 
     const rendered = registry.render(keyboard);
 
-    expect(rendered.text).toBe("/'10 Allow'\n/'11 Deny'\n/'12 It’s fine'");
+    expect(rendered.text).toBe("/'10 Allow'\n\n/'11 Deny'\n\n/'12 It’s fine'");
     expect(rendered.tokens).toEqual([10, 11, 12]);
   });
 

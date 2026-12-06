@@ -60,7 +60,7 @@ export class ChoiceRegistry {
     if (tokens.length > 0) {
       this.onAdvance?.(this.nextToken);
     }
-    return { text: lines.join("\n"), tokens };
+    return { text: lines.join("\n\n"), tokens };
   }
 
   /** Ties rendered tokens to the message they were sent with, replacing its old ones. */

@@ -76,7 +76,7 @@ export function checkOnionMode(options: {
   for (const server of [...options.servers.smp, ...options.servers.xftp]) {
     if (!isOnionOnlyServer(server)) {
       problems.push(
-        `ONION_MODE allows only onion relays, but this one has another host: ${server}`,
+        "ONION_MODE allows only onion relays, but a configured relay has another host.",
       );
     }
   }

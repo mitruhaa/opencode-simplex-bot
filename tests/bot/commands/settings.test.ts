@@ -1,7 +1,8 @@
 import type { ChatContext } from "../../../src/chat/context.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settingsCommand } from "../../../src/bot/commands/settings-command.js";
-import { runtimeText, runtimeView } from "../../../src/bot/menus/runtime-settings.js";
+import { readFileSync } from "node:fs";
+import { groups, runtimeText, runtimeView } from "../../../src/bot/menus/runtime-settings.js";
 import { handleSettingsCallback } from "../../../src/bot/callbacks/settings-callback-handler.js";
 import { t } from "../../../src/i18n/index.js";
 import { ar } from "../../../src/i18n/ar.js";
@@ -91,6 +92,24 @@ beforeEach(() => {
 });
 
 describe("bot/commands/settings-command", () => {
+  it("covers all example settings and both live model selectors", () => {
+    const example = readFileSync(new URL("../../../.env.example", import.meta.url), "utf8");
+    const names = Array.from(example.matchAll(/^\s*#?\s*([A-Z][A-Z0-9_]+)=/gm), match => match[1]);
+    const menu = Object.values(groups).flatMap(group => Object.keys(group));
+    expect(menu).toEqual(expect.arrayContaining([...names, "OPENCODE_MODEL_PROVIDER", "OPENCODE_MODEL_ID"]));
+  });
+
+  it("does not echo the current or proposed server password in text or button data", async () => {
+    vi.stubEnv("OPENCODE_SERVER_PASSWORD", "existing-secret");
+    const reply = vi.fn().mockResolvedValue({ message_id: 23 });
+    const ctx = { reply, message: { text: "new-secret" }, deleteMessage: vi.fn().mockResolvedValue(true) } as unknown as ChatContext;
+    try {
+      await runtimeView(ctx, container, "option", "OPENCODE_SERVER_PASSWORD");
+      expect(await runtimeText(ctx, container)).toBe(true);
+      expect(JSON.stringify(reply.mock.calls)).not.toMatch(/existing-secret|new-secret/);
+      expect(ctx.deleteMessage).toHaveBeenCalledOnce();
+    } finally { vi.unstubAllEnvs(); }
+  });
   beforeEach(() => {
     mocked.getOutputModeMock.mockReset().mockReturnValue("full");
     mocked.setOutputModeMock.mockReset();

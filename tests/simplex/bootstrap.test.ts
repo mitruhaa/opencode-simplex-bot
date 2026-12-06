@@ -74,7 +74,8 @@ describe("simplex/bootstrap", () => {
 
     expect(problems).toHaveLength(3);
     expect(problems.join("\n")).toMatch(/SIMPLEX_XFTP_SERVERS/);
-    expect(problems.join("\n")).toMatch(/smp\.example\.com/);
+    expect(problems.join("\n")).toMatch(/another host/);
+    expect(problems.join("\n")).not.toContain("smp://");
     expect(problems.join("\n")).toMatch(/DOC_EXTRACTOR_URL/);
   });
 

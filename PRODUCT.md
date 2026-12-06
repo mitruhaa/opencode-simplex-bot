@@ -126,10 +126,10 @@ No public inbound ports are required for normal usage.
 
 ### Configuration
 
-- [x] Docker worker reload for supported chat settings, including OpenCode API version and target port, without restarting the container. SimpleX inline menus render one tappable command per line.
+- [x] Docker worker reload for supported chat settings, including OpenCode API version and target port, without restarting the container. SimpleX inline menus separate the body from actions and leave a blank line between choices.
 
 - SimpleX bot profile name and description, database key, onion mode, Tor proxy, own relays, message and history timers, file size and stale-message limits (`SIMPLEX_*`, `ONION_MODE`, `TOR_*`)
-- [x] First launch without `.env`; select the provider/model and Plan or Work (build) agent through `/settings`. Host secrets and onion routing remain local.
+- [x] First launch without `.env`; select the provider/model and Plan or Work (build) agent through `/settings`. OpenCode credentials and Tor routing can be configured in chat; deployment-only entries are identified separately.
 - OpenCode server API version (`OPENCODE_SERVER_VERSION`: `v1` or `v2`) with a version-dependent default URL (fresh installs connect to the local V2 service at 127.0.0.1:49374); the installed-mode setup wizard asks for it (V2 on a first setup, the saved choice on a re-run) and requires the server password for V2
 - Selected project persisted in `settings.json`
 - Configurable sessions list size (default: 10)

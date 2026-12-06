@@ -1,5 +1,5 @@
 import type { CommandChatContext } from "../../chat/context.js";
-import { saveChatOption } from "../../runtime/chat-options.js";
+import { privateOption, saveChatOption } from "../../runtime/chat-options.js";
 import { runtimeView } from "../menus/runtime-settings.js";
 import { t } from "../../i18n/index.js";
 import { buildSettingsMenuView } from "../menus/settings-menu.js";
@@ -16,7 +16,7 @@ export async function settingsCommand(
       return;
     }
     const [, key, value] = /^set\s+([A-Z_]+)\s+(.+)$/.exec(args) ?? [];
-    if (!key || !value || process.env.SIMPLEX_WORKER_RELOAD !== "1") {
+    if (!key || !value || privateOption(key) || process.env.SIMPLEX_WORKER_RELOAD !== "1") {
       await ctx.reply(t("settings.runtime.help"));
       return;
     }

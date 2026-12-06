@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import dotenv from "dotenv";
+import { readChatOptions } from "./chat-options.js";
 import { isContainerRuntime } from "./container.js";
 import { BOT_HEALTH_PORT_ENV, resolveHealthPort } from "./health-port.js";
 import { getRuntimePaths } from "./paths.js";
@@ -30,7 +31,8 @@ export async function runHealthcheck(options: HealthcheckOptions = {}): Promise<
   // Same sources and precedence as config.ts: process env wins over the runtime .env.
   const env = { ...readEnvFile(envFilePath), ...(options.env ?? process.env) };
   const inContainer = isContainerRuntime({ ...options, env });
-  const port = resolveHealthPort(env[BOT_HEALTH_PORT_ENV], inContainer);
+  const override = inContainer ? readChatOptions()[BOT_HEALTH_PORT_ENV] : undefined;
+  const port = resolveHealthPort(override ?? env[BOT_HEALTH_PORT_ENV], inContainer);
   if (port === 0) {
     return 0;
   }

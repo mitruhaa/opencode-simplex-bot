@@ -111,8 +111,9 @@ export class SimplexChatApi implements ChatApi {
       return { text: truncateToBytes(body, MAX_MESSAGE_BYTES), tokens: [] };
     }
     const choices = this.options.choices.render(markup);
-    const budget = MAX_MESSAGE_BYTES - utf8Bytes(choices.text) - 2;
-    const text = body ? `${truncateToBytes(body, budget)}\n\n${choices.text}` : choices.text;
+    const divider = "\n\n---\n\n";
+    const budget = MAX_MESSAGE_BYTES - utf8Bytes(choices.text) - divider.length;
+    const text = body ? `${truncateToBytes(body, budget)}${divider}${choices.text}` : choices.text;
     return { text, tokens: choices.tokens };
   }
 

@@ -158,7 +158,7 @@ export const en = {
 
 
   "settings.menu.title": "⚙️ Bot settings\nTap a setting to toggle its value:",
-  "settings.runtime.label": "Runtime settings · OpenCode version and port",
+  "settings.runtime.label": "Connection & runtime settings",
   "settings.runtime.help": "Use /settings set KEY VALUE in Docker. This reconnects the bot and can interrupt active work. Examples:\n/settings set OPENCODE_SERVER_VERSION v2\n/settings set OPENCODE_PORT 49374",
   "settings.runtime.invalid": "Unknown setting or invalid value. Nothing was changed.",
   "settings.runtime.applying": "Saved. Reconnecting the bot inside the running container.",
